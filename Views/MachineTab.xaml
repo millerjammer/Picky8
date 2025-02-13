@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Picky8.MachineTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
+             mc:Ignorable="d">
+
+    <StackPanel x:Name="MachineRibbon" Orientation="Horizontal" Height="90">
+
+        <Button Style="{StaticResource AppBarButtonStyle}" Command="{Binding ButtonXZYHomeCommand}" Width="80">
+            <Button.Tag>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="22"/>
+            </Button.Tag>
+            <Button.Content>Set Machine Home</Button.Content>
+        </Button>
+
+
+        <!-- Jog Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 8 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ui:Button Grid.Row="0" Grid.Column="1" Width="25" Height="28" Padding="2" Margin="0 18 0 0" Command="{Binding ButtonYUpCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE935;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="1" Grid.Column="0" Width="25" Height="25" Padding="2" Command="{Binding ButtonXLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="1" Grid.Column="2" Width="25" Height="25" Padding="2" Command="{Binding ButtonXRightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="2" Grid.Column="1" Width="25" Height="28" Padding="2" Margin="0 0 0 18" Command="{Binding ButtonYDownCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE936;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="X Y" HorizontalAlignment="Center" Margin="0 3 0 3"/>
+        </Grid>
+        <!-- Z-Jog Controls -->
+        <Slider Width="30" Margin="5 0 0 0" Height="80" MinHeight="50" Orientation="Vertical" x:Name="ZSlider" Value="{Binding Machine.Current.Z, Mode=TwoWay, UpdateSourceTrigger=Explicit}" LostMouseCapture="ZSlider_MouseCaptureLost"/>
+        <Grid VerticalAlignment="Center" Margin="0 0 8 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ui:Button Grid.Row="0" Grid.Column="0" Width="25" Height="28" Padding="2" Margin="0 18 0 0" Command="{Binding ButtonZUpCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE935;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Z" HorizontalAlignment="Center" Margin="0 3 0 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="25" Height="28" Padding="2" Margin="0 0 0 18" Command="{Binding ButtonZDownCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE936;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="0" Grid.Column="1" Width="25" Height="28" Padding="2" Margin="4 18 4 0" Command="{Binding ButtonZHomeCommand}">
+                <ui:Button.Content>
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ui:FontIcon Glyph="&#xE935;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        <ui:FontIcon Glyph="&#xE76F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                    </Grid>
+                </ui:Button.Content>
+            </ui:Button>
+        </Grid>
+        <!-- X, Y, Z Position Reporting -->
+        <Grid VerticalAlignment="Center" Margin="8 8 8 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="X:" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Width="50" Text="{Binding Machine.Current.X, StringFormat={}{0:0.000}}" Margin="10 0 0 8" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Y:" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Width="50" Text="{Binding Machine.Current.Y, StringFormat={}{0:0.000}}" Margin="10 0 0 8" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Z:" HorizontalAlignment="Left"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Width="50" Text="{Binding Machine.Current.Z, StringFormat={}{0:0.000}}" Margin="10 0 0 8" />
+        </Grid>
+        <!-- Advance Control -->
+        <Grid VerticalAlignment="Center" Margin="8 0 8 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ToggleButton Grid.Row="0" Grid.Column="0" x:Name="Btn4" Click="DistanceButton_Click" Content="100mm" Margin="3" Padding="5" Width="80"/>
+            <ToggleButton Grid.Row="1" Grid.Column="0" x:Name="Btn3" Click="DistanceButton_Click" Content="10mm" Margin="3" Padding="5" Width="80"/>
+            <ToggleButton Grid.Row="0" Grid.Column="1" x:Name="Btn2" Click="DistanceButton_Click" Content="1.0mm" Margin="3" Padding="5" Width="80"/>
+            <ToggleButton Grid.Row="1" Grid.Column="1" x:Name="Btn1" Click="DistanceButton_Click" Content="0.10mm" Margin="3" Padding="5" Width="80"/>
+        </Grid>
+        <!-- Rotation Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 0 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="20"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Slider Grid.Row="0" Width="80" MinWidth="80" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Value="{Binding Machine.CurrentA, Mode=TwoWay, UpdateSourceTrigger=Explicit}" LostMouseCapture="RSlider_MouseCaptureLost" Maximum="360" Minimum="0" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="1" Grid.Column="0" Width="30" Height="25" Padding="0" Margin="0" Command="{Binding ButtonRLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="&#x03B8;" HorizontalAlignment="Center" Margin="0 3 0 3"/>
+            <ui:Button Grid.Row="1" Grid.Column="2" Width="30" Height="25" Padding="0" Margin="0" Command="{Binding ButtonRRightCommand}">
+            <ui:Button.Icon>
+                <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+            </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Machine.CurrentA, StringFormat={}{0:0.0}}" HorizontalAlignment="Center" Padding="0"/>
+        </Grid>
+        <!-- Advance Tape Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 8 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="20"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ui:Button Grid.Row="1" Grid.Column="1" Width="30" Height="25" Padding="0" Margin="15 0 0 0" Command="{Binding ButtonBLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+
+            <ui:Button Grid.Row="1" Grid.Column="2" Width="30" Height="25" Padding="0" Margin="10 0 0 0" Command="{Binding ButtonBRightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="8 0 0 0" Text="Tape Adv."  FontSize="13" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="12 2 0 0" Text="{Binding Machine.CurrentB, StringFormat={}{0:0.0 mm}}" HorizontalAlignment="Center" Padding="0"/>
+        </Grid>
+        <!-- Toggle Controls Vacuum -->
+        <Grid VerticalAlignment="Center" Margin="8 -10 -10 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" OffContent="Vacuum Off" IsChecked="{Binding Machine.IsPumpActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Vacuum On" Margin="0" Padding="0"/>
+            <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" OffContent="Vent Closed" IsChecked="{Binding Machine.IsValveActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Vent Open" Margin="0" Padding="0"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Machine.CurrentP, StringFormat={}{0:000}}" Margin="0 8 0 0" HorizontalAlignment="Center"/>
+        </Grid>
+        <!-- Other Toggle Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 -10 -10 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="25"/>
+            </Grid.RowDefinitions>
+            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" OffContent="Illuminator Off" IsChecked="{Binding Machine.IsIlluminatorActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Illuminator On" Margin="0" Padding="0"/>
+            <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" OffContent="Tools Closed" IsChecked="{Binding Machine.IsToolStorageOpen, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Tools Open" Margin="0" Padding="0"/>
+        </Grid>
+        <Button x:Name="NewWindowButton" Click="ExportButton_Click" VerticalAlignment="Stretch">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B5;" FontSize="16"/>
+                <TextBlock Text="Open New Window" FontSize="12"/>
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

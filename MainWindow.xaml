@@ -1,0 +1,90 @@
+﻿<Window
+    x:Class="Picky8.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:Picky8"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Height="1000" Width="1000" ResizeMode="CanResize"
+    WindowStyle="None" WindowStartupLocation="CenterScreen" AllowsTransparency="True" Background="Transparent">
+
+    <Grid Background="#222222">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="400"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <!-- Added Row for TabView -->
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Background="#222222">
+            <!-- Custom Title Bar -->
+            <Border  Height="30" VerticalAlignment="Top">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Window Drag Area -->
+                    <Border Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"/>
+
+                    <!-- Window Control Buttons -->
+                    <StackPanel Orientation="Horizontal" Grid.Column="1">
+                        <Button Content="🗕" Width="40" Background="#222222" Foreground="#888888" Click="Minimize_Click" BorderThickness="0"/>
+                        <Button Content="🗖" Width="40" Background="#222222" Foreground="#888888" Click="Maximize_Click" BorderThickness="0"/>
+                        <Button Content="🗙" Width="40" Background="#222222" Foreground="#888888" Click="Close_Click" BorderThickness="0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        
+            <!-- Content -->
+            <TextBlock Text="WinUI 3 Style Title Bar in WPF" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
+        </Grid>
+
+        <!-- TabView Added Below Title Bar -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0" HorizontalAlignment="Stretch">
+            <TabItem Header="File">
+                <!-- File Tab -->
+                <local:FileTab/>
+            </TabItem>
+            <TabItem Header="Machine">
+                <!-- File Tab -->
+                <local:MachineTab/>
+            </TabItem>
+        </TabControl>
+
+        <!-- Main Content Below TabView -->
+        <Grid Grid.Row="2" Background="#222222">
+            <ListView ItemsSource="{Binding Parts, Mode=OneWay}" 
+                      SelectionMode="Single" 
+                      Margin="10,40,10,10"
+                      SelectionChanged="PartList_SelectionChanged">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="10">
+                            <!-- Image on the left -->
+                            <Image Source="{Binding TemplateFileName}" Height="50" Width="50" Stretch="Uniform" Margin="10,0"/>
+
+                            <!-- Stack Description and Designator on the right -->
+                            <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="10,0">
+                                <TextBlock Text="{Binding Description}" Foreground="White" FontSize="14"/>
+                                <TextBlock Text="{Binding Designator}" Foreground="White" FontSize="14"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+        <Grid Grid.Row="3" x:Name="CameraGrid">
+
+        </Grid>
+        <!-- Status Content at Bottom -->
+        <Grid Grid.Row="4">
+            <Border Grid.Row="1" Background="#333333" Padding="5">
+                <TextBlock x:Name="StatusText" Text="Ready" Foreground ="#EEEEEE" VerticalAlignment="Center"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

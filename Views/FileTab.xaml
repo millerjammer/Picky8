@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Picky8.FileTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <StackPanel Orientation="Horizontal" Height="90">
+        <Button Style="{StaticResource AppBarButtonStyle}" VerticalAlignment="Stretch">
+            <Button.Tag>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xED0E;" FontSize="22"/>
+            </Button.Tag>
+            <Button.Content>New Project</Button.Content>
+       </Button>
+
+        <Button Style="{StaticResource AppBarButtonStyle}" VerticalAlignment="Stretch">
+            <Button.Tag>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" FontSize="22"/>
+            </Button.Tag>
+            <Button.Content>Open Project</Button.Content>
+        </Button>
+
+        <Button Style="{StaticResource AppBarButtonStyle}" VerticalAlignment="Stretch">
+            <Button.Tag>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74E;" FontSize="22"/>
+            </Button.Tag>
+            <Button.Content>Save Project</Button.Content>
+        </Button>
+        
+        <Button Style="{StaticResource AppBarButtonStyle}" VerticalAlignment="Stretch">
+            <Button.Tag>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="22"/>
+            </Button.Tag>
+            <Button.Content>Import</Button.Content>
+        </Button>
+    </StackPanel>
+
+</UserControl>

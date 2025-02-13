@@ -1,0 +1,97 @@
+﻿using System;
+using OpenCvSharp;
+using System.ComponentModel;
+using Newtonsoft.Json;
+using System.IO;
+
+
+
+namespace Picky8
+{
+    public class PartModel : INotifyPropertyChanged
+    {
+        private string templateFileName;
+        public string TemplateFileName
+        {
+            get { return templateFileName; }
+            set { templateFileName = value; LoadTemplateImage(); OnPropertyChanged(nameof(TemplateFileName)); }
+        }
+
+        private string description;
+        public string Description
+        {
+            get { return description; }
+            set { description = value; OnPropertyChanged(nameof(Description)); }
+        }
+
+        private bool isInView = false;
+        public bool IsInView
+        {
+            get { return isInView; }
+            set { isInView = value; OnPropertyChanged(nameof(IsInView)); }
+        }
+
+        private CassetteModel cassette;
+        public CassetteModel Cassette
+        {
+            get { return cassette; }
+            set { cassette = value; OnPropertyChanged(nameof(Cassette)); }
+        }
+
+        private FeederModel feeder;
+        public FeederModel Feeder
+        {
+            get { return feeder; }
+            set { feeder = value; OnPropertyChanged(nameof(Feeder)); }
+        }
+
+
+        public string Designator { get; set; }
+        public string Comment { get; set; }
+        public string Layer { get; set; }
+        public string Footprint { get; set; }
+        public double CenterX { get; set; }
+        public double CenterY { get; set; }
+        public double Rotation { get; set; }
+       
+        private double thickness;
+        public double Thickness
+        {
+            get { return thickness; }
+            set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
+        }
+                     
+
+        [JsonIgnore]
+        public Mat TemplateMat { get; set; }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        private void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public PartModel()
+        {
+            if (templateFileName == null)
+            {
+                string programPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                TemplateFileName = Path.Combine(programPath, "Picky", "no_image.png");
+            }
+            Console.WriteLine("File: " + TemplateFileName);
+            if (string.IsNullOrEmpty(Description)) Description = string.Format("New Part");
+        }
+
+        public void LoadTemplateImage()
+        {
+            try
+            {
+                TemplateMat = Cv2.ImRead(TemplateFileName, ImreadModes.Color);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("No Template to load. " + ex.ToString());
+            }
+        }
+    }
+}
