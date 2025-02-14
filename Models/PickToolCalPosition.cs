@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -78,7 +79,7 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Console.WriteLine("No Template to load. ");
+                Debug.WriteLine("No Template to load. ");
             }*/
 
         }
@@ -127,7 +128,7 @@ namespace Picky8
 
             if (sortedCircles.Count > 0)
             {
-                Console.WriteLine("Circle R: " + sortedCircles[0].Radius);
+                Debug.WriteLine("Circle R: " + sortedCircles[0].Radius);
                 TipPosition.X = sortedCircles[0].X; TipPosition.Y = sortedCircles[0].Y; TipPosition.Radius = sortedCircles[0].Radius;
                 set3DToolTipFromCenterInMM();
                 return TipPosition;
@@ -154,7 +155,7 @@ namespace Picky8
             /* This is not applied to TipOffset.Y */
             TipOffsetMM.Radius = mm_per_pix.yScale * TipPosition.Radius;
 
-            Console.WriteLine("Offset from center of camera frame: " + TipOffsetMM.ToString());
+            Debug.WriteLine("Offset from center of camera frame: " + TipOffsetMM.ToString());
             return (TipOffsetMM);
         }
 

@@ -1,6 +1,7 @@
 ﻿using OpenCvSharp;
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -74,7 +75,7 @@ namespace Picky8
             {
                 int value = (int)camera.Capture.Get(VideoCaptureProperties.Focus);
                 camera.Capture.Set(VideoCaptureProperties.Focus, Focus);
-                Console.WriteLine("Manual Focus " + value + " -> " + Focus);
+                Debug.WriteLine("Manual Focus " + value + " -> " + Focus);
             }
             else
             {

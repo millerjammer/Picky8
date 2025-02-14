@@ -7,6 +7,7 @@ using TransformGroup = System.Windows.Media.TransformGroup;
 using ScaleTransform = System.Windows.Media.ScaleTransform;
 using Point = System.Windows.Point;
 using Picky8.ViewModels;
+using System.Windows.Media.Imaging;
 
 
 /* https://stackoverflow.com/questions/62573753/pan-and-zoom-but-contain-image-inside-parent-container  */
@@ -17,7 +18,7 @@ namespace Picky8
    
     public partial class CameraView : UserControl
     {
-        CameraViewModel camera;
+        public CameraViewModel cameraVM;
 
         System.Windows.Media.TransformGroup group;
         System.Windows.Media.ScaleTransform xform;
@@ -39,11 +40,18 @@ namespace Picky8
 
         public CameraView(CameraModel cam)
         {
-            
-            camera = new CameraViewModel(FrameImage, cam);
-            this.DataContext = camera;
-            this.InitializeComponent();
+        /************************************************************
+         * This class add manipulation of an image; scrolling, etc
+         * You can have multiples of this for multiple cameras
+         * 
+         * Pass in the Image where you want your image displayed.
+         * 
+         *************************************************************/
 
+            this.InitializeComponent();
+            cameraVM = new CameraViewModel(FrameImage, cam);
+            this.DataContext = cameraVM;
+        
             group = new System.Windows.Media.TransformGroup();
             xform = new System.Windows.Media.ScaleTransform();
             xform.ScaleX = 1;
@@ -157,12 +165,12 @@ namespace Picky8
 
         public void FocusDragCompleted(object sender, DragCompletedEventArgs e)
         {
-            camera.camera.Settings.Focus = (int)((Slider)sender).Value;
+            cameraVM.camera.Settings.Focus = (int)((Slider)sender).Value;
         }
 
         public void ThresholdDragCompleted(object sender, DragCompletedEventArgs e)
         {
-            camera.camera.Settings.TemplateThreshold = (int)((Slider)sender).Value;
+            cameraVM.camera.Settings.TemplateThreshold = (int)((Slider)sender).Value;
         }
 
     }

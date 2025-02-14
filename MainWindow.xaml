@@ -4,17 +4,24 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Picky8"
+    xmlns:wc="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     mc:Ignorable="d"
-    Height="1000" Width="1000" ResizeMode="CanResize"
-    WindowStyle="None" WindowStartupLocation="CenterScreen" AllowsTransparency="True" Background="Transparent">
+    Height="1000" Width="1200" ResizeMode="CanResize"
+    WindowStyle="ToolWindow" WindowStartupLocation="CenterScreen" Background="Transparent">
+
+    <!-- Custom WindowChrome -->
+    <WindowChrome.WindowChrome>
+        <wc:WindowChrome CaptionHeight="2" CornerRadius="0" GlassFrameThickness="10" ResizeBorderThickness="4"/>
+    </WindowChrome.WindowChrome>
 
     <Grid Background="#222222">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="400"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <!-- Added Row for TabView -->
         </Grid.RowDefinitions>
@@ -40,28 +47,28 @@
             </Border>
         
             <!-- Content -->
-            <TextBlock Text="WinUI 3 Style Title Bar in WPF" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
+            <TextBlock Text="Picky Picker v8.01" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
         </Grid>
 
         <!-- TabView Added Below Title Bar -->
-        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0" HorizontalAlignment="Stretch">
+        <TabControl x:Name="MainTabControl" Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0" HorizontalAlignment="Stretch">
             <TabItem Header="File">
                 <!-- File Tab -->
                 <local:FileTab/>
             </TabItem>
-            <TabItem Header="Machine">
+            <TabItem Header="Machine" x:Name="machineTab">
                 <!-- File Tab -->
                 <local:MachineTab/>
             </TabItem>
         </TabControl>
 
         <!-- Main Content Below TabView -->
-        <Grid Grid.Row="2" Background="#222222">
-            <ListView ItemsSource="{Binding Parts, Mode=OneWay}" 
+        <Grid Grid.Row="2" >
+            <ui:ListView ItemsSource="{Binding Parts, Mode=OneWay}" 
                       SelectionMode="Single" 
                       Margin="10,40,10,10"
                       SelectionChanged="PartList_SelectionChanged">
-                <ListView.ItemTemplate>
+                <ui:ListView.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal" Margin="10">
                             <!-- Image on the left -->
@@ -74,15 +81,15 @@
                             </StackPanel>
                         </StackPanel>
                     </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                </ui:ListView.ItemTemplate>
+            </ui:ListView>
         </Grid>
-        <Grid Grid.Row="3" x:Name="CameraGrid">
+        <Grid Grid.Row="3" x:Name="MainLiveView" Background="#444444">
 
         </Grid>
         <!-- Status Content at Bottom -->
         <Grid Grid.Row="4">
-            <Border Grid.Row="1" Background="#333333" Padding="5">
+            <Border Grid.Row="4" Background="#333333" Padding="5">
                 <TextBlock x:Name="StatusText" Text="Ready" Foreground ="#EEEEEE" VerticalAlignment="Center"/>
             </Border>
         </Grid>

@@ -1,4 +1,5 @@
 ﻿using System.Windows.Input;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -20,11 +21,11 @@ namespace Picky8
             ClearCommand = new RelayCommand(OnImportCommand);
         }
 
-        private void OnFileCommand() => Console.WriteLine("File Clicked");
-        private void OnOpenCommand() => Console.WriteLine("Open Clicked");
-        private void OnSaveCommand() => Console.WriteLine("Save Clicked");
-        private void OnSaveAsCommand() => Console.WriteLine("SaveAs Clicked");
-        private void OnImportCommand() => Console.WriteLine("Import Clicked");
+        private void OnFileCommand() => Debug.WriteLine("File Clicked");
+        private void OnOpenCommand() => Debug.WriteLine("Open Clicked");
+        private void OnSaveCommand() => Debug.WriteLine("Save Clicked");
+        private void OnSaveAsCommand() => Debug.WriteLine("SaveAs Clicked");
+        private void OnImportCommand() => Debug.WriteLine("Import Clicked");
 
     }
 }

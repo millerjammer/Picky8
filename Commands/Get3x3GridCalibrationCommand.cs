@@ -2,6 +2,7 @@
 using System;
 using System.Linq;
 using System.Text;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -57,22 +58,22 @@ namespace Picky8
                     Position3D p4 = cameraToUse.GetTemplateMatches().OrderByDescending(p => p.Y).Take(3).OrderBy(p => p.X).ElementAt(1);
                     double y_max = p4.Y;
 
-                    Console.WriteLine("p1: " + p1.ToString());
-                    Console.WriteLine("p2: " + p2.ToString());
-                    Console.WriteLine("p3: " + p3.ToString());
-                    Console.WriteLine("p4: " + p4.ToString());
+                    Debug.WriteLine("p1: " + p1.ToString());
+                    Debug.WriteLine("p2: " + p2.ToString());
+                    Debug.WriteLine("p3: " + p3.ToString());
+                    Debug.WriteLine("p4: " + p4.ToString());
 
                     if (result == null)
                         return true;
                     result.X = (2 * CalTargetModel.OPTICAL_GRID_X_MM) / (x_max - x_min);
                     result.Y = (2 * CalTargetModel.OPTICAL_GRID_Y_MM) / (y_max - y_min);
 
-                    Console.WriteLine("MMPerPixel Calibration Complete. X: " + result.X + " mm/pix, Y: " + result.Y + " mm/pix");
+                    Debug.WriteLine("MMPerPixel Calibration Complete. X: " + result.X + " mm/pix, Y: " + result.Y + " mm/pix");
                     return true;
                 }
                 else
                 {
-                    Console.WriteLine("Failed to find required matches (9).  Found: " + cameraToUse.GetTemplateMatches().Count);
+                    Debug.WriteLine("Failed to find required matches (9).  Found: " + cameraToUse.GetTemplateMatches().Count);
                     return true;
                 }
             }

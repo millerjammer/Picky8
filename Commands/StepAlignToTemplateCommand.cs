@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -66,7 +66,7 @@ namespace Picky8
                 x_offset *= Constants.DEFAULT_MM_PER_PIXEL;
                 y_offset *= Constants.DEFAULT_MM_PER_PIXEL;
 
-                Console.WriteLine("Template Offset (mm): " + x_offset + " " + y_offset + " offset: " + matches.ElementAt(0).ToString());
+                Debug.WriteLine("Template Offset (mm): " + x_offset + " " + y_offset + " offset: " + matches.ElementAt(0).ToString());
                 MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
                 nxt.target.x = machine.Current.X - (float)(x_offset * AdvanceFraction);
                 nxt.target.y = machine.Current.Y + (float)(y_offset * AdvanceFraction);
@@ -78,7 +78,7 @@ namespace Picky8
                 }
                 return true;
             }
-            Console.WriteLine("no dice");
+            Debug.WriteLine("no dice");
             return false;
         }
     }

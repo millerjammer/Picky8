@@ -3,6 +3,7 @@ using System;
 using System.ComponentModel;
 using System.Windows.Input;
 using System.IO;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -171,7 +172,7 @@ namespace Picky8
         public ICommand GoToFeederDriveCommand { get { return new RelayCommand(GoToFeederDrive); } }
         private void GoToFeederDrive()
         {
-            //Console.WriteLine("Go To FeederModel Drive Position: " + x_drive + " mm " + y_drive + " mm");
+            //Debug.WriteLine("Go To FeederModel Drive Position: " + x_drive + " mm " + y_drive + " mm");
             //machine.Messages.Add(GCommand.G_SetPosition(x_drive, y_drive, 0, 0, 0));
         }
 
@@ -255,7 +256,7 @@ namespace Picky8
         public ICommand SetPartTemplateCommand { get { return new RelayCommand(SetPartTemplate); } }
         private void SetPartTemplate()
         {
-            Console.WriteLine("Set Part Template");
+            Debug.WriteLine("Set Part Template");
             Mat mat = new Mat();
             Mat part_mat = new Mat();
             Cv2.CopyTo(machine.downCamera.CaptureImage, mat);
@@ -272,7 +273,7 @@ namespace Picky8
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Ouch - Memory Exception: " + ex.ToString());
+                    Debug.WriteLine("Ouch - Memory Exception: " + ex.ToString());
                 }
 
                 // Write Part template to file

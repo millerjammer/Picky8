@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -54,7 +55,7 @@ namespace Picky8
             if (machine.Current.X == (machine.Cal.CalPad.X + offset_to_head_x) && machine.Current.Y == (machine.Cal.CalPad.Y + offset_to_head_y))
             {
                 machine.SelectedPickTool.Length = machine.Cal.CalPad.Z - machine.Current.Z;
-                Console.WriteLine("Captured Length: " + machine.SelectedPickTool.Length);
+                Debug.WriteLine("Captured Length: " + machine.SelectedPickTool.Length);
             }
             // Save Current Z 
             CalPosition.TipPosition.Z = (machine.Current.Z + machine.SelectedPickTool.Length);

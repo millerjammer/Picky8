@@ -6,6 +6,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -74,7 +75,7 @@ namespace Picky8
             get { return machine.SelectedPickTool; }
             set
             {
-                Console.WriteLine("Pick Tool Selection Changed");
+                Debug.WriteLine("Pick Tool Selection Changed");
                 if (value != null)
                     value.LoadImagery();
                 IsPreviewUpperToolTargetActive = false;
@@ -107,7 +108,7 @@ namespace Picky8
         public ICommand RemoveToolCommand { get { return new RelayCommand(RemoveTool); } }
         private void RemoveTool()
         {
-            Console.WriteLine("Removing Tool: " + selectedPickTool.Description);
+            Debug.WriteLine("Removing Tool: " + selectedPickTool.Description);
             machine.PickToolList.Remove(selectedPickTool);
         }
 

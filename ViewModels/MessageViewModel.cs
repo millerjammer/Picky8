@@ -54,7 +54,7 @@ namespace Picky8
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged(string propertyName)
         {
-            //Console.WriteLine("Property Change: " + propertyName);
+            //Debug.WriteLine("Property Change: " + propertyName);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 

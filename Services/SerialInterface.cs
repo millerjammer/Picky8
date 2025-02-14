@@ -73,7 +73,7 @@ namespace Picky8
             catch (Exception exc)
             {
                 ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
-                Console.WriteLine("Couldn't Open Port:" + exc.Message);
+                Debug.WriteLine("Couldn't Open Port:" + exc.Message);
                 return false;
             }
             if (serialPort.IsOpen)
@@ -82,7 +82,7 @@ namespace Picky8
                 serialPort.DiscardOutBuffer();
                 serialPort.ReadExisting();
                 ComPortStatus = string.Format("Connected: {0}", ComPortName);
-                Console.WriteLine("machine Serial Port Opened. " + System.Environment.CurrentDirectory);
+                Debug.WriteLine("machine Serial Port Opened. " + System.Environment.CurrentDirectory);
             }
             
             /* Initial Command Queue */
@@ -107,13 +107,13 @@ namespace Picky8
             if (e.EventType == System.IO.Ports.SerialPinChange.CDChanged || e.EventType == System.IO.Ports.SerialPinChange.DsrChanged || e.EventType == System.IO.Ports.SerialPinChange.Break)
             {
                 // Handle the disconnection if the DCD or DSR pins change state
-                Console.WriteLine("Serial port disconnected.");
+                Debug.WriteLine("Serial port disconnected.");
                 ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
                 // Perform cleanup or reconnection logic as necessary
                 if (serialPort.IsOpen)
                 {
                     serialPort.Close();
-                    Console.WriteLine("Serial port closed.");
+                    Debug.WriteLine("Serial port closed.");
                     ComPortStatus = string.Format("Port Closed: {0}", ComPortName);
                 }
             }
@@ -208,11 +208,11 @@ namespace Picky8
                                 MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
                                 if (matches[1].Value == "B0" && matches[2].Value == "B128")
                                 {
-                                    Console.WriteLine("down illuminator off");
+                                    Debug.WriteLine("down illuminator off");
                                 }
                                 else if (matches[1].Value == "B0" && matches[2].Value == "B178")
                                 {
-                                    Console.WriteLine("down illuminator on");
+                                    Debug.WriteLine("down illuminator on");
                                 }
                                 // Ack all I2C messages
                                 msg.state = MachineMessage.MessageState.Complete;
@@ -228,11 +228,11 @@ namespace Picky8
                                 machine.RxMessageCount++;
                                 if (matches[0].Value == "0" && matches[1].Value == "0")
                                 {
-                                    Console.WriteLine("vent off");
+                                    Debug.WriteLine("vent off");
                                 }
                                 else if (matches[0].Value == "0" && matches[1].Value == "255")
                                 {
-                                    Console.WriteLine("vent on");
+                                    Debug.WriteLine("vent on");
                                 }
                             }
                             // Parse Servo Status
@@ -245,11 +245,11 @@ namespace Picky8
                                 machine.RxMessageCount++;
                                 if (matches[0].Value == "0" && matches[1].Value == "68")
                                 {
-                                    Console.WriteLine("tools open");
+                                    Debug.WriteLine("tools open");
                                 }
                                 else if (matches[0].Value == "0" && matches[1].Value == "9")
                                 {
-                                    Console.WriteLine("tools closed"); ;
+                                    Debug.WriteLine("tools closed"); ;
                                 }
                             }
                             // Parse Pin Set State Command
@@ -265,23 +265,23 @@ namespace Picky8
                                     if (matches[1].Value == "0")
                                     {
                                         machine.IsValveActive = false;
-                                        Console.WriteLine("valve off");
+                                        Debug.WriteLine("valve off");
                                     }
                                     else
                                     {
                                         machine.IsValveActive = true;
-                                        Console.WriteLine("valve on");
+                                        Debug.WriteLine("valve on");
                                     }
                                 }
                                 else if (matches[0].Value == "207")
                                 {
                                     if (matches[1].Value == "0")
                                     {
-                                        Console.WriteLine("pump off");
+                                        Debug.WriteLine("pump off");
                                     }
                                     else
                                     {
-                                        Console.WriteLine("pump on");
+                                        Debug.WriteLine("pump on");
                                     }
                                 }
                                 else if (matches[0].Value == "204")
@@ -289,12 +289,12 @@ namespace Picky8
                                     if (matches[1].Value == "0")
                                     {
                                         machine.IsUpIlluminatorActive = false;
-                                        Console.WriteLine("up illuminator off");
+                                        Debug.WriteLine("up illuminator off");
                                     }
                                     else
                                     {
                                         machine.IsUpIlluminatorActive = true;
-                                        Console.WriteLine("up illuminator on");
+                                        Debug.WriteLine("up illuminator on");
                                     }
                                 }
                             }

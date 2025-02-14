@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -48,9 +49,9 @@ namespace Picky8
                 List<Position3D> matches = cameraToUse.GetTemplateMatches();
                 // In pixels, absolute position in frame
                 Position3D target = matches.OrderBy(pos => (pos.X * pos.X) + (pos.Y * pos.Y)).FirstOrDefault();
-                Console.WriteLine("target: " + target.ToString());
+                Debug.WriteLine("target: " + target.ToString());
                 Position3D target_mm = TranslationUtils.ConvertFrameRectPosPixToGlobalMM(target, roi.Z);
-                Console.WriteLine("target_mm: " + target_mm.ToString());
+                Debug.WriteLine("target_mm: " + target_mm.ToString());
                 MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
                 nxt.target.x = target_mm.X;
                 nxt.target.y = target_mm.Y;

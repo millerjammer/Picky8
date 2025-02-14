@@ -3,6 +3,7 @@ using OpenCvSharp;
 using System.ComponentModel;
 using Newtonsoft.Json;
 using System.IO;
+using System.Diagnostics;
 
 
 
@@ -78,7 +79,7 @@ namespace Picky8
                 string programPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
                 TemplateFileName = Path.Combine(programPath, "Picky", "no_image.png");
             }
-            Console.WriteLine("File: " + TemplateFileName);
+            Debug.WriteLine("File: " + TemplateFileName);
             if (string.IsNullOrEmpty(Description)) Description = string.Format("New Part");
         }
 
@@ -90,7 +91,7 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Console.WriteLine("No Template to load. " + ex.ToString());
+                Debug.WriteLine("No Template to load. " + ex.ToString());
             }
         }
     }

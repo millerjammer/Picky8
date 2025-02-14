@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Diagnostics;
 
 public static class FileUtils
 {
@@ -24,7 +25,7 @@ public static class FileUtils
         }
         catch
         {
-            Console.WriteLine("Can't find file: " + path + "\\" + filename);
+            Debug.WriteLine("Can't find file: " + path + "\\" + filename);
         }
         return feeder;
     }

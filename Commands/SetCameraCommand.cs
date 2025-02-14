@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -37,7 +38,7 @@ namespace Picky8
         public bool PreMessageCommand(MachineMessage msg)
         {
             MachineModel machine = MachineModel.Instance;
-            Console.WriteLine("Camera Settings changed by SetCameraCommand");
+            Debug.WriteLine("Camera Settings changed by SetCameraCommand");
             camera.Settings = settings.Clone();
             start_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             return true;

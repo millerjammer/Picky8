@@ -3,6 +3,7 @@ using System;
 using System.ComponentModel;
 using System.Collections.Generic;
 using System.Linq;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -141,7 +142,7 @@ namespace Picky8
             calPosition.SaveToolTemplateImage();
             
             calPosition.Set3DToolTipFromToolMat(machine.downCamera.DilatedImage, machine.Current.Z);
-            Console.WriteLine("Set Tool Target Template: " + calPosition.ToolTemplateFileName);
+            Debug.WriteLine("Set Tool Target Template: " + calPosition.ToolTemplateFileName);
         }
 
         public void CalibrateTool()

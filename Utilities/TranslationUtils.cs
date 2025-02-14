@@ -66,8 +66,8 @@ public static class TranslationUtils
         if( width <= 0 || height <= 0)
             return default(OpenCvSharp.Rect);
         OpenCvSharp.Rect rect = new Rect(x, y, width, height);
-        //Console.WriteLine("Global: " + global_rect_mm.ToString());
-        //Console.WriteLine("ROI (px): " + rect.ToString());
+        //Debug.WriteLine("Global: " + global_rect_mm.ToString());
+        //Debug.WriteLine("ROI (px): " + rect.ToString());
 
         return rect;
     }

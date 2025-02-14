@@ -4,6 +4,7 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -61,14 +62,14 @@ namespace Picky8
         public ICommand GoToPCBOriginCommand { get { return new RelayCommand(GoToPCBOrigin); } }
         private void GoToPCBOrigin()
         {
-            Console.WriteLine("GoTo PCB");
+            Debug.WriteLine("GoTo PCB");
             machine.Messages.Add(GCommand.G_SetPosition(machine.Board.PcbOriginX, machine.Board.PcbOriginY, 0, 0, 0));
         }
 
         public ICommand SetAsPCBOriginCommand { get { return new RelayCommand(SetAsPCBOrigin); } }
         private void SetAsPCBOrigin()
         {
-            Console.WriteLine("Set As PCB Origin");
+            Debug.WriteLine("Set As PCB Origin");
             PcbOriginX = machine.Current.X;
             PcbOriginY = machine.Current.Y;
             SaveBoard();
@@ -96,7 +97,7 @@ namespace Picky8
         {
             String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             File.WriteAllText(path + "\\" + Constants.BOARD_FILE_NAME, JsonConvert.SerializeObject(machine.Board, Formatting.Indented));
-            Console.WriteLine("Board Data Saved.");
+            Debug.WriteLine("Board Data Saved.");
 
         }
 

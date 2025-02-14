@@ -10,12 +10,12 @@
 
     <StackPanel x:Name="MachineRibbon" Orientation="Horizontal" Height="90">
 
-        <Button Style="{StaticResource AppBarButtonStyle}" Command="{Binding ButtonXZYHomeCommand}" Width="80">
-            <Button.Tag>
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="22"/>
-            </Button.Tag>
-            <Button.Content>Set Machine Home</Button.Content>
-        </Button>
+        <ui:Button Command="{Binding ButtonXZYHomeCommand}" Width="80" VerticalAlignment="Stretch" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Style="{StaticResource ModernTextBlock}" Text="Set Machine Home" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
 
 
         <!-- Jog Controls -->
@@ -171,31 +171,61 @@
             <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="12 2 0 0" Text="{Binding Machine.CurrentB, StringFormat={}{0:0.0 mm}}" HorizontalAlignment="Center" Padding="0"/>
         </Grid>
         <!-- Toggle Controls Vacuum -->
-        <Grid VerticalAlignment="Center" Margin="8 -10 -10 0">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" OffContent="Vacuum Off" IsChecked="{Binding Machine.IsPumpActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Vacuum On" Margin="0" Padding="0"/>
-            <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" OffContent="Vent Closed" IsChecked="{Binding Machine.IsValveActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Vent Open" Margin="0" Padding="0"/>
-            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Machine.CurrentP, StringFormat={}{0:000}}" Margin="0 8 0 0" HorizontalAlignment="Center"/>
+            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" IsChecked="{Binding Machine.IsPumpActive, Mode=TwoWay}" Margin="5" Padding="0">
+                <ui:ToggleSwitch.OnContent>
+                    <TextBlock Text="Vacuum On" FontSize="13"/>
+                </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch.OffContent>
+                    <TextBlock Text="Vacuum Off" FontSize="13"/>
+                </ui:ToggleSwitch.OffContent>
+            </ui:ToggleSwitch>
+                <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" IsChecked="{Binding Machine.IsValveActive, Mode=TwoWay}" Margin="5" Padding="0">
+                <ui:ToggleSwitch.OnContent>
+                    <TextBlock Text="Vent Open" FontSize="13"/>
+                </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch.OffContent>
+                    <TextBlock Text="Vent Closed" FontSize="13"/>
+                </ui:ToggleSwitch.OffContent>
+            </ui:ToggleSwitch>
+            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Machine.CurrentP, StringFormat={}{0:0.000 kPa}}" Margin="0 0 0 0" HorizontalAlignment="Center"/>
         </Grid>
         <!-- Other Toggle Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 -10 -10 0">
+        <Grid VerticalAlignment="Center" Margin="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="25"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" OffContent="Illuminator Off" IsChecked="{Binding Machine.IsIlluminatorActive, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Illuminator On" Margin="0" Padding="0"/>
-            <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" OffContent="Tools Closed" IsChecked="{Binding Machine.IsToolStorageOpen, Mode=TwoWay}" Height="30" FontSize="13" OnContent="Tools Open" Margin="0" Padding="0"/>
+            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" IsChecked="{Binding Machine.IsIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
+            <ui:ToggleSwitch.OnContent>
+                <TextBlock Text="Illuminator On" FontSize="13"/>
+            </ui:ToggleSwitch.OnContent>
+            <ui:ToggleSwitch.OffContent>
+                <TextBlock Text="Illuminator Off" FontSize="13"/>
+            </ui:ToggleSwitch.OffContent>
+            </ui:ToggleSwitch>
+            <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" IsChecked="{Binding Machine.IsToolStorageOpen, Mode=TwoWay}" Margin="5" Padding="0">
+                <ui:ToggleSwitch.OnContent>
+                    <TextBlock Text="Tools Open" FontSize="13"/>
+                </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch.OffContent>
+                    <TextBlock Text="Tools Closed" FontSize="13"/>
+                </ui:ToggleSwitch.OffContent>
+            </ui:ToggleSwitch>
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="12 2 0 0" Text="" HorizontalAlignment="Center" Padding="0"/>
+
         </Grid>
-        <Button x:Name="NewWindowButton" Click="ExportButton_Click" VerticalAlignment="Stretch">
+        <ui:Button x:Name="newWindowButton" Click="ExportMachineViewButton_Click" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B5;" FontSize="16"/>
-                <TextBlock Text="Open New Window" FontSize="12"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Open New Window" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
-        </Button>
+        </ui:Button>
     </StackPanel>
 </UserControl>

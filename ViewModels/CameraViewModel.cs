@@ -1,6 +1,9 @@
 ﻿using System.ComponentModel;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Diagnostics;
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Media3D;
 
 namespace Picky8.ViewModels
 {
@@ -29,10 +32,15 @@ namespace Picky8.ViewModels
 
         public CameraViewModel(Image iFrame, CameraModel iCamera)
         {
+            /************************************************************
+             * This class adds the 'what' is being displayed in the frame 
+             * 
+             *************************************************************/
+
             camera = iCamera;
             camera.FrameImage = iFrame;
             machine = MachineModel.Instance;
-
+            
             /* Listen for SelectedCassette to change, then we can listen for SelectedFeeder */
             /* This should also fire when the camera image changes since camera is property of machine? */
             /* We use this to know what Part we're looking for */
@@ -75,11 +83,38 @@ namespace Picky8.ViewModels
                 machine.downCamera.PartToFind = machine.SelectedCassette.SelectedFeeder.Part;
             }
         }
-          
+        public ICommand ButtonFocusLeftCommand { get { return new RelayCommand(ButtonFocusLeft); } }
+        private void ButtonFocusLeft()
+        {
+            if (camera.Settings.Focus > 0)
+                camera.Settings.Focus--;
+        }
+
+        public ICommand ButtonFocusRightCommand { get { return new RelayCommand(ButtonFocusRight); } }
+        private void ButtonFocusRight()
+        {
+            if (camera.Settings.Focus < 600)
+                camera.Settings.Focus++;
+        }
+
+        public ICommand ButtonTemplateLeftCommand { get { return new RelayCommand(ButtonTemplateLeft); } }
+        private void ButtonTemplateLeft()
+        {
+            if (camera.Settings.TemplateThreshold > -255)
+                camera.Settings.TemplateThreshold--;
+        }
+
+        public ICommand ButtonTemplateRightCommand { get { return new RelayCommand(ButtonTemplateRight); } }
+        private void ButtonTemplateRight()
+        {
+            if (camera.Settings.TemplateThreshold < 0)
+                camera.Settings.TemplateThreshold++;
+        }
+
         public ICommand FullScreenCommand { get { return new RelayCommand(FullScreen); } }
         private void FullScreen()
         {
-            Console.WriteLine("Full Screen Clicked");
+            Debug.WriteLine("Full Screen Clicked");
         }
 
         public ICommand SetCircleDetectorCommand { get { return new RelayCommand(SetCircleDetector); } }

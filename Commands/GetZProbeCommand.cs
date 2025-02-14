@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -38,7 +39,7 @@ namespace Picky8
                 return false;
             MachineModel machine = MachineModel.Instance;
             pos_to_update.Z = machine.Current.Z;
-            Console.WriteLine("Last Z Result: " + machine.Current.Z + "mm");
+            Debug.WriteLine("Last Z Result: " + machine.Current.Z + "mm");
             return true;
         }
     }

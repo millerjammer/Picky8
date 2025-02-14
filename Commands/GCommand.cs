@@ -1,5 +1,6 @@
 ﻿using OpenCvSharp;
 using System;
+using System.Diagnostics;
 using System.Text;
 
 namespace Picky8
@@ -124,7 +125,7 @@ namespace Picky8
 
             MachineMessage msg = new MachineMessage();
             msg.cmd = Encoding.UTF8.GetBytes(string.Format("M425 F0.00\n\r"));
-            Console.WriteLine("Backlash command: " + Encoding.UTF8.GetString(msg.cmd));
+            Debug.WriteLine("Backlash command: " + Encoding.UTF8.GetString(msg.cmd));
             return msg;
         }
 

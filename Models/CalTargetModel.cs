@@ -2,6 +2,7 @@
 using OpenCvSharp;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -151,7 +152,7 @@ namespace Picky8
             Cv2.ImWrite(filename, template);
             while (File.Open(filename, FileMode.Open, FileAccess.Read, FileShare.Read) == null) { } 
             
-            Console.WriteLine("Set Cal Target Template: " + filename);
+            Debug.WriteLine("Set Cal Target Template: " + filename);
             return filename;
         }
 
@@ -360,15 +361,15 @@ namespace Picky8
                         
             double x_true_dist_mm = CalTargetModel.GRID_SPACING_X_MM;
             double x_delta_mm = (grid11.X - grid00.X);
-            Console.WriteLine("X Delta: " + x_true_dist_mm + " - " + x_delta_mm + " ");
+            Debug.WriteLine("X Delta: " + x_true_dist_mm + " - " + x_delta_mm + " ");
             
             double y_true_dist_mm = CalTargetModel.GRID_SPACING_Y_MM;
             double y_delta_mm = (grid11.Y - grid00.Y);
-            Console.WriteLine("Y Delta: " + y_true_dist_mm + " - " + y_delta_mm + " ");
+            Debug.WriteLine("Y Delta: " + y_true_dist_mm + " - " + y_delta_mm + " ");
 
             double z_true_dist_mm = (3 * CalTargetModel.STEP_SPACING_Z_MM);
             double z_delta_mm = (zStepActual.ElementAt(3).Z - zStepActual.ElementAt(0).Z);
-            Console.WriteLine("Z Delta: " + z_true_dist_mm + " - " + z_delta_mm + " ");
+            Debug.WriteLine("Z Delta: " + z_true_dist_mm + " - " + z_delta_mm + " ");
 
             double xf = (x_delta_mm / x_true_dist_mm);
             double yf = (y_delta_mm / y_true_dist_mm);
@@ -377,11 +378,11 @@ namespace Picky8
             machine.Cal.CalculatedStepsPerUnitY = machine.Cal.StepsPerUnitY * yf;
             machine.Cal.CalculatedStepsPerUnitZ = machine.Cal.StepsPerUnitZ * zf;
 
-            Console.WriteLine("Actual ----> " + x_true_dist_mm + "," + y_true_dist_mm + "," + z_true_dist_mm);
-            Console.WriteLine("Delta -----> " + x_delta_mm + "," + y_delta_mm + "," + z_delta_mm);
-            Console.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY + zf + " " + machine.Cal.CalculatedStepsPerUnitZ);
-            Console.WriteLine("00 " + grid00.ToString());
-            Console.WriteLine("11 " + grid11.ToString());
+            Debug.WriteLine("Actual ----> " + x_true_dist_mm + "," + y_true_dist_mm + "," + z_true_dist_mm);
+            Debug.WriteLine("Delta -----> " + x_delta_mm + "," + y_delta_mm + "," + z_delta_mm);
+            Debug.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY + zf + " " + machine.Cal.CalculatedStepsPerUnitZ);
+            Debug.WriteLine("00 " + grid00.ToString());
+            Debug.WriteLine("11 " + grid11.ToString());
         }
     }
 }

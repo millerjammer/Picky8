@@ -9,9 +9,8 @@
     mc:Ignorable="d">
 
     <Grid>
-
-        <Border Grid.Column="0" x:Name="border" ClipToBounds="True" HorizontalAlignment="Stretch">
-            <Image ClipToBounds="True" x:Name="FrameImage" Margin="5 5 5 5"/>
+        <Border x:Name="border" ClipToBounds="True" HorizontalAlignment="Stretch">
+            <Image x:Name="FrameImage" ClipToBounds="True" Width="Auto" Height="Auto" Margin="5 5 5 5"/>
         </Border>
     </Grid>
 </UserControl>

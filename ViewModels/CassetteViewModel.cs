@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using Picky8;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -41,7 +42,7 @@ namespace Picky8
 
         private void OnCollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
-            Console.WriteLine("collection change");
+            Debug.WriteLine("collection change");
             UpdatePickListCassetteReferences();
             if (machine.PickList != null && machine.selectedPickListPart == null)
             {
@@ -74,7 +75,7 @@ namespace Picky8
         {
             /* Update the Cassette references to each Part in the pickList */
             /* Occurs on cassetee or FeederModel collection change Cassette i.e. add, remove */
-            Console.WriteLine("Adding PickList Part Cassette References... ");
+            Debug.WriteLine("Adding PickList Part Cassette References... ");
             foreach (PartModel part in machine.PickList.Cast<PartModel>())
             {
                 part.Cassette = null;

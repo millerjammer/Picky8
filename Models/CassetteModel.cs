@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -42,7 +43,7 @@ namespace Picky8
         public FeederModel SelectedFeeder
         {
             get { return selectedFeeder; }
-            set { selectedFeeder = value; Console.WriteLine("Selected FeederModel Set"); OnPropertyChanged(nameof(SelectedFeeder)); }
+            set { selectedFeeder = value; Debug.WriteLine("Selected FeederModel Set"); OnPropertyChanged(nameof(SelectedFeeder)); }
         }
 
         private ObservableCollection<FeederModel> feeders;
@@ -65,7 +66,7 @@ namespace Picky8
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
-            Console.WriteLine("Cassette prop changed - " + propertyName);
+            Debug.WriteLine("Cassette prop changed - " + propertyName);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
        
         }

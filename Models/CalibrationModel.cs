@@ -247,7 +247,7 @@ namespace Picky8
             int height = ((height_pix + y) > Constants.CAMERA_FRAME_HEIGHT) ? Constants.CAMERA_FRAME_HEIGHT - y : (int)height_pix;
 
             OpenCvSharp.Rect rect = new Rect(x, y, width, height);
-            //Console.WriteLine("QR ROI (px): " + rect.ToString());
+            //Debug.WriteLine("QR ROI (px): " + rect.ToString());
 
             return rect;
         }

@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
+using System.Diagnostics;
 
 
 namespace Picky8
@@ -178,7 +179,7 @@ namespace Picky8
         public event NotifyCollectionChangedEventHandler CollectionChanged;
         private void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            Console.WriteLine("FeederModel collection changed");
+            Debug.WriteLine("FeederModel collection changed");
             OnPropertyChanged(nameof(Cassettes)); // Notify that the collection has changed
         }
 
@@ -252,7 +253,7 @@ namespace Picky8
             }
             catch
             {
-                Console.WriteLine("Can't find file: " + path + "\\" + Constants.SETTINGS_FILE_NAME);
+                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.SETTINGS_FILE_NAME);
                 Settings = new SettingsModel();
             }
 
@@ -266,7 +267,7 @@ namespace Picky8
             }
             catch
             {
-                Console.WriteLine("Can't find file: " + path + "\\" + Constants.BOARD_FILE_NAME);
+                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.BOARD_FILE_NAME);
                 Board = new BoardModel();
             }
 
@@ -280,13 +281,13 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Can't find file: " + path + "\\" + Constants.TOOL_FILE_NAME);
+                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.TOOL_FILE_NAME);
                 PickToolList = new ObservableCollection<PickToolModel>();
             }
             
             
             downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
-            upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
+            //upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
 
 
             path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -307,7 +308,7 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Console.WriteLine("ERROR: " + ex.ToString() + " Loading File: " + path + "\\" + Constants.TOOL_FILE_NAME);
+                Debug.WriteLine("ERROR: " + ex.ToString() + " Loading File: " + path + "\\" + Constants.TOOL_FILE_NAME);
                 PickToolList = new ObservableCollection<PickToolModel>();
             }
             foreach (var item in PickToolList)

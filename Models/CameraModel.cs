@@ -3,13 +3,15 @@ using OpenCvSharp.WpfExtensions;
 using System.ComponentModel;
 using Image = System.Windows.Controls.Image;
 using Picky8;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace Picky8
 {
     public class CameraModel : INotifyPropertyChanged
     {
         public MachineModel machine { get; set; }
-
 
         /* Mats for general availability */
         public Mat CaptureImage { get; set; }
@@ -56,7 +58,7 @@ namespace Picky8
             set { requestQRDecode = value; if (value == true) Settings = machine.Cal.QRCaptureSettings.Clone(); OnPropertyChanged(nameof(RequestQRDecode)); }
         }
 
-        private Image frameImage;
+        private Image frameImage; 
         public Image FrameImage
         {
             get { return frameImage; }
@@ -67,7 +69,7 @@ namespace Picky8
         public CameraSettings Settings
         {
             get { return settings; }
-            set { settings = value; Console.WriteLine("Set: Camera Settings"); settings.ApplySettings(this); OnPropertyChanged(nameof(Settings)); } //Notify listeners
+            set { settings = value; settings.ApplySettings(this); OnPropertyChanged(nameof(Settings)); } //Notify listeners
         }
 
         public Mat selectedViewMat { get; set; }
@@ -90,25 +92,34 @@ namespace Picky8
 
             Settings = new CameraSettings();
             Capture = new VideoCapture();
-
             Capture.Open(cameraIndex);
+            if (Capture.IsOpened())
+                Debug.WriteLine("Camera Opened Successfully.");
+                        
             Capture.Set(VideoCaptureProperties.Fps, Constants.CAMERA_FPS);
-            Capture.Set(VideoCaptureProperties.FourCC, OpenCvSharp.VideoWriter.FourCC('m', 'j', 'p', 'g'));
             Capture.Set(VideoCaptureProperties.FourCC, OpenCvSharp.VideoWriter.FourCC('M', 'J', 'P', 'G'));
 
             Capture.Set(VideoCaptureProperties.FrameWidth, Constants.CAMERA_FRAME_WIDTH);
             Capture.Set(VideoCaptureProperties.FrameHeight, Constants.CAMERA_FRAME_HEIGHT);
-            Capture.Set(VideoCaptureProperties.AutoExposure, 1);
-            Capture.Set(VideoCaptureProperties.Brightness, .2);
-            Capture.Set(VideoCaptureProperties.BufferSize, 200);
+            Capture.Set(VideoCaptureProperties.AutoExposure, .25);
+            Capture.Set(VideoCaptureProperties.Brightness, .25);
+            Capture.Set(VideoCaptureProperties.BufferSize, 5);
+
+            Debug.WriteLine($"Frame Width: {Capture.Get(VideoCaptureProperties.FrameWidth)}");
+            Debug.WriteLine($"Frame Height: {Capture.Get(VideoCaptureProperties.FrameHeight)}");
+            Debug.WriteLine($"FPS: {Capture.Get(VideoCaptureProperties.Fps)}");
+            Debug.WriteLine($"FourCC: {Capture.Get(VideoCaptureProperties.FourCC)}");
+            Debug.WriteLine($"Auto Exposure: {Capture.Get(VideoCaptureProperties.AutoExposure)}");
 
             grayTemplateImage = new Mat();
             matchResultImage = new Mat();
 
+            Debug.WriteLine("Camera Model Loaded: " + cameraIndex);
             bkgWorker = new BackgroundWorker { WorkerSupportsCancellation = true };
             bkgWorker.DoWork += Worker_DoWork;
             bkgWorker.RunWorkerAsync();
         }
+               
 
         public void CancelAllRequests()
         {
@@ -187,7 +198,7 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error decoding QR code: {ex.Message}");
+                Debug.WriteLine($"Error decoding QR code: {ex.Message}");
                 return false;
             }
         }
@@ -302,8 +313,8 @@ namespace Picky8
                 {
                     do
                     {
-                        CaptureImage = Capture.RetrieveMat();
-                    } while (CaptureImage.Cols != Constants.CAMERA_FRAME_WIDTH);
+                        Capture.Read(CaptureImage);
+                    } while (CaptureImage.Empty());
                     Cv2.CopyTo(CaptureImage, ColorImage);
                     Cv2.CvtColor(CaptureImage, GrayImage, ColorConversionCodes.BGR2GRAY);
                     Cv2.GaussianBlur(GrayImage, GrayImage, new OpenCvSharp.Size(5, 5), 0);
@@ -383,7 +394,6 @@ namespace Picky8
                     }
                 });
                 Cv2.WaitKey(1);
-
             }
         }
     }

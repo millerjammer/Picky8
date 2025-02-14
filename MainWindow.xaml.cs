@@ -2,6 +2,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Diagnostics;
+using Picky8.Views;
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
+using Picky8.ViewModels;
 
 namespace Picky8
 {
@@ -12,9 +17,25 @@ namespace Picky8
         public MachineModel machine { get; set; }
         public SerialInterface serialInterface { get; set; }
 
+        private CameraView cameraView;
+        private TabItem tabToMove;
+        private TabItem imageTabItem;
+        private SecondaryWindow secondaryWindow;
+        private ImageTab imageTab;
+        
+        private const int GWL_STYLE = -16;
+        private const int WS_SYSMENU = 0x00080000; // System Menu (Close Button)
+
+        [DllImport("user32.dll")]
+        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll")]
+        private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
         public MainWindow()
         {
             InitializeComponent();
+            this.DataContext = this;
             Parts = new ObservableCollection<PartModel>
             {
                 new PartModel { Description = "RES 100K 0402", Designator = "R1", CenterX = 34.33, CenterY = 4.54 },
@@ -24,28 +45,14 @@ namespace Picky8
                 new PartModel { Description = "IC OPAMP WSON8", Designator = "U1", CenterX = 3.33, CenterY = 4.54 }
 
             };
-
-            // Get AppWindow and hide default title bar
-            //var hWnd = WindowNative.GetWindowHandle(this);
-            //var windowId = Win32Interop.GetWindowIdFromWindow(hWnd);
-            //AppWindow appWindow = AppWindow.GetFromWindowId(windowId);
-
-            //appWindow.TitleBar.BackgroundColor = Color.FromArgb(255, 0x22, 0x22, 0x22);
-            ///appWindow.TitleBar.ButtonInactiveBackgroundColor = Color.FromArgb(255, 0x22, 0x22, 0x22);
-            //appWindow.TitleBar.InactiveBackgroundColor = Color.FromArgb(255, 0x22, 0x22, 0x22);
-            //appWindow.TitleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 0x33, 0x33, 0x33);
-            //appWindow.TitleBar.ButtonBackgroundColor = Color.FromArgb(255, 0x22, 0x22, 0x22);
-            //appWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
-
-            Title = "Picky Picker";
-
+            
             /* Start the serial port and machine */
             machine = MachineModel.Instance;
             serialInterface = new SerialInterface();
 
             /* Start the Camera */
-            CameraView cameraView = new CameraView(machine.downCamera);
-            //CameraGrid.Children.Add(cameraView);
+            cameraView = new CameraView(machine.downCamera);
+            MainLiveView.Children.Add(cameraView);
         }
 
         private void PartList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -54,7 +61,7 @@ namespace Picky8
             if (selectedItem != null)
             {
                 // Do something with the selected item
-                Console.WriteLine($"Selected Item: {selectedItem.Description}");
+                Debug.WriteLine($"Selected Item: {selectedItem.Description}");
 
             }
         }
@@ -76,7 +83,62 @@ namespace Picky8
 
         private void Close_Click(object sender, RoutedEventArgs e)
         {
+            secondaryWindow.Close();
             Close();
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            var hWnd = new WindowInteropHelper(this).Handle;
+            int style = GetWindowLong(hWnd, GWL_STYLE);
+            SetWindowLong(hWnd, GWL_STYLE, style & ~WS_SYSMENU); // Remove Close button
+        }
+
+        public void CloseSecondaryWindow()
+        {
+            // Reverse the move
+            secondaryWindow.SecondaryTabControl.Items.Remove(tabToMove);
+            secondaryWindow.SecondaryLiveView.Children.Remove(cameraView);
+
+            // Remove the Image tab
+            secondaryWindow.SecondaryTabControl.Items.Remove(imageTabItem);
+            
+            //Re-enable the button
+            var machineTabInstance = machineTab.Content as MachineTab;
+            if (machineTabInstance != null)
+            {
+                machineTabInstance.newWindowButton.Visibility = Visibility.Visible;
+            }
+
+            MainTabControl.Items.Add(tabToMove);
+            MainLiveView.Children.Add(cameraView);
+            secondaryWindow.Close();
+            this.Activate(); //
+        }
+
+        public void MoveTabToSecondaryWindow()
+        {
+            // Remove machineTab from the current TabControl
+            tabToMove = machineTab;
+            MainTabControl.Items.Remove(tabToMove);
+            MainLiveView.Children.Remove(cameraView);
+
+            // Create the secondary window
+            secondaryWindow = new SecondaryWindow(this);
+
+            // Create an Image tab
+            imageTab = new ImageTab(cameraView.cameraVM);
+            imageTabItem = new TabItem();
+            imageTabItem.Header = "Imager";
+            imageTabItem.Content = imageTab;
+            secondaryWindow.AddTab(imageTabItem);
+
+            // Add the tab to the secondary window's TabControl
+            secondaryWindow.AddTab(tabToMove);
+            secondaryWindow.SecondaryLiveView.Children.Add(cameraView);
+
+            // Show the secondary window
+            secondaryWindow.Show();
         }
     }
 }
