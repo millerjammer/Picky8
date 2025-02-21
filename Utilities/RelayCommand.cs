@@ -5,23 +5,40 @@ namespace Picky8
 {
     internal class RelayCommand : ICommand
     {
-        private Action execute;
+        private readonly Action<object> _executeWithParam;
+        private readonly Action _execute;
+        private readonly Predicate<object> _canExecute;
 
         public RelayCommand(Action execute)
         {
-            this.execute = execute;
+            _execute = execute;
+        }
+
+        public RelayCommand(Action<object> executeWithParam)
+        {
+            _executeWithParam = executeWithParam;
+        }
+
+        public RelayCommand(Action<object> executeWithParam, Predicate<object> canExecute)
+        {
+            _executeWithParam = executeWithParam;
+            _canExecute = canExecute;
         }
 
         public bool CanExecute(object parameter)
         {
-            return true;
+            return _canExecute?.Invoke(parameter) ?? true;
         }
 
         public void Execute(object parameter)
         {
-            execute();
+            if (_execute != null)
+                _execute();
+            else
+                _executeWithParam(parameter);
         }
 
         public event EventHandler CanExecuteChanged;
     }
+
 }

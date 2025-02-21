@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <UserControl
-    x:Class="Picky8.FileTab"
+    x:Class="Picky8.ProjectTab"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,28 +9,34 @@
     mc:Ignorable="d">
 
     <StackPanel Orientation="Horizontal" Height="90">
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button Command="{Binding ProjectNewCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xED0E;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="New Project" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button Command="{Binding ProjectOpenCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Open Project" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button Command="{Binding ProjectSaveCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74E;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Save Project" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding AddCassetteCommand}" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC7A;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Add Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+        <ui:Button Command="{Binding ProjectImportCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Import" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
        

@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics;
 using System.Text;
+using Picky8.Models;
 
 namespace Picky8
 {

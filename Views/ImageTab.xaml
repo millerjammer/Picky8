@@ -78,5 +78,83 @@
                 </ui:Button.Icon>
             </ui:Button>
          </Grid>
+        <!-- Binary Threshold Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Binary Threshold" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.BinaryThreshold}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="255" Minimum="0" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonBinaryLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="1" Width="35" Text="{Binding camera.Settings.BinaryThreshold, Mode=TwoWay, StringFormat={}{0:0}}" HorizontalAlignment="Center" TextAlignment="Center" Margin="10 3 4 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="2" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonBinaryRightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+        <!-- Param1 Threshold Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Circle Detect P1" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP1}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="200" Minimum="1" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam1LeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="1" Width="35" Text="{Binding camera.Settings.CircleDetectorP1, Mode=TwoWay, StringFormat={}{0:0}}" HorizontalAlignment="Center" TextAlignment="Center" Margin="10 3 4 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="2" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam1RightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+        <!-- Param2 Threshold Controls -->
+        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Circle Detect P2" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP2}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="1" SmallChange="0.05" Minimum="0.1" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam2LeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="1" Width="35" Text="{Binding camera.Settings.CircleDetectorP2, Mode=TwoWay, StringFormat={}{0:0.00}}" HorizontalAlignment="Center" TextAlignment="Center" Margin="10 3 4 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="2" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam2RightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+        </Grid>
     </StackPanel>
 </UserControl>

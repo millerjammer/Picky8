@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics;
 
-namespace Picky8
+namespace Picky8.Models
 {
     public class TipStyle
     {
@@ -46,7 +46,7 @@ namespace Picky8
             get { return toolSearchROI; }
             set { toolSearchROI = value; OnPropertyChanged(nameof(ToolSearchROI)); }
         }
-        
+
         private Position3D toolStorage;
         public Position3D ToolStorage
         {
@@ -74,12 +74,12 @@ namespace Picky8
             get { return lowerCal; }
             set { lowerCal = value; State = TipStates.Ready; OnPropertyChanged(nameof(LowerCal)); }
         }
-             
+
 
         public PickToolModel(string name)
         {
             Description = name;
-            
+
             /* If name is null - we're being deserialized - don't update UniqueID. */
             if (name != null)
             {
@@ -116,7 +116,7 @@ namespace Picky8
             height = Constants.CAMERA_FRAME_HEIGHT;
             x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
             ToolSearchROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
-         
+
         }
 
         /* Default Send Notification boilerplate - properties that notify use OnPropertyChanged */
@@ -128,19 +128,19 @@ namespace Picky8
 
         public void LoadImagery()
         {
-            LowerCal.LoadToolTemplateImage(); 
+            LowerCal.LoadToolTemplateImage();
             UpperCal.LoadToolTemplateImage();
         }
-        
+
         public void SaveCalPosition(PickToolCalPosition calPosition)
-        {   
+        {
             // Get Settings
             MachineModel machine = MachineModel.Instance;
             calPosition.CaptureSettings = machine.downCamera.Settings.Clone();
 
             // Write Part template image to file
             calPosition.SaveToolTemplateImage();
-            
+
             calPosition.Set3DToolTipFromToolMat(machine.downCamera.DilatedImage, machine.Current.Z);
             Debug.WriteLine("Set Tool Target Template: " + calPosition.ToolTemplateFileName);
         }
@@ -171,7 +171,7 @@ namespace Picky8
             machine.Messages.Add(GCommand.SetToolCalibration(LowerCal));
             // Raise Probe
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X, machine.Cal.DeckPad.Y, 0, 0, 0));
-        }      
+        }
 
         public void PreviewToolTemplate(Position3D pos)
         {
@@ -185,10 +185,10 @@ namespace Picky8
             if (pos == machine.Cal.CalPad)
                 calPosition = UpperCal;
 
-          //  if (calPosition.ToolTemplateImage == null)
-          //  { //If there's no template, create anything
-          //      calPosition.CaptureSettings  = machine.downCamera.Settings.Clone();
-         //   }
+            //  if (calPosition.ToolTemplateImage == null)
+            //  { //If there's no template, create anything
+            //      calPosition.CaptureSettings  = machine.downCamera.Settings.Clone();
+            //   }
 
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
@@ -204,7 +204,7 @@ namespace Picky8
             machine.downCamera.RequestTemplateSearch(ToolTemplate, ToolSearchROI);
         }
 
-        public Position3D GetToolTipOffsetAtZ(double z) 
+        public Position3D GetToolTipOffsetAtZ(double z)
         {
             /*----------------------------------------------------
              * Given a z in MM this function returns the x, y, z
@@ -215,17 +215,17 @@ namespace Picky8
 
             double zUpper = UpperCal.TipOffsetMM.Z;
             double zLower = LowerCal.TipOffsetMM.Z;
-            if (zUpper == zLower )
+            if (zUpper == zLower)
                 throw new ArgumentException("zUpper and zLower must be different values.");
-            
+
             // Calculate the scaling factor based on similar triangles
             double scaleFactor = (z - zLower) / (zUpper - zLower);
 
             // Interpolate the X and Y positions
             double rad = LowerCal.TipOffsetMM.Radius + (scaleFactor * (UpperCal.TipOffsetMM.Radius - LowerCal.TipOffsetMM.Radius));
             double iX = LowerCal.TipOffsetMM.X + (scaleFactor * (UpperCal.TipOffsetMM.X - LowerCal.TipOffsetMM.X));
-            double iY = LowerCal.TipOffsetMM.Y + (scaleFactor * (UpperCal.TipOffsetMM.Y - LowerCal.TipOffsetMM.Y)) + (rad/4);
-            
+            double iY = LowerCal.TipOffsetMM.Y + (scaleFactor * (UpperCal.TipOffsetMM.Y - LowerCal.TipOffsetMM.Y)) + (rad / 4);
+
             Position3D pos = new Position3D(iX, iY, z, 0);
             pos.Radius = rad;
             return (pos);

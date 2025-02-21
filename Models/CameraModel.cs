@@ -6,6 +6,7 @@ using Picky8;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media.Imaging;
+using Picky8.Models;
 
 namespace Picky8
 {

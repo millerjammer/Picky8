@@ -1,0 +1,145 @@
+﻿using Microsoft.Win32;
+using Picky8.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+
+
+namespace Picky8.Models
+{
+    
+    public class ProjectModel : INotifyPropertyChanged
+    {
+
+        /* Declare as Singleton */
+        private static readonly Lazy<ProjectModel> lazy = new Lazy<ProjectModel>(() => new ProjectModel());
+
+        private string name;
+        public string Name
+        {
+            get { return name; }
+            set { name = value; OnPropertyChanged(nameof(Name)); }
+        }
+
+        private string pickListFileName;
+        public string PickListFileName
+        {
+            get { return pickListFileName; }
+            set { pickListFileName = value; OnPropertyChanged(nameof(PickListFileName)); }
+        }
+
+        private ObservableCollection<CassetteModel> cassettes;
+        public ObservableCollection<CassetteModel> Cassettes 
+        { 
+            get { return cassettes; }
+            set { cassettes = value; OnPropertyChanged(nameof(Cassettes)); }
+        }
+
+        private ObservableCollection<PartModel> pickList = new ObservableCollection<PartModel>();
+        public ObservableCollection<PartModel> PickList
+        {
+            get { return pickList; }
+            set { pickList = value; OnPropertyChanged(nameof(PickList)); }
+        }
+
+        private ObservableCollection<BoardModel> boards = new ObservableCollection<BoardModel>();
+        public ObservableCollection<BoardModel> Boards
+        {
+            get { return boards; }
+            set { boards = value; OnPropertyChanged(nameof(Boards)); }
+        }
+
+        private ObservableCollection<PickToolModel> tools = new ObservableCollection<PickToolModel>();
+        public ObservableCollection<PickToolModel> Tools
+        {
+            get { return tools; }
+            set { tools = value; OnPropertyChanged(nameof(Tools)); }
+        }
+              
+
+        public ProjectModel()
+        {
+            Name = "Untitled";
+            PickListFileName = "none";
+            cassettes = new ObservableCollection<CassetteModel>();
+        }
+
+        public static ProjectModel Instance
+        {
+            get { return lazy.Value; }
+        }
+
+        public void AddCassette()
+        {
+            var newCassette = new CassetteModel { Name = "Cassette x" };
+            Cassettes.Add(newCassette);
+        }
+
+        public void ImportPickNPlace()
+        {
+            bool isBody = false;
+            int[] startIndex = new int[8];
+
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+
+            openFileDialog.InitialDirectory = "c:\\";
+            openFileDialog.Filter = "Pick And Place Files (*.pnp, *.txt)|*.pnp;*.txt";
+            openFileDialog.FilterIndex = 0;
+            openFileDialog.RestoreDirectory = true;
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                PickListFileName = openFileDialog.FileName;
+                var lines = File.ReadAllLines(openFileDialog.FileName);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (!isBody)
+                    {
+                        if (lines[i].IndexOf("Designator") == 0)
+                        {
+                            startIndex[0] = 0;
+                            startIndex[1] = lines[i].IndexOf("Comment");
+                            startIndex[2] = lines[i].IndexOf("Layer");
+                            startIndex[3] = lines[i].IndexOf("Footprint");
+                            startIndex[4] = lines[i].IndexOf("Center-X");
+                            startIndex[5] = lines[i].IndexOf("Center-Y");
+                            startIndex[6] = lines[i].IndexOf("Rotation");
+                            startIndex[7] = lines[i].IndexOf("Description");
+                            isBody = true;
+                        }
+                    }
+                    else
+                    {
+                        PartModel part = new PartModel();
+                        part.Designator = lines[i].Substring(startIndex[0], lines[i].IndexOf(' ', startIndex[0]) - startIndex[0]);
+                        if (lines[i].IndexOf('\"', startIndex[1], 1) >= 0)
+                            part.Comment = lines[i].Substring(startIndex[1] + 1, lines[i].IndexOf('\"', startIndex[1] + 1) - startIndex[1] - 1);
+                        else
+                            part.Comment = lines[i].Substring(startIndex[1], lines[i].IndexOf(' ', startIndex[1]) - startIndex[1]);
+                        part.Layer = lines[i].Substring(startIndex[2], lines[i].IndexOf(' ', startIndex[2]) - startIndex[2]);
+                        part.Footprint = lines[i].Substring(startIndex[3], lines[i].IndexOf(' ', startIndex[3]) - startIndex[3]);
+                        part.Placement.X = double.Parse(lines[i].Substring(startIndex[4], lines[i].IndexOf(' ', startIndex[4]) - startIndex[4]));
+                        part.Placement.Y = double.Parse(lines[i].Substring(startIndex[5], lines[i].IndexOf(' ', startIndex[5]) - startIndex[5]));
+                        part.Placement.Rotation = double.Parse(lines[i].Substring(startIndex[6], lines[i].IndexOf(' ', startIndex[6]) - startIndex[6]));
+                        part.Description = lines[i].Substring(startIndex[7] + 1, lines[i].IndexOf('\"', startIndex[7] + 1) - startIndex[7] - 1);
+
+                        Debug.WriteLine("Part: " + part.Description);
+                        /* Add Part to Feeder, Creating Cassettes as needed */
+                        PickList.Add(part);
+                    }
+                }
+                return;
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged(string propertyName)
+        {
+            Debug.WriteLine("M: " + propertyName + " " + PickListFileName);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+}

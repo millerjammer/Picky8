@@ -4,9 +4,10 @@ using System.ComponentModel;
 using System.Windows.Input;
 using System.IO;
 using System.Diagnostics;
+using System.Reflection.PortableExecutable;
 
 
-namespace Picky8
+namespace Picky8.Models
 {
     public class FeederModel : INotifyPropertyChanged
     {
@@ -25,7 +26,12 @@ namespace Picky8
         public static double DISTANCE_TO_TRAVEL_TIME = 13;
 
 
-        MachineModel machine = MachineModel.Instance;
+        private string name;
+        public string Name
+        {
+            get { return name; }
+            set { name = value; OnPropertyChanged(nameof(Name)); }
+        }
 
         private PartModel part;
         public PartModel Part
@@ -44,7 +50,7 @@ namespace Picky8
         private double width = FEEDER_DEFAULT_WIDTH_MM;
         public double Width
         {
-            get { return width;  }
+            get { return width; }
             set { width = value; OnPropertyChanged(nameof(Width)); }
         }
 
@@ -59,13 +65,13 @@ namespace Picky8
         public int start_count { get; set; }
         public int placed_count { get; set; }
         public double thickness { get; set; }
-        
+
 
         private Position3D nextPartOpticalLocation = new Position3D(0, 0, 0);
         public Position3D NextPartOpticalLocation
         {
             get { return nextPartOpticalLocation; }
-            set { if (nextPartOpticalLocation != value) { nextPartOpticalLocation = value; updatePartPickLocation(); OnPropertyChanged(nameof(NextPartOpticalLocation)); }  }
+            set { if (nextPartOpticalLocation != value) { nextPartOpticalLocation = value; updatePartPickLocation(); OnPropertyChanged(nameof(NextPartOpticalLocation)); } }
         }
 
         public Position3D nextPartPickLocation = new Position3D(0, 0);
@@ -74,7 +80,7 @@ namespace Picky8
             get { return nextPartPickLocation; }
             set { nextPartOpticalLocation = value; OnPropertyChanged(nameof(NextPartPickLocation)); }
         }
-        
+
         private Position3D origin = new Position3D(0, 0, 0);
         public Position3D Origin
         {
@@ -88,7 +94,7 @@ namespace Picky8
             get { return qrCode; }
             set { qrCode = value; OnPropertyChanged(nameof(QRCode)); }
         }
-        
+
         public Point2d QRLocation { get; set; }
 
         /* Drive offset.Y is in reference to Machine.DriveLineY */
@@ -120,6 +126,12 @@ namespace Picky8
             part.PropertyChanged += OnPartPropertyChanged;
         }
 
+        public FeederModel(PartModel _part)
+        {
+            part = _part;
+
+        }
+
         public Position3D GetPickROI()
         {
             /*----------------------------------------------------------
@@ -127,6 +139,7 @@ namespace Picky8
              * terms of mm referenced to the global frame. Returned ROI
              * is in mm.  The Pick ROI will not exceed with of Feeder
              * --------------------------------------------------------*/
+            MachineModel machine = MachineModel.Instance;
 
             double x = Origin.X + (Width / 2) - PartOffset;
             double y = machine.Cal.ChannelRegion.Y;
@@ -135,7 +148,7 @@ namespace Picky8
             double width = Width - PartOffset;
             double height = PICK_CHANNEL_HEIGHT;
 
-            return new Position3D {  X = x, Y = y, Z = z, Width = width, Height = height };
+            return new Position3D { X = x, Y = y, Z = z, Width = width, Height = height };
 
         }
 
@@ -150,6 +163,7 @@ namespace Picky8
              * represented as a circle at is actually offset by it's radius
              * to the actual tip.
              * ---------------------------------------------------------*/
+            MachineModel machine = MachineModel.Instance;
 
             Position3D offset_mm = machine.SelectedPickTool.GetToolTipOffsetAtZ(machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE);
             NextPartPickLocation.X = NextPartOpticalLocation.X - offset_mm.X;
@@ -168,7 +182,7 @@ namespace Picky8
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(e));
         }
-        
+
         public ICommand GoToFeederDriveCommand { get { return new RelayCommand(GoToFeederDrive); } }
         private void GoToFeederDrive()
         {
@@ -176,15 +190,11 @@ namespace Picky8
             //machine.Messages.Add(GCommand.G_SetPosition(x_drive, y_drive, 0, 0, 0));
         }
 
-        public ICommand PlacePartAtLocationCommand { get { return new RelayCommand(PlacePartAtLocation); } }
-        public void PlacePartAtLocation()
-        {
-
-        }
-
         public ICommand RemoveFeederFromCassetteCommand { get { return new RelayCommand(RemoveFeederFromCassette); } }
         private void RemoveFeederFromCassette()
         {
+            MachineModel machine = MachineModel.Instance;
+
             foreach (PartModel part in machine.PickList)
             {
                 if (part.Equals(machine.SelectedCassette.SelectedFeeder.Part))
@@ -193,9 +203,17 @@ namespace Picky8
             machine.SelectedCassette.Feeders.Remove(machine.SelectedCassette.SelectedFeeder);
         }
 
+        public ICommand PlacePartAtLocationCommand { get { return new RelayCommand(PlacePartAtLocation); } }
+        public void PlacePartAtLocation()
+        {
+
+        }
+
         public ICommand AdvanceNextComponentCommand { get { return new RelayCommand(AdvanceNextComponent); } }
         private void AdvanceNextComponent()
         {
+            MachineModel machine = MachineModel.Instance;
+
             double y = (machine.Cal.DriveLineY + DriveOffset.Y);
             int low_feed = (int)(DRIVE_APPROACH_FEED_FACTOR * machine.Settings.RateXY);
             int advance_distance = (int)(DISTANCE_TO_TRAVEL_TIME * Interval);
@@ -211,6 +229,8 @@ namespace Picky8
         public ICommand GoToNextComponentCommand { get { return new RelayCommand(GoToNextComponent); } }
         private void GoToNextComponent()
         {
+            MachineModel machine = MachineModel.Instance;
+
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_SetPosition(NextPartOpticalLocation.X, NextPartOpticalLocation.Y, 0, 0, 0));
         }
@@ -218,6 +238,8 @@ namespace Picky8
         public ICommand GoToNextPickComponentCommand { get { return new RelayCommand(GoToNextPickComponent); } }
         private void GoToNextPickComponent()
         {
+            MachineModel machine = MachineModel.Instance;
+
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_EnableValve(false));
             machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
@@ -227,6 +249,8 @@ namespace Picky8
         public ICommand PickNextComponentCommand { get { return new RelayCommand(PickNextComponent); } }
         public void PickNextComponent()
         {
+            MachineModel machine = MachineModel.Instance;
+
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_EnablePump(true));
             machine.Messages.Add(GCommand.G_EnableValve(false));
@@ -241,6 +265,8 @@ namespace Picky8
         public ICommand GoToFeederCommand { get { return new RelayCommand(GoToFeeder); } }
         public void GoToFeeder()
         {
+            MachineModel machine = MachineModel.Instance;
+
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, machine.Cal.ChannelRegion.Y, 0, 0, 0));
@@ -250,12 +276,16 @@ namespace Picky8
         public ICommand SetCameraCaptureCommand { get { return new RelayCommand(SetCameraCapture); } }
         private void SetCameraCapture()
         {
+            MachineModel machine = MachineModel.Instance;
+
             CaptureSettings = machine.downCamera.Settings.Clone();
         }
-                
+
         public ICommand SetPartTemplateCommand { get { return new RelayCommand(SetPartTemplate); } }
         private void SetPartTemplate()
         {
+            MachineModel machine = MachineModel.Instance;
+
             Debug.WriteLine("Set Part Template");
             Mat mat = new Mat();
             Mat part_mat = new Mat();

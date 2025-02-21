@@ -4,14 +4,14 @@ using Wpf.Ui.Controls;
 
 namespace Picky8
 {
-    public partial class FileTab : UserControl
+    public partial class ProjectTab : UserControl
     {
-        public FileTabViewModel ViewModel { get; }
+        public ProjectTabViewModel ViewModel { get; }
 
-        public FileTab()
+        public ProjectTab()
         {
             this.InitializeComponent();
-            ViewModel = new FileTabViewModel();
+            ViewModel = new ProjectTabViewModel();
             this.DataContext = ViewModel;
         }
     }

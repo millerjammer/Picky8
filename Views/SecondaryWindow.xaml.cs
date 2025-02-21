@@ -62,6 +62,7 @@ namespace Picky8.Views
         
         private void Close_Click(object sender, RoutedEventArgs e)
         {
+            SecondaryLiveView.Children.Clear();
             mainWindow.CloseSecondaryWindow();
         }
 

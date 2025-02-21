@@ -5,9 +5,7 @@ using Newtonsoft.Json;
 using System.IO;
 using System.Diagnostics;
 
-
-
-namespace Picky8
+namespace Picky8.Models
 {
     public class PartModel : INotifyPropertyChanged
     {
@@ -31,37 +29,30 @@ namespace Picky8
             get { return isInView; }
             set { isInView = value; OnPropertyChanged(nameof(IsInView)); }
         }
-
-        private CassetteModel cassette;
-        public CassetteModel Cassette
-        {
-            get { return cassette; }
-            set { cassette = value; OnPropertyChanged(nameof(Cassette)); }
-        }
-
-        private FeederModel feeder;
-        public FeederModel Feeder
-        {
-            get { return feeder; }
-            set { feeder = value; OnPropertyChanged(nameof(Feeder)); }
-        }
-
-
-        public string Designator { get; set; }
-        public string Comment { get; set; }
-        public string Layer { get; set; }
-        public string Footprint { get; set; }
-        public double CenterX { get; set; }
-        public double CenterY { get; set; }
-        public double Rotation { get; set; }
-       
+                      
         private double thickness;
         public double Thickness
         {
             get { return thickness; }
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
-                     
+
+        public Position3D Placement { get; set; }
+        
+
+        /* These are typically not editable, so they don't need UI notification */
+        public string Designator { get; set; }
+        public string Comment { get; set; }
+        public string Layer { get; set; }
+        public string Footprint { get; set; }
+
+        /* Delete the items below */
+        public CassetteModel Cassette { get; set; }
+        public FeederModel Feeder { get; set; }
+        public double CenterX { get; set; }
+        public double CenterY { get; set; }
+        public double Rotation { get; set; }
+
 
         [JsonIgnore]
         public Mat TemplateMat { get; set; }
@@ -81,6 +72,7 @@ namespace Picky8
             }
             Debug.WriteLine("File: " + TemplateFileName);
             if (string.IsNullOrEmpty(Description)) Description = string.Format("New Part");
+            Placement = new Position3D(0, 0, 0);
         }
 
         public void LoadTemplateImage()

@@ -7,11 +7,13 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
 using System.Diagnostics;
+using Picky8.Models;
+
 
 
 namespace Picky8
 {
-    public class PickToolViewModel : INotifyPropertyChanged, INotifyCollectionChanged
+    public class ToolsTabViewModel : INotifyPropertyChanged, INotifyCollectionChanged
     {
         public MachineModel machine { get; set; }
         
@@ -47,7 +49,7 @@ namespace Picky8
             }
         }
 
-        public PickToolViewModel()
+        public ToolsTabViewModel()
         {
             machine = MachineModel.Instance;
             machine.PickToolList.CollectionChanged += OnCollectionChanged;

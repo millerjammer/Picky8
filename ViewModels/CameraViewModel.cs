@@ -111,6 +111,48 @@ namespace Picky8.ViewModels
                 camera.Settings.TemplateThreshold++;
         }
 
+        public ICommand ButtonBinaryLeftCommand { get { return new RelayCommand(ButtonBinaryLeft); } }
+        private void ButtonBinaryLeft()
+        {
+            if (camera.Settings.BinaryThreshold > 0)
+                camera.Settings.BinaryThreshold--;
+        }
+
+        public ICommand ButtonBinaryRightCommand { get { return new RelayCommand(ButtonBinaryRight); } }
+        private void ButtonBinaryRight()
+        {
+            if (camera.Settings.BinaryThreshold < 255)
+                camera.Settings.BinaryThreshold++;
+        }
+
+        public ICommand ButtonParam1LeftCommand { get { return new RelayCommand(ButtonParam1Left); } }
+        private void ButtonParam1Left()
+        {
+            if (camera.Settings.CircleDetectorP1 > 1)
+                camera.Settings.CircleDetectorP1--;
+        }
+
+        public ICommand ButtonParam1RightCommand { get { return new RelayCommand(ButtonParam1Right); } }
+        private void ButtonParam1Right()
+        {
+            if (camera.Settings.CircleDetectorP1 < 200)
+                camera.Settings.CircleDetectorP1++;
+        }
+
+        public ICommand ButtonParam2LeftCommand { get { return new RelayCommand(ButtonParam2Left); } }
+        private void ButtonParam2Left()
+        {
+            if (camera.Settings.CircleDetectorP2 > .2)
+                camera.Settings.CircleDetectorP2 -= 0.05;
+        }
+
+        public ICommand ButtonParam2RightCommand { get { return new RelayCommand(ButtonParam2Right); } }
+        private void ButtonParam2Right()
+        {
+            if (camera.Settings.CircleDetectorP2 < 1)
+                camera.Settings.CircleDetectorP2 += 0.05;
+        }
+
         public ICommand FullScreenCommand { get { return new RelayCommand(FullScreen); } }
         private void FullScreen()
         {

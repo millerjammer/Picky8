@@ -1,0 +1,84 @@
+﻿
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Controls;
+using Picky8.ViewModels;
+using Picky8.Views;
+using Picky8;
+using System.Windows;
+using System.Diagnostics;
+using System.Windows.Data;
+
+namespace Picky8.Views
+{
+    
+    public partial class ProjectView : UserControl
+    {
+        public ProjectViewModel projectVM { get; set; }
+        public PickListView pickListView { get; set; }
+  
+        
+        public ProjectView()
+        {
+            
+            InitializeComponent();
+
+            projectVM = new ProjectViewModel();  
+            this.DataContext = projectVM;
+                     
+        }
+               
+
+        private void TreeViewItem_Changed(object sender, RoutedPropertyChangedEventArgs<object> e)
+        {  /* ----------------------------------------------
+            * This is a Kluge - for some reason the context
+            * menu command binding are null when the view loads
+            * so this enforces a binding
+            * ---------------------------------------------*/
+
+            if (DataContext is ProjectViewModel viewModel)
+            {
+                Debug.WriteLine("here");
+                viewModel.SelectedItem = e.NewValue; // ✅ Correct usage
+            }
+          
+            // Loop through all ContextMenu resources
+            foreach (var resource in this.Resources.Values)
+            {
+                if (resource is ContextMenu menu)
+                {
+                    foreach (MenuItem menuItem in menu.Items)
+                    {
+                        // Get the current binding expression for the Command property
+                        var bindingExpression = BindingOperations.GetBindingExpression(menuItem, MenuItem.CommandProperty);
+
+                        if (bindingExpression != null)
+                        {
+                            // Debug to show current binding details
+                            Debug.WriteLine($"Binding Path: {bindingExpression.ParentBinding.Path.Path}");
+                            Debug.WriteLine($"Binding Source: {bindingExpression.ParentBinding.Source}");
+                            Debug.WriteLine($"Binding Mode: {bindingExpression.ParentBinding.Mode}");
+
+                            string input = bindingExpression.ParentBinding.Path.Path;
+                            string result = input.Contains('.') ? input.Substring(input.IndexOf('.') + 1) : input;
+
+                            // Now we bind the command correctly
+                            var commandBinding = new Binding
+                            {
+                                Path = new PropertyPath(result),
+                                Source = this.DataContext // The correct DataContext is the UserControl's DataContext (ProjectViewModel)
+                            };
+
+                            // Apply the binding to the Command property
+                            BindingOperations.SetBinding(menuItem, MenuItem.CommandProperty, commandBinding);
+                        }
+                    }
+                    // Invalidate the visual to trigger re-evaluation of bindings
+                    menu.InvalidateVisual();
+                }
+            }
+        }
+    }
+}

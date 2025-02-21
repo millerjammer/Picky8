@@ -1,0 +1,108 @@
+﻿<UserControl x:Class="Picky8.Views.ProjectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:Picky8.Models"
+             xmlns:util="clr-namespace:Picky8.Utilities"
+             xmlns:vm="clr-namespace:Picky8.ViewModels"
+
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <!-- Hierarchical Templates for different collections -->
+        <util:IsZeroConverter x:Key="IsZeroConverter"/>
+
+        <ContextMenu x:Key="FeederContextMenu">
+            <!-- Find Command in Same Data Context As User Control -->
+            <MenuItem Header="Remove Feeder" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="CassetteContextMenu">
+            <MenuItem Header="Remove Cassette" Command="{Binding DataContext.RemoveCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" IsEnabled="{Binding Feeders.Count, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
+        </ContextMenu>
+
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+
+        </Grid.ColumnDefinitions>
+
+        <!-- First Column Content -->
+        <Grid Grid.Column="0" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}" >
+                <TreeView.Resources>
+                    <!-- Cassette Category Display -->
+                    <HierarchicalDataTemplate DataType="{x:Type vm:CassetteCategory}" ItemsSource="{Binding Items}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                            <StackPanel.ContextMenu>
+                                <StaticResource ResourceKey="CassetteContextMenu" />
+                            </StackPanel.ContextMenu>
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                   
+                    <!-- Cassettes -->
+                    <HierarchicalDataTemplate DataType="{x:Type local:CassetteModel}" ItemsSource="{Binding Feeders}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                            <StackPanel.ContextMenu>
+                                <StaticResource ResourceKey="CassetteContextMenu" />
+                            </StackPanel.ContextMenu>
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+
+                    <!-- Feeders -->
+                    <HierarchicalDataTemplate DataType="{x:Type local:FeederModel}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                            <StackPanel.ContextMenu>
+                                <StaticResource ResourceKey="FeederContextMenu" />
+                            </StackPanel.ContextMenu>
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+
+                    <!-- Top Level Item -->
+                    <HierarchicalDataTemplate x:Name="Project" DataType="{x:Type local:ProjectModel}" >
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                            <TextBlock Text="{Binding PickListFileName}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                                     
+
+                    <!-- Tool Category Display -->
+                    <HierarchicalDataTemplate DataType="{x:Type vm:ToolCategory}" ItemsSource="{Binding Items}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                    
+                    <!-- Pick Tools -->
+                    <DataTemplate DataType="{x:Type local:PickToolModel}" >
+                        <TextBlock Text="{Binding Description}" />
+                    </DataTemplate>
+                                       
+                </TreeView.Resources>
+            </TreeView>
+        </Grid>
+
+        <!-- First GridSplitter -->
+        <GridSplitter Grid.Column="1" Width="5" Background="Gray" HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch" ShowsPreview="True"/>
+
+        <!-- Second Column Content: Hosts UserControl dynamically -->
+        <ContentControl Grid.Column="2" Content="{Binding CurrentView}"/>
+    </Grid>
+</UserControl>

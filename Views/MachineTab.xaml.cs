@@ -73,7 +73,7 @@ namespace Picky8
         {
             var parentWindow = Window.GetWindow(this) as MainWindow;
             newWindowButton.Visibility = Visibility.Hidden;
-            parentWindow?.MoveTabToSecondaryWindow();
+            parentWindow?.OpenSecondaryWindow();
         }
     }
 }

@@ -35,6 +35,7 @@ namespace Picky8
 
         /* Feeder */
         public static double TAPE_DISTANCE_TO_TIME_MULTIPLIER = 50;
+        public static int    FEEDER_MAX_PER_CASSETTE = 28;
 
         /* GUI */
         public static string PAUSE_ICON = "\uE769";

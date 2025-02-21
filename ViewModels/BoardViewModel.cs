@@ -1,10 +1,10 @@
 ﻿using Newtonsoft.Json;
-
 using System;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
+using Picky8.Models;
 
 namespace Picky8
 {

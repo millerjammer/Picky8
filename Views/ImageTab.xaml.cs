@@ -17,9 +17,7 @@ using Picky8.ViewModels;
 
 namespace Picky8.Views
 {
-    /// <summary>
-    /// Interaction logic for ImageTab.xaml
-    /// </summary>
+  
     public partial class ImageTab : UserControl
     {
         public CameraViewModel cameraVM;

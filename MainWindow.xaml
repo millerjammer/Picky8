@@ -20,7 +20,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="400"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <!-- Added Row for TabView -->
@@ -51,42 +51,25 @@
         </Grid>
 
         <!-- TabView Added Below Title Bar -->
-        <TabControl x:Name="MainTabControl" Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0" HorizontalAlignment="Stretch">
-            <TabItem Header="File">
-                <!-- File Tab -->
-                <local:FileTab/>
-            </TabItem>
-            <TabItem Header="Machine" x:Name="machineTab">
-                <!-- File Tab -->
-                <local:MachineTab/>
-            </TabItem>
+        <TabControl Grid.Row="1" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
+            <TabControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding TabTitle}" />
+                </DataTemplate>
+            </TabControl.ItemTemplate>
+            <TabControl.ContentTemplate>
+                <DataTemplate>
+                    <ContentControl Content="{Binding Tab}" />
+                </DataTemplate>
+            </TabControl.ContentTemplate>
         </TabControl>
+        
+        <!-- Progress -->
+        <ProgressBar Grid.Row="2" Height="5" Padding="0" x:Name="progress"/>
 
-        <!-- Main Content Below TabView -->
-        <Grid Grid.Row="2" >
-            <ui:ListView ItemsSource="{Binding Parts, Mode=OneWay}" 
-                      SelectionMode="Single" 
-                      Margin="10,40,10,10"
-                      SelectionChanged="PartList_SelectionChanged">
-                <ui:ListView.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Margin="10">
-                            <!-- Image on the left -->
-                            <Image Source="{Binding TemplateFileName}" Height="50" Width="50" Stretch="Uniform" Margin="10,0"/>
-
-                            <!-- Stack Description and Designator on the right -->
-                            <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="10,0">
-                                <TextBlock Text="{Binding Description}" Foreground="White" FontSize="14"/>
-                                <TextBlock Text="{Binding Designator}" Foreground="White" FontSize="14"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </DataTemplate>
-                </ui:ListView.ItemTemplate>
-            </ui:ListView>
-        </Grid>
-        <Grid Grid.Row="3" x:Name="MainLiveView" Background="#444444">
-
-        </Grid>
+        <!-- Main Content Area: Hosts UserControl dynamically -->
+        <ContentControl Grid.Row="3" Content="{Binding SelectedTab.View}"/>
+        
         <!-- Status Content at Bottom -->
         <Grid Grid.Row="4">
             <Border Grid.Row="4" Background="#333333" Padding="5">

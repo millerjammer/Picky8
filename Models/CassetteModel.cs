@@ -7,22 +7,20 @@ using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
 
-namespace Picky8
+namespace Picky8.Models
 {
-    public class CassetteModel : INotifyPropertyChanged, INotifyCollectionChanged
+    public class CassetteModel : INotifyPropertyChanged
     {
-        MachineModel machine = MachineModel.Instance;
-
         public static double CASSETTE_ORIGIN_X = 280.0;
         public static double CASSETTE_ORIGIN_Y = 280.0;
 
         public string FullFileName;
 
-        private string _name = "untitled";
-        public string name
+        private string name = "cassette";
+        public string Name
         {
-            get { return _name; }
-            set { _name = value; OnPropertyChanged(nameof(name)); }
+            get { return name; }
+            set { name = value; OnPropertyChanged(nameof(Name)); }
         }
 
         private string qrCode;
@@ -52,16 +50,7 @@ namespace Picky8
             get { return feeders; }
             set { feeders = value; OnPropertyChanged(nameof(Feeders)); }
         }
-
-        private void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            int index = 0;
-            foreach (FeederModel feeder in feeders) { feeder.Index = ++index; }
-            // If the change is an "Add" action, set SelectedCassette to the newly added element
-            if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != null && e.NewItems.Count > 0)
-                machine.SelectedCassette.SelectedFeeder = (FeederModel)e.NewItems[0];
-            OnPropertyChanged(nameof(Feeders)); // Notify that the collection has changed
-        }
+               
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
@@ -70,13 +59,11 @@ namespace Picky8
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
        
         }
-
-        public event NotifyCollectionChangedEventHandler CollectionChanged;
+              
 
         public CassetteModel()
         {
             feeders = new ObservableCollection<FeederModel>();
-            feeders.CollectionChanged += OnCollectionChanged;
         }
             
 
@@ -123,6 +110,7 @@ namespace Picky8
         public ICommand CloseCassetteCommand { get { return new RelayCommand(CloseCassette); } }
         private void CloseCassette()
         {
+            MachineModel machine = MachineModel.Instance;
             machine.Cassettes.Remove(this);
         }
     }

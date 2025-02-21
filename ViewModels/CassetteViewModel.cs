@@ -8,6 +8,7 @@ using System.Linq;
 using System.Windows.Input;
 using Picky8;
 using System.Diagnostics;
+using Picky8.Models;    
 
 
 namespace Picky8

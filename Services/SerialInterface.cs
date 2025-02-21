@@ -448,17 +448,24 @@ namespace Picky8
 
             bool isInMotion = false;
             string pattern = @"(?<=:)([-+]?[0-9]*\.?[0-9]+)";
+            double x, y, z, a, b, p;
             Regex regex = new Regex(pattern);
 
             // Match the pattern in the input string
             MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(serial_buffer));
 
-
-            double x = double.Parse(matches[0].Value);
-            double y = double.Parse(matches[1].Value);
-            double z = double.Parse(matches[2].Value);
-            double a = double.Parse(matches[3].Value);
-            double p = (double.Parse(matches[4].Value) / 65535) * Constants.PRESSURE_SENSOR_RANGE_MAX;
+            try
+            {
+                x = double.Parse(matches[0].Value);
+                y = double.Parse(matches[1].Value);
+                z = double.Parse(matches[2].Value);
+                a = double.Parse(matches[3].Value);
+                p = (double.Parse(matches[4].Value) / 65535) * Constants.PRESSURE_SENSOR_RANGE_MAX;
+            }catch (Exception e)
+            {
+                Debug.WriteLine("Parse Exception: " + e.ToString());
+                return true;
+            }
 
             if (machine.Current.X != x)
             {
