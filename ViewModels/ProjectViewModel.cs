@@ -68,6 +68,13 @@ namespace Picky8.ViewModels
             set { boardView = value; OnPropertyChanged(nameof(BoardView)); }
         }
 
+        private PickToolView toolsView;
+        public PickToolView ToolsView
+        {
+            get { return toolsView; }
+            set { toolsView = value; OnPropertyChanged(nameof(ToolsView)); }
+        }
+
         public ProjectModel Project { get; set; }
 
         public ObservableCollection<object> Projects { get; set; }
@@ -93,6 +100,7 @@ namespace Picky8.ViewModels
 
             PickListView = new PickListView(this);
             BoardView = new BoardView(this);
+            
 
             // Create Board category
             BoardCategory boardCategory = new BoardCategory { Name = Project.Board.Name };
@@ -130,6 +138,18 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand ExportFeederCommand => new RelayCommand(ExportFeeder);
+        public void ExportFeeder(object parameter)
+        {
+
+        }
+
+        public ICommand RenameFeederCommand => new RelayCommand(RenameFeeder);
+        public void RenameFeeder(object parameter)
+        {
+
+        }
+
         public ICommand RemoveCassetteCommand => new RelayCommand(RemoveCassette);
         public void RemoveCassette(object parameter)
         {
@@ -147,16 +167,33 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand ExportCassetteCommand => new RelayCommand(ExportCassette);
+        public void ExportCassette(object parameter)
+        {
+
+        }
+
+        public ICommand RenameCassetteCommand => new RelayCommand(RenameCassette);
+        public void RenameCassette(object parameter)
+        {
+
+        }
+
         private void UpdateContentView()
         {
             if (SelectedItem is ProjectModel)
             {
-                CurrentView = PickListView;  
+                CurrentView = PickListView;
             }
-            else if(SelectedItem is BoardCategory)
+            else if (SelectedItem is BoardCategory)
             {
                 Debug.WriteLine("board");
-                CurrentView = BoardView; 
+                CurrentView = BoardView;
+            }
+            else if (SelectedItem is PickToolModel pickToolModel)
+            {
+                Debug.WriteLine("tool");
+                CurrentView = new PickToolView(pickToolModel);
             }
             else
             {

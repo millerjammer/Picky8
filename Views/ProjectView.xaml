@@ -17,11 +17,28 @@
 
         <ContextMenu x:Key="FeederContextMenu">
             <!-- Find Command in Same Data Context As User Control -->
-            <MenuItem Header="Remove Feeder" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
+            <MenuItem Header="Feeder Options" IsEnabled="False" FontWeight="Bold"/>
+            
+            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
+            <MenuItem Header="Export" Command="{Binding DataContext.ExportFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Feeder" />
+            <MenuItem Header="Rename" Command="{Binding DataContext.RenameFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Feeder" />
         </ContextMenu>
 
         <ContextMenu x:Key="CassetteContextMenu">
-            <MenuItem Header="Remove Cassette" Command="{Binding DataContext.RemoveCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" IsEnabled="{Binding Feeders.Count, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
+            <MenuItem Header="Cassette Options" IsEnabled="False" FontWeight="Bold"/>
+            
+            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" IsEnabled="{Binding Feeders.Count, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
+            <MenuItem Header="Export" Command="{Binding DataContext.ExportCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Cassette" />
+            <MenuItem Header="Rename" Command="{Binding DataContext.RenameCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Cassette" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="ToolContextMenu">
+            <!-- Find Command in Same Data Context As User Control -->
+            <MenuItem Header="Tool Options" IsEnabled="False" FontWeight="Bold"/>
+
+            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Tool" />
+            <MenuItem Header="Export" Command="{Binding DataContext.ExportToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Tool" />
+            <MenuItem Header="Rename" Command="{Binding DataContext.RenameToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Tool" />
         </ContextMenu>
 
     </UserControl.Resources>
@@ -98,7 +115,12 @@
 
                     <!-- Pick Tools -->
                     <DataTemplate DataType="{x:Type local:PickToolModel}" >
-                        <TextBlock Text="{Binding Description}" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding Description}" />
+                            <StackPanel.ContextMenu>
+                                <StaticResource ResourceKey="ToolContextMenu" />
+                            </StackPanel.ContextMenu>
+                        </StackPanel>
                     </DataTemplate>
 
                   

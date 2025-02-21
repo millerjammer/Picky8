@@ -43,7 +43,7 @@ namespace Picky8
         /* Views */
         private CameraView cameraView;
         private ProjectView projectView;
-        private ToolsView toolsView;
+        private PickToolView toolsView;
 
         /* Tabs */
         private ImageTab imageTab;
@@ -81,7 +81,7 @@ namespace Picky8
             cameraView = new CameraView(machine.downCamera);
             toolsTab = new ToolsTab();
             partsTab = new PartsTab();
-            toolsView = new ToolsView();
+          
                        
             Tabs = new ObservableCollection<TabItemViewModel>
             {

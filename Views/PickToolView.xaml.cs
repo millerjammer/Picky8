@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Picky8.ViewModels;
+using Picky8.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,14 +17,15 @@ using System.Windows.Shapes;
 
 namespace Picky8.Views
 {
-    /// <summary>
-    /// Interaction logic for ToolsView.xaml
-    /// </summary>
-    public partial class ToolsView : UserControl
+    public partial class PickToolView : UserControl
     {
-        public ToolsView()
+        PickToolViewModel pickToolVM { get; set; }
+
+        public PickToolView(PickToolModel tM)
         {
             InitializeComponent();
+            pickToolVM = new PickToolViewModel(tM);
+            this.DataContext = pickToolVM;
         }
     }
 }
