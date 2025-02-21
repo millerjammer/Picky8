@@ -32,7 +32,12 @@ namespace Picky8.ViewModels
         public string Name { get; set; }
         public ObservableCollection<PickToolModel> Items { get; set; }
     }
-    
+
+    public class BoardCategory
+    {
+        public string Name { get; set; }
+    }
+
     public class ProjectViewModel : INotifyPropertyChanged
     {
         private object selectedItem;
@@ -54,6 +59,13 @@ namespace Picky8.ViewModels
         {
             get { return pickListView; }
             set { pickListView = value; OnPropertyChanged(nameof(PickListView)); }
+        }
+
+        private BoardView boardView;
+        public BoardView BoardView
+        {
+            get { return boardView; }
+            set { boardView = value; OnPropertyChanged(nameof(BoardView)); }
         }
 
         public ProjectModel Project { get; set; }
@@ -79,8 +91,12 @@ namespace Picky8.ViewModels
             Project.Cassettes.Add(cassette1);
             Project.Cassettes.Add(cassette2);
 
-            pickListView = new PickListView(this);
-            
+            PickListView = new PickListView(this);
+            BoardView = new BoardView(this);
+
+            // Create Board category
+            BoardCategory boardCategory = new BoardCategory { Name = Project.Board.Name };
+
             // Create Cassettes category
             CassetteCategory cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
 
@@ -88,7 +104,7 @@ namespace Picky8.ViewModels
             ToolCategory toolsCategory = new ToolCategory { Name = "Tools", Items = Project.Tools };
 
             // Store everything inside the observable collection
-            Projects = new ObservableCollection<object> { Project, toolsCategory, cassettesCategory };
+            Projects = new ObservableCollection<object> { Project, boardCategory, toolsCategory, cassettesCategory };
 
         }
 
@@ -135,10 +151,16 @@ namespace Picky8.ViewModels
         {
             if (SelectedItem is ProjectModel)
             {
-                CurrentView = PickListView;  // Make sure PickListView is a UserControl
+                CurrentView = PickListView;  
+            }
+            else if(SelectedItem is BoardCategory)
+            {
+                Debug.WriteLine("board");
+                CurrentView = BoardView; 
             }
             else
             {
+                Debug.WriteLine(SelectedItem.GetType().Name);
                 CurrentView = null; // Or another default view
             }
         }

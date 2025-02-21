@@ -45,11 +45,11 @@ namespace Picky8.Models
             set { pickList = value; OnPropertyChanged(nameof(PickList)); }
         }
 
-        private ObservableCollection<BoardModel> boards = new ObservableCollection<BoardModel>();
-        public ObservableCollection<BoardModel> Boards
+        private BoardModel board = new BoardModel();
+        public BoardModel Board
         {
-            get { return boards; }
-            set { boards = value; OnPropertyChanged(nameof(Boards)); }
+            get { return board; }
+            set { board = value; OnPropertyChanged(nameof(Board)); }
         }
 
         private ObservableCollection<PickToolModel> tools = new ObservableCollection<PickToolModel>();

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Picky8.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,12 +19,14 @@ namespace Picky8.Views
     public partial class BoardView : UserControl
     {
         BoardViewModel boardViewModel { get; set; }
+        ProjectViewModel projectViewModel { get; set; }
 
-        public BoardView()
+        public BoardView(ProjectViewModel projectVM)
         {
             InitializeComponent();
-            boardViewModel = new BoardViewModel();
-            this.DataContext = boardViewModel;
+            projectViewModel = projectVM;
+            //boardViewModel = new BoardViewModel();
+            this.DataContext = projectViewModel;
         }
     }
 }

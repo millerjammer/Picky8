@@ -11,7 +11,7 @@ namespace Picky8.Models
         public double PcbOriginY {  get; set; }
         public double PcbThickness { get; set; }
 
-        public string name = "board";
+        public string name = "Board";
         public string Name
         {
             get { return name; }

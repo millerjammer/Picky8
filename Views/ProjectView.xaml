@@ -88,12 +88,21 @@
                             <TextBlock Text="{Binding Name}" />
                         </StackPanel>
                     </HierarchicalDataTemplate>
-                    
+
+                    <!-- Board Category Display -->
+                    <HierarchicalDataTemplate DataType="{x:Type vm:BoardCategory}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+
                     <!-- Pick Tools -->
                     <DataTemplate DataType="{x:Type local:PickToolModel}" >
                         <TextBlock Text="{Binding Description}" />
                     </DataTemplate>
-                                       
+
+                  
+
                 </TreeView.Resources>
             </TreeView>
         </Grid>

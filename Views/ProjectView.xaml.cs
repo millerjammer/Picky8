@@ -35,15 +35,16 @@ namespace Picky8.Views
         {  /* ----------------------------------------------
             * This is a Kluge - for some reason the context
             * menu command binding are null when the view loads
-            * so this enforces a binding
+            * so this enforces a binding.  This also addresse
+            * the fact that you can bind to treeview selected
+            * item.
             * ---------------------------------------------*/
 
             if (DataContext is ProjectViewModel viewModel)
             {
-                Debug.WriteLine("here");
                 viewModel.SelectedItem = e.NewValue; // ✅ Correct usage
             }
-          
+            
             // Loop through all ContextMenu resources
             foreach (var resource in this.Resources.Values)
             {
