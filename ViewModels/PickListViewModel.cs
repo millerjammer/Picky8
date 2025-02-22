@@ -28,7 +28,6 @@ namespace Picky8.ViewModels
         public ICommand AddAllToFeederToCassetteCommand => new RelayCommand(AddAllToFeederToCassette);
         public void AddAllToFeederToCassette(object parameter)
         {
-            Debug.WriteLine("AddAllToFeederToCassette " + parameter.GetType().ToString());
             if (parameter is PartModel partToAdd)
             {
                 var project = ProjectModel.Instance;

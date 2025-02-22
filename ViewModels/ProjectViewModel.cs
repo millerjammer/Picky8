@@ -17,17 +17,18 @@ using Newtonsoft.Json;
 using System.Windows.Controls;
 using System.Collections.Specialized;
 using Picky8.Views;
+using Picky8.Dialogs;
 
 
 namespace Picky8.ViewModels
 {
-    public class CassetteCategory 
+    public class CassetteCategory
     {
         public string Name { get; set; }
         public ObservableCollection<CassetteModel> Items { get; set; }
     }
 
-    public class ToolCategory 
+    public class ToolCategory
     {
         public string Name { get; set; }
         public ObservableCollection<PickToolModel> Items { get; set; }
@@ -44,14 +45,14 @@ namespace Picky8.ViewModels
         public object SelectedItem
         {
             get { return selectedItem; }
-            set {   selectedItem = value; OnPropertyChanged(nameof(SelectedItem));  UpdateContentView();  }
+            set { selectedItem = value; OnPropertyChanged(nameof(SelectedItem)); UpdateContentView(); }
         }
 
         private UserControl currentView;
         public UserControl CurrentView
         {
             get { return currentView; }
-            set { currentView = value; OnPropertyChanged(nameof(CurrentView));  }
+            set { currentView = value; OnPropertyChanged(nameof(CurrentView)); }
         }
 
         private PickListView pickListView;
@@ -82,22 +83,22 @@ namespace Picky8.ViewModels
         ToolCategory toolsCategory { get; set; }
 
         public ObservableCollection<object> Projects { get; set; }
-                
+
         public ProjectViewModel()
         {
             Project = ProjectModel.Instance;
 
             Project.Tools.Add(new PickToolModel("tool 1"));
             Project.Tools.Add(new PickToolModel("tool 2"));
-            
+
             // Create sample Cassettes and Feeders
             var cassette1 = new CassetteModel { Name = "Cassette 1" };
             Project.Cassettes.Add(cassette1);
-            
+
             // Create Views
             PickListView = new PickListView(this);
             BoardView = new BoardView(this);
-            
+
             // Create Categories
             boardCategory = new BoardCategory { Name = Project.Board.Name };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
@@ -119,12 +120,67 @@ namespace Picky8.ViewModels
                     if (cassette.Feeders.Contains(feederToRemove))
                     {
                         cassette.Feeders.Remove(feederToRemove);
+                        //Search through all Parts on PickList,matching assigned feeder
+                        foreach (var part in project.PickList)
+                        {
+                            if (part.AssignedFeeder == feederToRemove)
+                            {
+                                part.AssignedFeeder = null;
+                            }
+                        }
                         break; // Exit once the feeder is found and removed
                     }
                 }
             }
         }
-            
+
+        public ICommand ReassignFeederCommand => new RelayCommand(ReassignFeeder);
+        public void ReassignFeeder(object parameter)
+        {
+            if (parameter is FeederModel feederToReassign)
+            {
+                var project = ProjectModel.Instance;
+                
+                // Create Dialog to Select a Cassette 
+                var dialog = new SelectDialog();
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Reassign Feeder Cassette",
+                    BodyMessage = "Select destination cassette:",
+                    CassetteItems = project.Cassettes,
+                    Button1Text = "OK",
+                    Button2Text = "Cancel",
+                    Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                    Button2Command = new RelayCommand(() => dialog.DialogResult = false),
+
+                };
+                dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+                if (dialog.ShowDialog() == true)
+                {
+                    if (dialog.DataContext is DialogViewModel vm)
+                    {
+                        // Search through all Cassettes and remove the Feeder
+                        foreach (var cassette in project.Cassettes)
+                        {
+                            if (cassette.Feeders.Contains(feederToReassign))
+                            {
+                                cassette.Feeders.Remove(feederToReassign);
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+                        // Add feeder to selected Cassette
+                        vm.SelectedCassette.Feeders.Add(feederToReassign);
+                    }
+                }
+            }
+        }
+
+
 
         public ICommand ExportFeederCommand => new RelayCommand(ExportFeeder);
         public void ExportFeeder(object parameter)
@@ -197,7 +253,7 @@ namespace Picky8.ViewModels
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName)
         {
-            
+
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
