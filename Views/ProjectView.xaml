@@ -83,7 +83,10 @@
                     <!-- Feeders -->
                     <HierarchicalDataTemplate DataType="{x:Type local:FeederModel}">
                         <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Part.Description}" />
+                                <TextBlock Text="{Binding Part.Footprint}" FontSize="10" />
+                            </StackPanel>
                             <StackPanel.ContextMenu>
                                 <StaticResource ResourceKey="FeederContextMenu" />
                             </StackPanel.ContextMenu>
@@ -122,9 +125,6 @@
                             </StackPanel.ContextMenu>
                         </StackPanel>
                     </DataTemplate>
-
-                  
-
                 </TreeView.Resources>
             </TreeView>
         </Grid>

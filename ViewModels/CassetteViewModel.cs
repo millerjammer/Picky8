@@ -57,21 +57,7 @@ namespace Picky8
             machine = MachineModel.Instance;
             machine.Cassettes.CollectionChanged += OnCollectionChanged;
         }
-        
-        public ICommand AddCassetteCommand { get { return new RelayCommand(AddCassette); } }
-        private void AddCassette()
-        {
-          /*  InputDialog inputDialog = new InputDialog("Scan/Enter CASSETTE QR Code:");
-            if (inputDialog.ShowDialog() == true)
-            {
-                string userInput = inputDialog.InputText;
-                CassetteModel cs = new CassetteModel();
-                cs.QRCode = userInput;
-                Cassettes.Add(cs);
-                selectedCassette = cs;
-            }*/
-        }
-
+               
         public void UpdatePickListCassetteReferences()
         {
             /* Update the Cassette references to each Part in the pickList */

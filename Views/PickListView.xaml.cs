@@ -18,10 +18,13 @@ namespace Picky8.Views
 {
     public partial class PickListView : UserControl
     {
+        public PickListViewModel pickVM { get; set; }
+
         public PickListView(ProjectViewModel projectVM)
         {
             InitializeComponent();
-            this.DataContext = projectVM;
+            pickVM = new PickListViewModel();
+            this.DataContext = pickVM;
         }
     }
 }

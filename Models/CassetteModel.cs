@@ -6,6 +6,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
+using Picky8.ViewModels;
+using Picky8.Dialogs;
+using System.Windows;
 
 namespace Picky8.Models
 {
@@ -50,8 +53,7 @@ namespace Picky8.Models
             get { return feeders; }
             set { feeders = value; OnPropertyChanged(nameof(Feeders)); }
         }
-               
-
+        
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
@@ -59,59 +61,36 @@ namespace Picky8.Models
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
        
         }
-              
-
+            
         public CassetteModel()
         {
             feeders = new ObservableCollection<FeederModel>();
         }
-            
 
-        public ICommand AddFeederCommand { get { return new RelayCommand(ManualAddFeeder); } }
-        public void ManualAddFeeder()
+        public void Rename()
         {
-            /*InputDialog inputDialog = new InputDialog("Scan/Enter FEEDER QR Code:");
-            if (inputDialog.ShowDialog() == true)
+            var dialog = new EditDialog();
+            dialog.DataContext = new DialogViewModel
             {
-                string userInput = inputDialog.InputText;
-                FeederModel feeder = new FeederModel();
-                feeder.QRCode = userInput;
-                feeders.Add(feeder);
-            }*/
-        }
-               
+                Title = "Rename Cassette",
+                BodyMessage = "Enter a new name for the cassette:",
+                InputText = Name,
+                Button1Text = "OK",
+                Button2Text = "Cancel",
+                Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                Button2Command = new RelayCommand(() => dialog.DialogResult = false),
 
-        public ICommand SaveAsCassetteCommand { get { return new RelayCommand(SaveAsCassette); } }
-        private void SaveAsCassette()
-        {
-            /*SaveFileDialog saveFileDialog = new SaveFileDialog();
-            saveFileDialog.DefaultExt = ".cst";
-            saveFileDialog.RestoreDirectory = true;
-            if (saveFileDialog.ShowDialog() == true)
+            };
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            if (dialog.ShowDialog() == true)
             {
-                FullFileName = saveFileDialog.FileName;
-                name = saveFileDialog.SafeFileName;
-                SaveCassette();
-            }*/
-        }
-
-        public ICommand SaveCassetteCommand { get { return new RelayCommand(SaveCassette); } }
-        private void SaveCassette()
-        {
-            /* Ignore a Parts reference to it's Cassette */
-            File.WriteAllText(FullFileName, JsonConvert.SerializeObject(this, Formatting.Indented,
-               new JsonSerializerSettings()
-                    {
-                        ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
-                    }
-            ));
-        }
-
-        public ICommand CloseCassetteCommand { get { return new RelayCommand(CloseCassette); } }
-        private void CloseCassette()
-        {
-            MachineModel machine = MachineModel.Instance;
-            machine.Cassettes.Remove(this);
+                if (dialog.DataContext is DialogViewModel vm)
+                {
+                    Name = vm.InputText;
+                }
+            }
         }
     }
 }

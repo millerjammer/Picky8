@@ -6,6 +6,14 @@
              xmlns:local="clr-namespace:Picky8.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <ContextMenu x:Key="PickListPartContextMenu">
+            <!-- Find Command in Same Data Context As User Control -->
+            <MenuItem Header="Part Options" IsEnabled="False" FontWeight="Bold"/>
+            <MenuItem Header="Add Matching To Cassette..." Command="{Binding DataContext.AddAllToFeederToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AddAllToCassette" />
+        </ContextMenu>
+    </UserControl.Resources>
     <Grid>
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
@@ -19,14 +27,7 @@
                         <Setter Property="ContextMenu" Value="{x:Null}" />
                         <Setter Property="ContextMenu">
                             <Setter.Value>
-                                <ContextMenu>
-                                    <!-- Bind to AddToCassetteCommand in the ViewModel -->
-                                    <MenuItem Header="Create Feeder..." Command="{Binding AddToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-                                    <MenuItem Header="Assign Feeder..." Command="{Binding AddToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-                                    <MenuItem Header="Add to Selected Cassette" Command="{Binding AddToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-                                    <MenuItem Header="Edit" Command="{Binding AddToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-
-                                </ContextMenu>
+                                <StaticResource ResourceKey="PickListPartContextMenu" />
                             </Setter.Value>
                         </Setter>
                         <!-- Keeps the border while allowing selection -->
@@ -53,6 +54,7 @@
                     <DataGridTextColumn Header="X Position" Binding="{Binding Placement.X}" />
                     <DataGridTextColumn Header="Y Position" Binding="{Binding Placement.Y}" />
                     <DataGridTextColumn Header="Rotation" Binding="{Binding Placement.Rotation}" />
+                    <DataGridTextColumn Header="Feeder" Binding="{Binding Feeder.Part.Description}" />
                 </DataGrid.Columns>
             </DataGrid>
         </Grid>

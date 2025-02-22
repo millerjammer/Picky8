@@ -103,6 +103,7 @@ namespace Picky8
         public static string FEEDER_TEMPLATE_FILE_EXTENTION = ".png";
         public static string FEEDER_FILE_EXTENTION = ".fdr";
         public static string CASSETTE_FILE_EXTENTION = ".cst";
+        public static string PROJECT_EXT = ".prj";
 
         public static int DOWN_CAMERA_INDEX = 1;
         public static int UP_CAMERA_INDEX = 0;

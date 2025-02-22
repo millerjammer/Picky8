@@ -14,8 +14,8 @@ namespace Picky8.Models
     public class ProjectModel : INotifyPropertyChanged
     {
 
-        /* Declare as Singleton */
-        private static readonly Lazy<ProjectModel> lazy = new Lazy<ProjectModel>(() => new ProjectModel());
+        /* Declare as Singleton, but eager so binding work properly*/
+        private static readonly ProjectModel instance = new ProjectModel();
 
         private string name;
         public string Name
@@ -60,7 +60,7 @@ namespace Picky8.Models
         }
               
 
-        public ProjectModel()
+        private ProjectModel()
         {
             Name = "Untitled";
             PickListFileName = "none";
@@ -69,13 +69,37 @@ namespace Picky8.Models
 
         public static ProjectModel Instance
         {
-            get { return lazy.Value; }
+            get { return instance; }
         }
 
-        public void AddCassette()
+        public bool SetProject(ProjectModel loadedProject)
         {
-            var newCassette = new CassetteModel { Name = "Cassette x" };
-            Cassettes.Add(newCassette);
+            try
+            {
+                // Copy properties instead of replacing the instance
+                this.Name = loadedProject.Name;
+                this.PickListFileName = loadedProject.PickListFileName;
+                this.PickList = loadedProject.PickList;
+                this.Tools.Clear();
+                foreach (var tool in loadedProject.Tools)
+                    this.Tools.Add(tool);
+                this.Cassettes.Clear();
+                foreach (var cassette in loadedProject.Cassettes)
+                    this.Cassettes.Add(cassette);
+                
+                // Notify UI if ProjectModel implements INotifyPropertyChanged
+                this.OnPropertyChanged(nameof(this.Name));
+                this.OnPropertyChanged(nameof(this.PickListFileName));
+                this.OnPropertyChanged(nameof(this.Tools));
+                this.OnPropertyChanged(nameof(this.Cassettes));
+                this.OnPropertyChanged(nameof(this.PickList));
+                this.OnPropertyChanged(nameof(this.Board));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
         }
 
         public void ImportPickNPlace()
@@ -138,7 +162,6 @@ namespace Picky8.Models
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName)
         {
-            Debug.WriteLine("M: " + propertyName + " " + PickListFileName);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }

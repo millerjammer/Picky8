@@ -27,7 +27,7 @@ namespace Picky8.ViewModels
         public ObservableCollection<CassetteModel> Items { get; set; }
     }
 
-    public class ToolCategory
+    public class ToolCategory 
     {
         public string Name { get; set; }
         public ObservableCollection<PickToolModel> Items { get; set; }
@@ -77,11 +77,14 @@ namespace Picky8.ViewModels
 
         public ProjectModel Project { get; set; }
 
+        BoardCategory boardCategory { get; set; }
+        CassetteCategory cassettesCategory { get; set; }
+        ToolCategory toolsCategory { get; set; }
+
         public ObservableCollection<object> Projects { get; set; }
                 
         public ProjectViewModel()
         {
-
             Project = ProjectModel.Instance;
 
             Project.Tools.Add(new PickToolModel("tool 1"));
@@ -91,52 +94,40 @@ namespace Picky8.ViewModels
             var cassette1 = new CassetteModel { Name = "Cassette 1" };
             cassette1.Feeders.Add(new FeederModel { Name = "Feeder 1A" });
             cassette1.Feeders.Add(new FeederModel { Name = "Feeder 1B" });
-
-            var cassette2 = new CassetteModel { Name = "Cassette 2" };
-            cassette2.Feeders.Add(new FeederModel { Name = "Feeder 2A" });
-
+            
             Project.Cassettes.Add(cassette1);
-            Project.Cassettes.Add(cassette2);
-
+            
+            // Create Views
             PickListView = new PickListView(this);
             BoardView = new BoardView(this);
             
-
-            // Create Board category
-            BoardCategory boardCategory = new BoardCategory { Name = Project.Board.Name };
-
-            // Create Cassettes category
-            CassetteCategory cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
-
-            // Create Tools category
-            ToolCategory toolsCategory = new ToolCategory { Name = "Tools", Items = Project.Tools };
+            // Create Categories
+            boardCategory = new BoardCategory { Name = Project.Board.Name };
+            cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
+            toolsCategory = new ToolCategory { Name = "Tools", Items = Project.Tools };
 
             // Store everything inside the observable collection
             Projects = new ObservableCollection<object> { Project, boardCategory, toolsCategory, cassettesCategory };
-
         }
 
         public ICommand RemoveFeederCommand => new RelayCommand(RemoveFeeder);
         public void RemoveFeeder(object parameter)
         {
-            Debug.WriteLine("Remove Feeder");
             if (parameter is FeederModel feederToRemove)
             {
-                Debug.WriteLine("Is Feeder");
                 var project = ProjectModel.Instance;
-
                 // Search through all Cassettes and remove the Feeder
                 foreach (var cassette in project.Cassettes)
                 {
                     if (cassette.Feeders.Contains(feederToRemove))
                     {
                         cassette.Feeders.Remove(feederToRemove);
-                        Debug.WriteLine("Removed Feeder");
                         break; // Exit once the feeder is found and removed
                     }
                 }
             }
         }
+            
 
         public ICommand ExportFeederCommand => new RelayCommand(ExportFeeder);
         public void ExportFeeder(object parameter)
@@ -147,13 +138,15 @@ namespace Picky8.ViewModels
         public ICommand RenameFeederCommand => new RelayCommand(RenameFeeder);
         public void RenameFeeder(object parameter)
         {
-
+            if (parameter is FeederModel feederToRename)
+            {
+                feederToRename.Rename();
+            }
         }
 
         public ICommand RemoveCassetteCommand => new RelayCommand(RemoveCassette);
         public void RemoveCassette(object parameter)
         {
-            Debug.WriteLine("Remove Cassette");
             if (parameter is CassetteModel cassetteToRemove)
             {
                 var project = ProjectModel.Instance;
@@ -162,7 +155,6 @@ namespace Picky8.ViewModels
                 {
                     //CassettesCategory.Items.Remove(cassetteToRemove);
                     project.Cassettes.Remove(cassetteToRemove);
-                    Debug.WriteLine("Removed Cassette");
                 }
             }
         }
@@ -176,7 +168,10 @@ namespace Picky8.ViewModels
         public ICommand RenameCassetteCommand => new RelayCommand(RenameCassette);
         public void RenameCassette(object parameter)
         {
-
+            if (parameter is CassetteModel cassetteToRename)
+            {
+                cassetteToRename.Rename();
+            }
         }
 
         private void UpdateContentView()

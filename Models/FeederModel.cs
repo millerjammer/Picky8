@@ -5,6 +5,9 @@ using System.Windows.Input;
 using System.IO;
 using System.Diagnostics;
 using System.Reflection.PortableExecutable;
+using Picky8.Dialogs;
+using Picky8.ViewModels;
+using System.Windows;
 
 
 namespace Picky8.Models
@@ -123,13 +126,37 @@ namespace Picky8.Models
         public FeederModel()
         {
             part = new PartModel();
-            part.PropertyChanged += OnPartPropertyChanged;
         }
 
         public FeederModel(PartModel _part)
         {
             part = _part;
+        }
 
+        public void Rename()
+        {
+            var dialog = new EditDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                Title = "Rename Feeder",
+                BodyMessage = "Enter a new name for the feeder:",
+                InputText = Name,
+                Button1Text = "OK",
+                Button2Text = "Cancel",
+                Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                Button2Command = new RelayCommand(() => dialog.DialogResult = false),
+
+            };
+            dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            if (dialog.ShowDialog() == true)
+            {
+                if (dialog.DataContext is DialogViewModel vm)
+                {
+                    Name = vm.InputText;
+                }
+            }
         }
 
         public Position3D GetPickROI()
@@ -170,43 +197,12 @@ namespace Picky8.Models
             NextPartPickLocation.Y = NextPartOpticalLocation.Y + offset_mm.Y;
             NextPartPickLocation.Z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.SelectedPickTool.Length;
         }
-
-        private void OnPartPropertyChanged(object sender, PropertyChangedEventArgs e)
-        {
-            // Something changed on a part, force a get on the new part property
-            OnPropertyChanged("Part");
-        }
+               
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string e)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(e));
-        }
-
-        public ICommand GoToFeederDriveCommand { get { return new RelayCommand(GoToFeederDrive); } }
-        private void GoToFeederDrive()
-        {
-            //Debug.WriteLine("Go To FeederModel Drive Position: " + x_drive + " mm " + y_drive + " mm");
-            //machine.Messages.Add(GCommand.G_SetPosition(x_drive, y_drive, 0, 0, 0));
-        }
-
-        public ICommand RemoveFeederFromCassetteCommand { get { return new RelayCommand(RemoveFeederFromCassette); } }
-        private void RemoveFeederFromCassette()
-        {
-            MachineModel machine = MachineModel.Instance;
-
-            foreach (PartModel part in machine.PickList)
-            {
-                if (part.Equals(machine.SelectedCassette.SelectedFeeder.Part))
-                    part.Cassette = null;
-            }
-            machine.SelectedCassette.Feeders.Remove(machine.SelectedCassette.SelectedFeeder);
-        }
-
-        public ICommand PlacePartAtLocationCommand { get { return new RelayCommand(PlacePartAtLocation); } }
-        public void PlacePartAtLocation()
-        {
-
         }
 
         public ICommand AdvanceNextComponentCommand { get { return new RelayCommand(AdvanceNextComponent); } }
