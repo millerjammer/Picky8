@@ -18,7 +18,17 @@ namespace Picky8.ViewModels
 
         // For TwoButtonTextBoxDialog
         public string InputText { get; set; }
-        public ObservableCollection<CassetteModel> CassetteItems { get; set; }
+
+        private ObservableCollection<CassetteModel> _cassetteItems;
+        public ObservableCollection<CassetteModel> CassetteItems
+        {
+            get => _cassetteItems;
+            set
+            {
+                _cassetteItems = value;
+                SelectedCassette = _cassetteItems?.Any() == true ? _cassetteItems.First() : null;
+            }
+        }
         public CassetteModel SelectedCassette { get; set; }
 
         public string Button1Text { get; set; }
@@ -31,6 +41,9 @@ namespace Picky8.ViewModels
         public ICommand Button3Command { get; set; }
         public ICommand ButtonCommand { get; set; }
 
+       
         public event PropertyChangedEventHandler PropertyChanged;
     }
+
+   
 }

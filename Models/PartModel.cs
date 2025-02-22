@@ -37,6 +37,15 @@ namespace Picky8.Models
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
 
+        private FeederModel assignedFeeder;
+        public FeederModel AssignedFeeder
+        {
+            get { return assignedFeeder; }
+            set { assignedFeeder = value; OnPropertyChanged(nameof(AssignedFeeder)); OnPropertyChanged(nameof(IsAssigned)); }
+        }
+
+        public bool IsAssigned => !(assignedFeeder == null);
+
         public Position3D Placement { get; set; }
         
 
@@ -48,7 +57,6 @@ namespace Picky8.Models
 
         /* Delete the items below */
         public CassetteModel Cassette { get; set; }
-        public FeederModel Feeder { get; set; }
         public double CenterX { get; set; }
         public double CenterY { get; set; }
         public double Rotation { get; set; }
@@ -71,7 +79,6 @@ namespace Picky8.Models
                 TemplateFileName = Path.Combine(programPath, "Picky", "no_image.png");
             }
             Debug.WriteLine("File: " + TemplateFileName);
-            if (string.IsNullOrEmpty(Description)) Description = string.Format("New Part");
             Placement = new Position3D(0, 0, 0);
         }
 

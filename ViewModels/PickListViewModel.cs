@@ -69,7 +69,7 @@ namespace Picky8.ViewModels
                             {
                                 if (part.Footprint == partToAdd.Footprint)
                                 {
-                                    part.Feeder = newFeeder;
+                                    part.AssignedFeeder = newFeeder;
                                 }
                             }
                         }

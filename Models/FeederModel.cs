@@ -8,6 +8,7 @@ using System.Reflection.PortableExecutable;
 using Picky8.Dialogs;
 using Picky8.ViewModels;
 using System.Windows;
+using System.Xml.Linq;
 
 
 namespace Picky8.Models
@@ -35,7 +36,7 @@ namespace Picky8.Models
             get { return name; }
             set { name = value; OnPropertyChanged(nameof(Name)); }
         }
-
+                
         private PartModel part;
         public PartModel Part
         {

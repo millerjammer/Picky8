@@ -74,7 +74,7 @@ namespace Picky8
                         if (part.Description == feeder.Part.Description && part.Footprint == feeder.Part.Footprint)
                         {
                             part.Cassette = cassette;
-                            part.Feeder = feeder;
+                            //part.Feeder = feeder;
                         }
                     }
                 }

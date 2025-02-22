@@ -92,9 +92,6 @@ namespace Picky8.ViewModels
             
             // Create sample Cassettes and Feeders
             var cassette1 = new CassetteModel { Name = "Cassette 1" };
-            cassette1.Feeders.Add(new FeederModel { Name = "Feeder 1A" });
-            cassette1.Feeders.Add(new FeederModel { Name = "Feeder 1B" });
-            
             Project.Cassettes.Add(cassette1);
             
             // Create Views
