@@ -76,6 +76,13 @@ namespace Picky8.ViewModels
             set { toolsView = value; OnPropertyChanged(nameof(ToolsView)); }
         }
 
+        private FeederView feederView;
+        public FeederView FeederView
+        {
+            get { return feederView; }
+            set { feederView = value; OnPropertyChanged(nameof(FeederView)); }
+        }
+
         public ProjectModel Project { get; set; }
 
         BoardCategory boardCategory { get; set; }
@@ -98,7 +105,7 @@ namespace Picky8.ViewModels
             // Create Views
             PickListView = new PickListView(this);
             BoardView = new BoardView(this);
-
+          
             // Create Categories
             boardCategory = new BoardCategory { Name = Project.Board.Name };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
@@ -242,6 +249,11 @@ namespace Picky8.ViewModels
             {
                 Debug.WriteLine("tool");
                 CurrentView = new PickToolView(pickToolModel);
+            }
+            else if (SelectedItem is FeederModel feederModel)
+            {
+                Debug.WriteLine("tool");
+                CurrentView = new FeederView(this);
             }
             else
             {
