@@ -254,6 +254,7 @@ namespace Picky8.ViewModels
             {
                 Debug.WriteLine("tool");
                 CurrentView = new FeederView(this);
+                Project.SelectedCassette = Project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
             }
             else
             {

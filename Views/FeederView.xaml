@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:local="clr-namespace:Picky8.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
@@ -12,7 +13,36 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <TextBlock  Grid.Row="0" Text="Feeders" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
+            <TextBlock  Grid.Row="0" Text="Project.SelectedCassette.Feeders" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
+            <ui:ListView ItemsSource="{Binding Project.SelectedCassette.Feeders}" SelectionMode="Single">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Vertical" Margin="10">
+                            <!-- Part Details -->
+                            <TextBlock Text="{Binding Part.Description}" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="{Binding Part.Footprint}" FontSize="12" Foreground="Gray" />
+
+                            <!-- Editable Fields -->
+                            <TextBox Text="{Binding QRCode}" Margin="0,5,0,0"/>
+                            <TextBox Text="{Binding TapeWidth}"  />
+                            <TextBox Text="{Binding TapeInterval}" />
+                            <TextBox Text="{Binding PartCount}"  />
+                            <TextBox Text="{Binding PartThickness}" />
+                            <TextBox Text="{Binding DriveOffset}"  />
+
+                            <!-- Status Fields -->
+                            <TextBlock Text="Feeder Location:" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding FeederLocation}" />
+                            <TextBlock Text="Next Pick Location:" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding NextPickLocation}" />
+
+                            <!-- Pick Tool ComboBox -->
+                            <ComboBox ItemsSource="{Binding PickTools}" SelectedItem="{Binding SelectedPickTool}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ui:ListView>
+
         </Grid>
     </Grid>
 </UserControl>

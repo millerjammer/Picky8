@@ -38,6 +38,13 @@ namespace Picky8.Models
             set { cassettes = value; OnPropertyChanged(nameof(Cassettes)); }
         }
 
+        private CassetteModel selectedCassette;
+        public CassetteModel SelectedCassette
+        {
+            get { return selectedCassette; }
+            set { selectedCassette = value; OnPropertyChanged(nameof(SelectedCassette)); }
+        }
+
         private ObservableCollection<PartModel> pickList = new ObservableCollection<PartModel>();
         public ObservableCollection<PartModel> PickList
         {
