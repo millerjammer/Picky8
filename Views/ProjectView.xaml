@@ -21,7 +21,6 @@
             
             <MenuItem Header="Remove" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
             <MenuItem Header="Export" Command="{Binding DataContext.ExportFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Feeder" />
-            <MenuItem Header="Rename" Command="{Binding DataContext.RenameFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Feeder" />
             <MenuItem Header="Reassign" Command="{Binding DataContext.ReassignFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Reassign Feeder" />
         </ContextMenu>
 

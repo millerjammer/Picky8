@@ -11,16 +11,16 @@ namespace Picky8.ViewModels
     class PickToolViewModel : INotifyPropertyChanged
     {
 
-        private PickToolModel pickToolModel;
-        public PickToolModel PickToolModel
+        private PickToolModel pickTool;
+        public PickToolModel PickTool
         {
-            get { return pickToolModel; }
-            set { pickToolModel = value; OnPropertyChanged(nameof(PickToolModel)); }
+            get { return pickTool; }
+            set { pickTool = value; OnPropertyChanged(nameof(PickTool)); }
         }
 
         public PickToolViewModel(PickToolModel pickTool)
         {
-            this.PickToolModel = pickTool;
+            this.PickTool = pickTool;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

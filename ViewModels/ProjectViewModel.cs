@@ -94,13 +94,7 @@ namespace Picky8.ViewModels
         public ProjectViewModel()
         {
             Project = ProjectModel.Instance;
-
-            Project.Tools.Add(new PickToolModel("tool 1"));
-            Project.Tools.Add(new PickToolModel("tool 2"));
-
-            // Create sample Cassettes and Feeders
-            var cassette1 = new CassetteModel { Name = "Cassette 1" };
-            Project.Cassettes.Add(cassette1);
+              
 
             // Create Views
             PickListView = new PickListView(this);
@@ -219,6 +213,18 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand RemoveToolCommand => new RelayCommand(RemoveTool);
+        public void RemoveTool(object parameter)
+        {
+            if (parameter is PickToolModel toolToRemove)
+            {
+                if (Project.Tools.Contains(toolToRemove))
+                {
+                    Project.Tools.Remove(toolToRemove);
+                }
+            }
+        }
+
         public ICommand ExportCassetteCommand => new RelayCommand(ExportCassette);
         public void ExportCassette(object parameter)
         {
@@ -249,12 +255,14 @@ namespace Picky8.ViewModels
             {
                 Debug.WriteLine("tool");
                 CurrentView = new PickToolView(pickToolModel);
+                Project.SelectedTool = pickToolModel;
             }
             else if (SelectedItem is FeederModel feederModel)
             {
-                Debug.WriteLine("tool");
+                Debug.WriteLine("feeder");
                 CurrentView = new FeederView(this);
                 Project.SelectedCassette = Project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
+                Project.SelectedCassette.SelectedFeeder = feederModel;
             }
             else
             {

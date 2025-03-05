@@ -11,12 +11,6 @@
     <StackPanel Orientation="Horizontal" Height="90">
         <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC7A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Open/Load" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF8AA;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="New Tool" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
@@ -51,12 +45,7 @@
                 <TextBlock Text="Export" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF78A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Remove" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
+        
 
     </StackPanel>
 </UserControl>

@@ -13,15 +13,10 @@ using Picky8.Models;
 
 namespace Picky8
 {
-    public class ToolsTabViewModel : INotifyPropertyChanged, INotifyCollectionChanged
+    public class ToolsTabViewModel : INotifyPropertyChanged 
     {
-        public MachineModel machine { get; set; }
-        
-        /* Listen for changes on the machine properties and propagate to UI */
-        public MachineModel Machine
-        {
-            get { return machine; }
-        }
+        public MachineModel Machine { get; set; }
+        public ProjectModel Project { get; set; }
 
         private bool isPreviewUpperToolTargetActive = false;     //This is the GUI button
         public bool IsPreviewUpperToolTargetActive
@@ -31,7 +26,7 @@ namespace Picky8
             {
                 isPreviewUpperToolTargetActive = value;
                 if (value)
-                    Machine.SelectedPickTool.PreviewToolTemplate(machine.Cal.CalPad);
+                    Machine.SelectedPickTool.PreviewToolTemplate(Machine.Cal.CalPad);
                 OnPropertyChanged(nameof(IsPreviewUpperToolTargetActive));
             }
         }
@@ -44,27 +39,16 @@ namespace Picky8
             {
                 isPreviewLowerToolTargetActive = value;
                 if (value)
-                    Machine.SelectedPickTool.PreviewToolTemplate(machine.Cal.DeckPad);
+                    Machine.SelectedPickTool.PreviewToolTemplate(Machine.Cal.DeckPad);
                 OnPropertyChanged(nameof(IsPreviewLowerToolTargetActive));
             }
         }
 
         public ToolsTabViewModel()
         {
-            machine = MachineModel.Instance;
-            machine.PickToolList.CollectionChanged += OnCollectionChanged;
-            machine.SelectedPickTool = machine.PickToolList.FirstOrDefault();
-            machine.SelectedPickTool.LoadImagery();
-        }
-
-        public event NotifyCollectionChangedEventHandler CollectionChanged;
-
-        private void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (machine.PickList.Count > 0)
-            {
-                machine.SelectedPickTool = machine.PickToolList.Last();
-            }
+            Machine = MachineModel.Instance;
+            Project = ProjectModel.Instance;
+         
         }
 
         protected virtual void OnPropertyChanged(string propertyName)
@@ -72,60 +56,43 @@ namespace Picky8
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public PickToolModel selectedPickTool
-        {
-            get { return machine.SelectedPickTool; }
-            set
-            {
-                Debug.WriteLine("Pick Tool Selection Changed");
-                if (value != null)
-                    value.LoadImagery();
-                IsPreviewUpperToolTargetActive = false;
-                IsPreviewLowerToolTargetActive = false;
-                Machine.SelectedPickTool = value;
-                OnPropertyChanged(nameof(selectedPickTool));
-            }
-        }
+      
 
-        public ObservableCollection<PickToolModel> PickToolList
-        {
-            get { return Machine.PickToolList; }
-            set { Machine.PickToolList = value; OnPropertyChanged(nameof(PickToolList)); }
-        }
 
         public ICommand SetUpperToolTemplateCommand { get { return new RelayCommand(SetUpperToolTemplate); } }
         public void SetUpperToolTemplate()
         {
-            selectedPickTool.SaveCalPosition(selectedPickTool.UpperCal);
-            selectedPickTool.UpperCal.LoadToolTemplateImage();
+            //selectedPickTool.SaveCalPosition(selectedPickTool.UpperCal);
+            //selectedPickTool.UpperCal.LoadToolTemplateImage();
         }
 
         public ICommand SetLowerToolTemplateCommand { get { return new RelayCommand(SetLowerToolTemplate); } }
         public void SetLowerToolTemplate()
         {
-            selectedPickTool.SaveCalPosition(selectedPickTool.LowerCal);
-            selectedPickTool.LowerCal.LoadToolTemplateImage();
+            //selectedPickTool.SaveCalPosition(selectedPickTool.LowerCal);
+            //selectedPickTool.LowerCal.LoadToolTemplateImage();
         }
 
-        public ICommand RemoveToolCommand { get { return new RelayCommand(RemoveTool); } }
-        private void RemoveTool()
+        public ICommand RemoveToolCommand => new RelayCommand(RemoveTool);
+        public void RemoveTool(object parameter)
         {
-            Debug.WriteLine("Removing Tool: " + selectedPickTool.Description);
-            machine.PickToolList.Remove(selectedPickTool);
-        }
-
-        public ICommand NewToolCommand { get { return new RelayCommand(NewTool); } }
-        private void NewTool()
-        {
-            if (PickToolList.Count() < Constants.TOOL_COUNT) {
-                string name = string.Format("Tool{0}", PickToolList.Count());
-                PickToolModel tool = new PickToolModel(name);
-                tool.ToolStorage.X = Constants.TOOL_ORIGIN_X;
-                tool.ToolStorage.Y = Constants.TOOL_ORIGIN_Y + (Constants.TOOL_ORIGIN_Y_PITCH * PickToolList.Count());
-                tool.ToolStorage.Z = Constants.TOOL_ORIGIN_Z;
-                machine.PickToolList.Add(tool);
-                machine.SelectedPickTool = machine.PickToolList.Last();
+            if (parameter is PickToolModel toolToRemove)
+            {
+                if (Project.Tools.Contains(toolToRemove))
+                {
+                    Project.Tools.Remove(toolToRemove);
+                }
             }
+        }
+
+        public ICommand NewToolCommand => new RelayCommand(NewTool); 
+        private void NewTool(object parameter)
+        {
+            PickToolModel tool = new PickToolModel("New Tool");
+            tool.ToolStorage.X = Constants.TOOL_ORIGIN_X;
+            tool.ToolStorage.Y = Constants.TOOL_ORIGIN_Y + (Constants.TOOL_ORIGIN_Y_PITCH * Project.Tools.Count());
+            tool.ToolStorage.Z = Constants.TOOL_ORIGIN_Z;
+            Project.Tools.Add(tool);
         }
 
         public ICommand SaveToolsCommand { get { return new RelayCommand(SaveTools); } }
@@ -142,45 +109,45 @@ namespace Picky8
                 Machine.SelectedPickTool.ToolStorage.X = Machine.Current.X;
                 Machine.SelectedPickTool.ToolStorage.Y = Machine.Current.Y;
                 Machine.SelectedPickTool.ToolStorage.Z = Constants.TOOL_NOMINAL_Z_DRIVE_MM;
-                OnPropertyChanged(nameof(PickToolList)); // Notify that the collection has changed
+             //   OnPropertyChanged(nameof(PickToolList)); // Notify that the collection has changed
             }
         }
 
         public ICommand GoToStorageLocationCommand { get { return new RelayCommand(GoToStorageLocation); } }
         private void GoToStorageLocation()
         {
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_SetPosition(Machine.SelectedPickTool.ToolStorage.X, Machine.SelectedPickTool.ToolStorage.Y, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            Machine.Messages.Add(GCommand.G_SetPosition(Machine.SelectedPickTool.ToolStorage.X, Machine.SelectedPickTool.ToolStorage.Y, 0, 0, 0));
         }
         
         public ICommand GoToUpperCalPadCommand { get { return new RelayCommand(GoToUpperCalPad); } }
         private void GoToUpperCalPad()
         {
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X, machine.Cal.CalPad.Y, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            Machine.Messages.Add(GCommand.G_SetPosition(Machine.Cal.CalPad.X, Machine.Cal.CalPad.Y, 0, 0, 0));
         }
 
         public ICommand GoToLowerCalPadCommand { get { return new RelayCommand(GoToLowerCalPad); } }
         private void GoToLowerCalPad()
         {
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X, machine.Cal.DeckPad.Y, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            Machine.Messages.Add(GCommand.G_SetPosition(Machine.Cal.DeckPad.X, Machine.Cal.DeckPad.Y, 0, 0, 0));
         }
 
         public ICommand ProbePadCommand { get { return new RelayCommand(ProbePad); } }
         private void ProbePad()
         {
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
-            machine.Messages.Add(GCommand.G_SetZPosition(-2.0));
-            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+            Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            Machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
+            Machine.Messages.Add(GCommand.G_SetZPosition(-2.0));
+            Machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
 
         }
 
         public ICommand AssignToSelectedFeederCommand { get { return new RelayCommand(assignToSelectedFeeder); } }
         private void assignToSelectedFeeder()
         {
-            machine.SelectedCassette.SelectedFeeder.PickTool = Machine.SelectedPickTool;
+            Machine.SelectedCassette.SelectedFeeder.PickTool = Machine.SelectedPickTool;
         }
         
         public ICommand MarkStateUnknownCommand { get { return new RelayCommand(markStateUnknown); } }
@@ -201,16 +168,16 @@ namespace Picky8
             
             Machine.SelectedPickTool.State = PickToolModel.TipStates.Loading;
             //Go to tool
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double y = Machine.SelectedPickTool.ToolStorage.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0)); machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(Machine.SelectedPickTool.ToolStorage.Z));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_OpenToolStorage(true));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_OpenToolStorage(false));
+            Machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0)); Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_ProbeZ(Machine.SelectedPickTool.ToolStorage.Z));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_OpenToolStorage(true));
+            Machine.Messages.Add(GCommand.G_SetZPosition(0));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_OpenToolStorage(false));
   
             
         }
@@ -223,15 +190,15 @@ namespace Picky8
             //Move to Camera Position
             double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double y = Machine.SelectedPickTool.ToolStorage.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_OpenToolStorage(true));
-            machine.Messages.Add(GCommand.G_ProbeZ(Machine.SelectedPickTool.ToolStorage.Z));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_OpenToolStorage(false));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-        }
+            Machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_OpenToolStorage(true));
+            Machine.Messages.Add(GCommand.G_ProbeZ(Machine.SelectedPickTool.ToolStorage.Z));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_OpenToolStorage(false));
+            Machine.Messages.Add(GCommand.G_SetZPosition(0));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+        }   
 
         public event PropertyChangedEventHandler PropertyChanged;
         

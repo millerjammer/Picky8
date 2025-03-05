@@ -84,21 +84,21 @@ namespace Picky8
                 ComPortStatus = string.Format("Connected: {0}", ComPortName);
                 Debug.WriteLine("machine Serial Port Opened. " + System.Environment.CurrentDirectory);
             }
-            
+
             /* Initial Command Queue */
-            machine.RxMessageCount = 0;
-            machine.Messages.Clear();
-            machine.Messages.Add(GCommand.G_SetAutoPositionReporting(true));
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_GetStepsPerUnit());
-            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_SetPressureSensor(Constants.PRESSURE_DELTA_THRESHOLD));
-            machine.Messages.Add(GCommand.G_SetXYBacklashCompensationOff());
+            App.Current.Dispatcher.Invoke(() =>
+            {
+                machine.RxMessageCount = 0;
+                machine.Messages.Clear();
+                machine.Messages.Add(GCommand.G_SetAutoPositionReporting(true));
+                machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+                machine.Messages.Add(GCommand.G_GetStepsPerUnit());
+                machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+                machine.Messages.Add(GCommand.G_SetZPosition(0));
+                machine.Messages.Add(GCommand.G_SetPressureSensor(Constants.PRESSURE_DELTA_THRESHOLD));
+                machine.Messages.Add(GCommand.G_SetXYBacklashCompensationOff());
+            });
             
-            //machine.upCamera.Settings.IsManualFocus = false;
-            //machine.downCamera.Settings.IsManualFocus = false;
-           
             return true;
         }
 

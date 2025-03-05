@@ -4,7 +4,7 @@ using System.Windows.Input;
 
 namespace Picky8
 {
-    internal class CalibrationViewModel : INotifyPropertyChanged
+    public class CalibrationViewModel : INotifyPropertyChanged
     {
         public MachineModel machine { get; set; }
                                 
@@ -18,19 +18,8 @@ namespace Picky8
         {
             machine = MachineModel.Instance;
         }
-                                  
-        public ICommand WriteStepPerUnitCommand { get { return new RelayCommand(WriteStepPerUnit); } }
-        private void WriteStepPerUnit()
-        {
-            machine.Messages.Add(GCommand.G_SetStepsPerUnit(machine.Cal.CalculatedStepsPerUnitX, machine.Cal.CalculatedStepsPerUnitY, machine.Cal.CalculatedStepsPerUnitZ));
-            machine.Messages.Add(GCommand.G_GetStepsPerUnit());
-        }
-
-        public ICommand ReadStepPerUnitCommand { get { return new RelayCommand(ReadStepPerUnit); } }
-        private void ReadStepPerUnit()
-        {
-            machine.Messages.Add(GCommand.G_GetStepsPerUnit());
-        }
+                               
+        
 
         public ICommand SetOriginCasetteQRCommand { get { return new RelayCommand(SetOriginCasetteQR); } }
         private void SetOriginCasetteQR()
@@ -142,13 +131,6 @@ namespace Picky8
             machine.Cal.IsPreviewUpperTargetActive = false;
             machine.Cal.IsPreviewGridActive = false;
             machine.Cal.Target.CalibrateMMPerStep();
-        }
-               
-
-        public ICommand OkCommand { get { return new RelayCommand(okCommand); } }
-        private void okCommand()
-        {
-            machine.SaveCalibration();
         }
     }
 }

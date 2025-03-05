@@ -3,16 +3,66 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Picky8.Views"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:local="clr-namespace:Picky8.Views" 
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
-        <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <!-- Part Details -->
+        <ui:TextBox Grid.Row="0" Margin="15 15 15 0" Text="{Binding PickTool.Description, Mode=TwoWay}" FontSize="16" Foreground ="WhiteSmoke"/>
+
+        <Grid Grid.Row="1" Margin="20 10 20 10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="400"/>
             </Grid.RowDefinitions>
-            <TextBlock  Grid.Row="0" Text="{Binding PickToolModel.Description}" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
+            <!-- Editable Fields -->
+
+            <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tool Storage Location [X,Y]:" />
+            <ui:TextBox Grid.Row="0" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolStorage.X, StringFormat={}{0:0.000mm}}" />
+            <ui:TextBox Grid.Row="0" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolStorage.Y, StringFormat={}{0:0.000mm}}"/>
+
+            <Label Grid.Row="1" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Style:" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding PickTool.TipList}" DisplayMemberPath="TipName" SelectedItem="{Binding PickTool.SelectedTip, Mode=TwoWay}" />
+
+            <Label Grid.Row="2" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Diameter [mm]:" />
+            <ui:TextBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding PickTool.Diameter}"/>
+
+            <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Length [mm]:" />
+            <ui:TextBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding PickTOol.Length}"/>
+
+            <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0 30 0 0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Grid.Row="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Upper Calibration" />
+                <Border Grid.Column="0" Grid.Row="1" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
+                    <Image ClipToBounds="True" Source="{Binding PickTool.UpperCal.ToolTemplateFilename}"/>
+                </Border>
+                  
+                <Label Grid.Column="1" Grid.Row="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Lower Calibration" />
+                <Border Grid.Column="1" Grid.Row="1" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
+                    <Image ClipToBounds="True" Source="{Binding PickTool.LowerCal.ToolTemplateFilename}"/>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

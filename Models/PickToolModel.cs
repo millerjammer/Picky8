@@ -36,9 +36,15 @@ namespace Picky8.Models
             set { selectedTip = value; OnPropertyChanged(nameof(SelectedTip)); } //Notify listeners
         }
 
-        public string Description { get; set; }
         public string UniqueID { get; set; }
 
+        private string description;
+        public string Description
+        {
+            get { return description; }
+            set { description = value; OnPropertyChanged(nameof(Description)); }
+        }
+        
         /* This is the area where the tool is expect to be found */
         private OpenCvSharp.Rect toolSearchROI;
         public OpenCvSharp.Rect ToolSearchROI

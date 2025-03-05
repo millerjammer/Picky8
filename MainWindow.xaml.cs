@@ -44,6 +44,8 @@ namespace Picky8
         private CameraView cameraView;
         private ProjectView projectView;
         private PickToolView toolsView;
+        private CalibrationView calView;
+        private MessageView messageView;
 
         /* Tabs */
         private ImageTab imageTab;
@@ -51,6 +53,8 @@ namespace Picky8
         private MachineTab machineTab;
         private ToolsTab toolsTab;
         private PartsTab partsTab;
+        private CalibrationTab calTab;
+        private MessageTab messageTab;
 
 
         private SecondaryWindow secondaryWindow;
@@ -77,18 +81,24 @@ namespace Picky8
             /* Create Views */
             projectTab = new ProjectTab();
             projectView = new ProjectView();
+            calView = new CalibrationView();
             machineTab = new MachineTab();
             cameraView = new CameraView(machine.downCamera);
             toolsTab = new ToolsTab();
             partsTab = new PartsTab();
+            calTab = new CalibrationTab();
+            messageTab = new MessageTab();
+            messageView = new MessageView();
           
                        
             Tabs = new ObservableCollection<TabItemViewModel>
             {
                 new TabItemViewModel { TabTitle = "Project", Tab = projectTab, View = projectView },
-                new TabItemViewModel { TabTitle = "Machine", Tab = machineTab , View = cameraView },
                 new TabItemViewModel { TabTitle = "Tools", Tab = toolsTab, View = projectView },
-                new TabItemViewModel { TabTitle = "Parts", Tab = partsTab, View = projectView }
+                new TabItemViewModel { TabTitle = "Parts", Tab = partsTab, View = projectView },
+                new TabItemViewModel { TabTitle = "Machine", Tab = machineTab, View = cameraView },
+                new TabItemViewModel { TabTitle = "Messages", Tab = messageTab, View = messageView },
+                new TabItemViewModel { TabTitle = "Calibration", Tab = calTab, View = calView }
             };
 
             SelectedTab = Tabs.First();

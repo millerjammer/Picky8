@@ -38,8 +38,8 @@ namespace Picky8
         public static int    FEEDER_MAX_PER_CASSETTE = 28;
 
         /* GUI */
-        public static string PAUSE_ICON = "\uE769";
-        public static string PLAY_ICON = "\uE768";
+        public static string PAUSE_ICON = "\uF8AE";
+        public static string PLAY_ICON = "\uF5B0";
            
         /* Camera Messages */
         public static int FOCUS_FEEDER_QR_CODE = 461;

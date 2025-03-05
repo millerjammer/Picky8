@@ -342,16 +342,7 @@ namespace Picky8
             //ConfirmationDialog dlg = new ConfirmationDialog(msg);
             //dlg.ShowDialog();
         }
-
-        public void SaveCalibration()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string filename = path + "\\" + Constants.CALIBRATION_FILE_NAME;
-            File.WriteAllText(filename, JsonConvert.SerializeObject(Cal, Formatting.Indented));
-            string msg = string.Format("Calibration Configuration Successfully.\n{0}", filename);
-            //ConfirmationDialog dlg = new ConfirmationDialog(msg);
-            //dlg.ShowDialog();
-        }
+              
 
         public ICommand SaveFeederCommand { get { return new RelayCommand(SaveFeeder); } }
         public void SaveFeeder()

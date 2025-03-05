@@ -8,41 +8,61 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
-        <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <!-- Part Details -->
+        <TextBlock Grid.Row="0" Margin="15 5 5 0" Text="{Binding SelectedFeeder.Part.Description}" FontSize="16" Foreground ="WhiteSmoke"/>
+        <TextBlock Grid.Row="1" Margin="15 0 5 5" Text="{Binding SelectedFeeder.Part.Footprint}" FontSize="14" Foreground="Gray" />
+
+        <Grid Grid.Row="2" Margin="20 10 20 10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock  Grid.Row="0" Text="Project.SelectedCassette.Feeders" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
-            <ui:ListView ItemsSource="{Binding Project.SelectedCassette.Feeders}" SelectionMode="Single">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Vertical" Margin="10">
-                            <!-- Part Details -->
-                            <TextBlock Text="{Binding Part.Description}" FontSize="14" FontWeight="Bold" />
-                            <TextBlock Text="{Binding Part.Footprint}" FontSize="12" Foreground="Gray" />
+            <!-- Editable Fields -->
+            <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder QR Code:" />
+            <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.QRCode}"/>
+            <Label Grid.Row="1" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Width [mm]:" />
+            <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <Label Grid.Row="2" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Interval [mm]:" />
+            <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Capacity:" />
+            <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <Label Grid.Row="4" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Component Thickness [mm]:" />
+            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
 
-                            <!-- Editable Fields -->
-                            <TextBox Text="{Binding QRCode}" Margin="0,5,0,0"/>
-                            <TextBox Text="{Binding TapeWidth}"  />
-                            <TextBox Text="{Binding TapeInterval}" />
-                            <TextBox Text="{Binding PartCount}"  />
-                            <TextBox Text="{Binding PartThickness}" />
-                            <TextBox Text="{Binding DriveOffset}"  />
+            <Label Grid.Row="5" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Placement Tool:" />
+            <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding Project.Tools}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedFeeder.PickTool, Mode=TwoWay}"/>
 
-                            <!-- Status Fields -->
-                            <TextBlock Text="Feeder Location:" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding FeederLocation}" />
-                            <TextBlock Text="Next Pick Location:" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding NextPickLocation}" />
+            <Label Grid.Row="6" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder Location [x, y]:" />
+            <ui:TextBox Grid.Row="6" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.X}"/>
+            <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.Y}"/>
 
-                            <!-- Pick Tool ComboBox -->
-                            <ComboBox ItemsSource="{Binding PickTools}" SelectedItem="{Binding SelectedPickTool}" Margin="0,5,0,0"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ui:ListView>
+            <Label Grid.Row="7" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Next Component Location [x, y]:" />
+            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.X}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.Y}"/>
 
         </Grid>
+        <Border Grid.Row="3" ClipToBounds="True" Margin="20" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
+            <Image ClipToBounds="True" Source="{Binding SelectedFeeder.Part.TemplateImage}"/>
+        </Border>
+
+
     </Grid>
 </UserControl>
