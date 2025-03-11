@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Media.Imaging;
 using Picky8.Models;
 
+
 namespace Picky8
 {
     public class CameraModel : INotifyPropertyChanged
@@ -92,25 +93,33 @@ namespace Picky8
             MatchThresholdImage = new Mat();
 
             Settings = new CameraSettings();
-            Capture = new VideoCapture();
-            Capture.Open(cameraIndex);
-            if (Capture.IsOpened())
-                Debug.WriteLine("Camera Opened Successfully.");
-                        
-            Capture.Set(VideoCaptureProperties.Fps, Constants.CAMERA_FPS);
-            Capture.Set(VideoCaptureProperties.FourCC, OpenCvSharp.VideoWriter.FourCC('M', 'J', 'P', 'G'));
 
+            //Capture = new CameraDSInit(2592, 1944, 15);
+
+            Capture = new VideoCapture(0, VideoCaptureAPIs.DSHOW); // This is what AMCap uses - problems? verify AMCap works
+
+            if (Capture.IsOpened())
+            {
+                Debug.WriteLine("Camera Opened Successfully.");
+            }
+            
+            // This is your warning - don't change the order of these settings if you next 5M resolution at 15fps us DShow API
+            // Perhaps the key was setting MJPG last in the order
             Capture.Set(VideoCaptureProperties.FrameWidth, Constants.CAMERA_FRAME_WIDTH);
             Capture.Set(VideoCaptureProperties.FrameHeight, Constants.CAMERA_FRAME_HEIGHT);
-            Capture.Set(VideoCaptureProperties.AutoExposure, .25);
-            Capture.Set(VideoCaptureProperties.Brightness, .25);
-            Capture.Set(VideoCaptureProperties.BufferSize, 5);
-
-            Debug.WriteLine($"Frame Width: {Capture.Get(VideoCaptureProperties.FrameWidth)}");
-            Debug.WriteLine($"Frame Height: {Capture.Get(VideoCaptureProperties.FrameHeight)}");
-            Debug.WriteLine($"FPS: {Capture.Get(VideoCaptureProperties.Fps)}");
-            Debug.WriteLine($"FourCC: {Capture.Get(VideoCaptureProperties.FourCC)}");
-            Debug.WriteLine($"Auto Exposure: {Capture.Get(VideoCaptureProperties.AutoExposure)}");
+            Capture.Set(VideoCaptureProperties.Fps, Constants.CAMERA_FPS);
+            Capture.Set(VideoCaptureProperties.FourCC, OpenCvSharp.VideoWriter.FourCC('M', 'J', 'P', 'G'));
+                     
+            Debug.WriteLine("-- Capture Settings ----------------------------");
+            foreach (VideoCaptureProperties prop in Enum.GetValues(typeof(VideoCaptureProperties)))
+            {
+                double value = Capture.Get(prop);
+                if (value != -1)
+                {
+                    Debug.WriteLine($"{prop}: {value}");
+                }
+            }
+            Debug.WriteLine("------------------------------------------------");
 
             grayTemplateImage = new Mat();
             matchResultImage = new Mat();
@@ -120,7 +129,8 @@ namespace Picky8
             bkgWorker.DoWork += Worker_DoWork;
             bkgWorker.RunWorkerAsync();
         }
-               
+
+                                           
 
         public void CancelAllRequests()
         {
@@ -252,8 +262,9 @@ namespace Picky8
                 res_32f = new Mat(roiImage.Rows - template.Rows + 1, roiImage.Cols - template.Cols + 1, MatType.CV_32FC1);
                 Cv2.MatchTemplate(roiImage, grayTemplateImage, res_32f, TemplateMatchModes.CCoeffNormed);
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
+                Debug.WriteLine("Exception Find Template: " + ex.ToString());
                 return false;
             };
 

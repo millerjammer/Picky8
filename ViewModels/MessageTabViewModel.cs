@@ -49,7 +49,6 @@ namespace Picky8.ViewModels
         private void OnClearAll()
         {
             machine.Messages.Clear();
-            machine.upCamera.CancelAllRequests();
             machine.downCamera.CancelAllRequests();
             machine.RxMessageCount = 0;
         }
