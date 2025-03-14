@@ -118,7 +118,7 @@ namespace Picky8
                 if (value)
                 {
                     IsPreviewLowerTargetActive = false; IsPreviewGridActive = false;
-                    Target.QueueCalTargetSearch(Target.UpperTemplateFileName, Target.ActualLocUpper, Target.upperSettings, null, 5.5);
+                    Target.QueueCalTargetSearch(Target.UpperTemplateFileName, Target.ActualLocUpper, Target.upperSettings, null, 6.0);
                 }
                 OnPropertyChanged(nameof(IsPreviewUpperTargetActive)); }
         }

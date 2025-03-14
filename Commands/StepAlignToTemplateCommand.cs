@@ -73,8 +73,9 @@ namespace Picky8
                 nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y));
                 if (result != null)
                 {
-                    result.X = machine.Current.X;
-                    result.Y = machine.Current.Y;
+                    result.X = nxt.target.x;
+                    result.Y = nxt.target.y;
+                    Debug.WriteLine("Actual: " + result.X + "mm " + result.Y + "mm");
                 }
                 return true;
             }

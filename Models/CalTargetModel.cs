@@ -7,6 +7,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Input;
+using Picky8.Dialogs;
+using Picky8.ViewModels;
+using System.Windows;
 
 
 namespace Picky8
@@ -14,21 +17,21 @@ namespace Picky8
     public class CalTargetModel : INotifyPropertyChanged
     {
         /* Physical properties of the Target */
-        public static double GRID_DEFAULT_X_MM = 24.3;
-        public static double GRID_DEFAULT_Y_MM = 23.8;
-        public static double GRID_SPACING_X_MM = 100;
-        public static double GRID_SPACING_Y_MM = 100;
+        public static double GRID_DEFAULT_X_MM = 21.2;
+        public static double GRID_DEFAULT_Y_MM = 32.4;
+        public static double GRID_SPACING_X_MM = 90;
+        public static double GRID_SPACING_Y_MM = 150;
                 
-        public static double LOWER_GRID_Z_OFFSET_FROM_DECK_MM = 1;
-        public static double UPPER_LOWER_GRID_Z_OFFSET_MM = 10;
+        public static double LOWER_GRID_Z_OFFSET_FROM_DECK_MM = 5;
+        public static double UPPER_GRID_Z_OFFSET_FROM_DECK_MM = 20;
 
         public static double OPTICAL_GRID_X_MM = 10;
         public static double OPTICAL_GRID_Y_MM = 10;
         public static double OPTICAL_GRID_RADIUS_MM = 1.5;
 
-        public static double STEP_DEFAULT_X_MM = 122;
-        public static double STEP_DEFAULT_Y_MM = 10;
-        public static double STEP_SPACING_X_MM = 20;
+        public static double STEP_DEFAULT_X_MM = 88.2;
+        public static double STEP_DEFAULT_Y_MM = 40.4;
+        public static double STEP_SPACING_X_MM = 13;
         public static double STEP_SPACING_Y_MM = 0;
         public static double STEP_SPACING_Z_MM = 5;
         public static double STEP_COUNT = 5;
@@ -156,7 +159,7 @@ namespace Picky8
             return filename;
         }
 
-        public void TestMMPerPixelAtZ()
+        public void TestMMPerPixelAtZ(bool testUpper)
         /*---------------------------------------------------------------------
          * Called by GUI to test Calibration
          * -------------------------------------------------------------------*/
@@ -180,26 +183,28 @@ namespace Picky8
             y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
             Position3D roi_lower = new Position3D(x, y, machine.Cal.MMPerPixLower.Z, width, height);
 
-            /* Upper */
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.SetCamera(upperSettings, machine.downCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(ActualLocUpper.X, ActualLocUpper.Y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.Delay(2000));
-            machine.Messages.Add(GCommand.GetTemplatePosition(upperTemplate, roi_upper));
-            machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
-
-            /* Lower */
-            machine.Messages.Add(GCommand.SetCamera(lowerSettings, machine.downCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(ActualLocLower.X, ActualLocLower.Y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.Delay(2000));
-            machine.Messages.Add(GCommand.GetTemplatePosition(lowerTemplate, roi_lower));
+            if (testUpper)
+            {
+                machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+                machine.Messages.Add(GCommand.SetCamera(upperSettings, machine.downCamera));
+                machine.Messages.Add(GCommand.G_SetPosition(ActualLocUpper.X, ActualLocUpper.Y, 0, 0, 0));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.Delay(2000));
+                machine.Messages.Add(GCommand.GetTemplatePosition(upperTemplate, roi_upper));
+            }
+            else
+            {
+                machine.Messages.Add(GCommand.SetCamera(lowerSettings, machine.downCamera));
+                machine.Messages.Add(GCommand.G_SetPosition(ActualLocLower.X, ActualLocLower.Y, 0, 0, 0));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.Delay(2000));
+                machine.Messages.Add(GCommand.GetTemplatePosition(lowerTemplate, roi_lower));
+            }
             machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
         }
 
 
-        public void CalibrateMMPerPixelAtZ()
+        public void CalibrateMMPerPixelAtZ(bool calibrationUpper)
         /*---------------------------------------------------------------------
          * Called by GUI for calibration
          * 
@@ -223,27 +228,30 @@ namespace Picky8
             OpenCvSharp.Rect center_fifth = new OpenCvSharp.Rect(x, y, width, height);    
 
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            /* Probe for upper Z */
-            machine.Messages.Add(GCommand.SetCamera(upperSettings, machine.downCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(ActualLocUpper.X, ActualLocUpper.Y, 0, 0, 0));
-            QueueStepAlignment(5, upperTemplate, center_fifth, ActualLocUpper);
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_EndstopStates());
-            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixUpper));
-            /* Queue for upper */
-            QueueCalTargetSearch(upperTemplateFileName, ActualLocUpper, upperSettings, machine.Cal.MMPerPixUpper, 5.5);
-            /* Probe for lower Z */
-            machine.Messages.Add(GCommand.SetCamera(lowerSettings, machine.downCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(ActualLocLower.X, ActualLocLower.Y, 0, 0, 0));
-            QueueStepAlignment(5, lowerTemplate, center_fifth, ActualLocLower);
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_EndstopStates());
-            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixLower));
-            /* Queue for lower */
-            QueueCalTargetSearch(lowerTemplateFileName, ActualLocLower, lowerSettings, machine.Cal.MMPerPixLower, 5);
-            
+            if (calibrationUpper)
+            {
+                machine.Messages.Add(GCommand.SetCamera(upperSettings, machine.downCamera));
+                machine.Messages.Add(GCommand.G_SetPosition(ActualLocUpper.X, ActualLocUpper.Y, 0, 0, 0));
+                QueueStepAlignment(5, upperTemplate, center_fifth, ActualLocUpper);
+                machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.G_EndstopStates());
+                machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixUpper));
+                QueueCalTargetSearch(upperTemplateFileName, ActualLocUpper, upperSettings, machine.Cal.MMPerPixUpper, 6.0);
+                machine.Messages.Add(GCommand.CalculatePixelsPerMM(ActualLocUpper, machine.Cal.MMPerPixUpper));
+            }
+            else
+            {
+                machine.Messages.Add(GCommand.SetCamera(lowerSettings, machine.downCamera));
+                machine.Messages.Add(GCommand.G_SetPosition(ActualLocLower.X, ActualLocLower.Y, 0, 0, 0));
+                QueueStepAlignment(5, lowerTemplate, center_fifth, ActualLocLower);
+                machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.G_EndstopStates());
+                machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixLower));
+                QueueCalTargetSearch(lowerTemplateFileName, ActualLocLower, lowerSettings, machine.Cal.MMPerPixLower, 5);
+                machine.Messages.Add(GCommand.CalculatePixelsPerMM(ActualLocLower, machine.Cal.MMPerPixLower));
+            }
         }
 
         public void QueueCalTargetSearch(string templateFile, Position3D pos, CameraSettings settings, Position3D res, double roi_factor)
@@ -273,7 +281,7 @@ namespace Picky8
 
         }
         
-        public void CalibrateMMPerStep()
+        public void CalibrateMMPerStep(Position3D location, Position3D result)
         /*---------------------------------------------------------------------
          * Called by GUI
          * 
@@ -345,6 +353,40 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
         }
+
+        public void CalculatePixelsPerMM(Position3D loc, Position3D result)
+        /*-------------------------------------------------------------------------------------
+        - Called by Command Queue
+        -------------------------------------------------------------------------------------*/
+        {
+            MachineModel machine = MachineModel.Instance;
+            int targetCount = machine.downCamera.GetTemplateMatches().Count();
+            string title = "Failed"; string body_message = string.Format("Calibration NOT Updated. Found Targets {0} of 9", targetCount);
+            if (machine.downCamera.GetTemplateMatches().Count() == 9)
+            {
+                title = "Success";
+                body_message = string.Format("Location: {0:F4}mm, {1:F4}mm\n\rResolution: \nX: {2:F6} mm/pix\nY: {3:F6} mm/pix", loc.X, loc.Y, result.X, result.Y);
+            }
+
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var dialog = new ConfirmationDialog();
+
+                String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = title,
+                    BodyMessage = body_message,
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+
+                dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                dialog.Show();
+            });
+
+        }
               
 
         public void CalculateMachineStepsPerMM(){
@@ -383,6 +425,24 @@ namespace Picky8
             Debug.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY + zf + " " + machine.Cal.CalculatedStepsPerUnitZ);
             Debug.WriteLine("00 " + grid00.ToString());
             Debug.WriteLine("11 " + grid11.ToString());
+
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                var dialog = new ConfirmationDialog();
+
+                String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Calibration Complete",
+                    BodyMessage = "Updated Steps/mm.  Review results, if acceptable, click 'Write to EEPROM'.",
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+
+                dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                dialog.Show();
+            });
         }
     }
 }

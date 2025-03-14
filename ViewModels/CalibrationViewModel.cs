@@ -109,28 +109,37 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_SetPosition(machine.Current.X, machine.Cal.DriveLineY, 0, 0, 0));
         }
 
-        public ICommand CalibrateMMPerPixCommand { get { return new RelayCommand(CalibrateMMPerPix); } }
-        private void CalibrateMMPerPix()
+        public ICommand CalibrateUpperMMPerPixCommand { get { return new RelayCommand(CalibrateUpperMMPerPix); } }
+        private void CalibrateUpperMMPerPix()
+        {
+            resetPreviewToggles();
+            machine.Cal.Target.CalibrateMMPerPixelAtZ(true);
+        }
+
+        public ICommand CalibrateLowerMMPerPixCommand { get { return new RelayCommand(CalibrateLowerMMPerPix); } }
+        private void CalibrateLowerMMPerPix()
+        {
+            resetPreviewToggles();
+            machine.Cal.Target.CalibrateMMPerPixelAtZ(false);
+        }
+
+        public ICommand TestUpperMMPerPixCommand { get { return new RelayCommand(TestUpperMMPerPix); } }
+        private void TestUpperMMPerPix()
+        {
+            machine.Cal.Target.TestMMPerPixelAtZ(true);
+        }
+
+        public ICommand TestLowerMMPerPixCommand { get { return new RelayCommand(TestLowerMMPerPix); } }
+        private void TestLowerMMPerPix()
+        {
+            machine.Cal.Target.TestMMPerPixelAtZ(false);
+        }
+                
+        private void resetPreviewToggles()
         {
             machine.Cal.IsPreviewLowerTargetActive = false;
             machine.Cal.IsPreviewUpperTargetActive = false;
             machine.Cal.IsPreviewGridActive = false;
-            machine.Cal.Target.CalibrateMMPerPixelAtZ();
-        }
-
-        public ICommand TestMMPerPixCommand { get { return new RelayCommand(TestMMPerPix); } }
-        private void TestMMPerPix()
-        {
-            machine.Cal.Target.TestMMPerPixelAtZ();
-        }
-
-        public ICommand CalibrateMMPerStepCommand { get { return new RelayCommand(CalibrateMMPerStep); } }
-        private void CalibrateMMPerStep()
-        {
-            machine.Cal.IsPreviewLowerTargetActive = false;
-            machine.Cal.IsPreviewUpperTargetActive = false;
-            machine.Cal.IsPreviewGridActive = false;
-            machine.Cal.Target.CalibrateMMPerStep();
         }
     }
 }

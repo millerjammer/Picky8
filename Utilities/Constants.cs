@@ -106,6 +106,5 @@ namespace Picky8
         public static string PROJECT_EXT = ".prj";
 
         public static int DOWN_CAMERA_INDEX = 1;
-        public static int UP_CAMERA_INDEX = 0;
     }
 }

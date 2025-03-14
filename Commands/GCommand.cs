@@ -77,6 +77,12 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage CalculatePixelsPerMM(Position3D location, Position3D result)
+        {
+            CalculatePixelsPerMMCommand cmd = new CalculatePixelsPerMMCommand(location, result);
+            return cmd.GetMessage();
+        }
+
 
         public static MachineMessage GetZProbe(Position3D z_pos_to_update)            
         {

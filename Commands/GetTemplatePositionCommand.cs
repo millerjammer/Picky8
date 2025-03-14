@@ -52,6 +52,7 @@ namespace Picky8
                 Debug.WriteLine("target: " + target.ToString());
                 Position3D target_mm = TranslationUtils.ConvertFrameRectPosPixToGlobalMM(target, roi.Z);
                 Debug.WriteLine("target_mm: " + target_mm.ToString());
+                Debug.WriteLine("delta from current: " + (machine.Current.X - target_mm.X) + "mm, " + (machine.Current.Y - target_mm.Y) + "mm");
                 MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
                 nxt.target.x = target_mm.X;
                 nxt.target.y = target_mm.Y;

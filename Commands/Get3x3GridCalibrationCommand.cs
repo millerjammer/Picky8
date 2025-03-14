@@ -16,6 +16,7 @@ namespace Picky8
         private OpenCvSharp.Rect roi;
         private Mat template;
         public CameraModel cameraToUse;
+        public int error_count = 0;
                                            
         public Get3x3GridCalibrationCommand(Mat _template, OpenCvSharp.Rect _roi, Position3D _result)
         {
@@ -73,6 +74,14 @@ namespace Picky8
                 }
                 else
                 {
+                    cameraToUse.RequestTemplateSearch(template, roi);
+                    if (cameraToUse.GetTemplateMatches().Count == 9)
+                    {
+                        Debug.WriteLine("Found required matches (9).");
+                        return true;
+                    }
+                    if(++error_count < 10)
+                        return false;
                     Debug.WriteLine("Failed to find required matches (9).  Found: " + cameraToUse.GetTemplateMatches().Count);
                     return true;
                 }

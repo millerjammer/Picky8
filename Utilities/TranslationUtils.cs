@@ -1,6 +1,7 @@
 ﻿using OpenCvSharp;
 using Picky8;
 using System;
+using System.Diagnostics;
 
 public static class TranslationUtils
 {
@@ -17,8 +18,7 @@ public static class TranslationUtils
         MachineModel machine = MachineModel.Instance;
         
         var scale = machine.Cal.GetScaleMMPerPixAtZ(z);
-
-        
+                
         double y_center_pix = pos_pix.Y + (pos_pix.Height / 2);
         double y_mm_offset = (y_center_pix - (Constants.CAMERA_FRAME_HEIGHT / 2)) * scale.yScale;
         
