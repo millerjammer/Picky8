@@ -181,10 +181,10 @@ namespace Picky8.Models
 
         public void PreviewToolTemplate(Position3D pos)
         {
-            /*--------------------------------------------------------------
+            /*-----------------------------------------------------------------
              * Called by GUI to kickoff a preview session that occurs at the
              * calibration deck - 2mm. Will terminate automatically by the GUI
-             * ------------------------------------------------------------*/
+             * ----------------------------------------------------------------*/
 
             PickToolCalPosition calPosition = LowerCal;
             MachineModel machine = MachineModel.Instance;

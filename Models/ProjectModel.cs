@@ -38,13 +38,6 @@ namespace Picky8.Models
             set { cassettes = value; OnPropertyChanged(nameof(Cassettes)); }
         }
 
-        private CassetteModel selectedCassette;
-        public CassetteModel SelectedCassette
-        {
-            get { return selectedCassette; }
-            set { selectedCassette = value; OnPropertyChanged(nameof(SelectedCassette)); }
-        }
-
         private ObservableCollection<PartModel> pickList = new ObservableCollection<PartModel>();
         public ObservableCollection<PartModel> PickList
         {
@@ -65,14 +58,6 @@ namespace Picky8.Models
             get { return tools; }
             set { tools = value; OnPropertyChanged(nameof(Tools)); }
         }
-
-        private PickToolModel selectedTool;
-        public PickToolModel SelectedTool
-        {
-            get { return selectedTool; }
-            set { selectedTool = value; OnPropertyChanged(nameof(SelectedTool)); }
-        }
-
 
         private ProjectModel()
         {

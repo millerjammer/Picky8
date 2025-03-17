@@ -83,7 +83,8 @@ namespace Picky8.ViewModels
             set { feederView = value; OnPropertyChanged(nameof(FeederView)); }
         }
 
-        public ProjectModel Project { get; set; }
+        public ProjectModel project { get; set; }
+        public MachineModel machine { get; set; }
 
         BoardCategory boardCategory { get; set; }
         CassetteCategory cassettesCategory { get; set; }
@@ -93,20 +94,20 @@ namespace Picky8.ViewModels
 
         public ProjectViewModel()
         {
-            Project = ProjectModel.Instance;
+            project = ProjectModel.Instance;
+            machine = MachineModel.Instance;
               
-
             // Create Views
             PickListView = new PickListView(this);
             BoardView = new BoardView(this);
           
             // Create Categories
-            boardCategory = new BoardCategory { Name = Project.Board.Name };
-            cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = Project.Cassettes };
-            toolsCategory = new ToolCategory { Name = "Tools", Items = Project.Tools };
+            boardCategory = new BoardCategory { Name = project.Board.Name };
+            cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = project.Cassettes };
+            toolsCategory = new ToolCategory { Name = "Tools", Items = project.Tools };
 
             // Store everything inside the observable collection
-            Projects = new ObservableCollection<object> { Project, boardCategory, toolsCategory, cassettesCategory };
+            Projects = new ObservableCollection<object> { project, boardCategory, toolsCategory, cassettesCategory };
         }
 
         public ICommand RemoveFeederCommand => new RelayCommand(RemoveFeeder);
@@ -218,9 +219,9 @@ namespace Picky8.ViewModels
         {
             if (parameter is PickToolModel toolToRemove)
             {
-                if (Project.Tools.Contains(toolToRemove))
+                if (project.Tools.Contains(toolToRemove))
                 {
-                    Project.Tools.Remove(toolToRemove);
+                    project.Tools.Remove(toolToRemove);
                 }
             }
         }
@@ -241,6 +242,9 @@ namespace Picky8.ViewModels
         }
 
         private void UpdateContentView()
+            /*--------------------------------------
+             * Called when an object is selected
+             * -------------------------------------*/
         {
             if (SelectedItem is ProjectModel)
             {
@@ -255,14 +259,14 @@ namespace Picky8.ViewModels
             {
                 Debug.WriteLine("tool");
                 CurrentView = new PickToolView(pickToolModel);
-                Project.SelectedTool = pickToolModel;
+                machine.SelectedPickTool = pickToolModel;
             }
             else if (SelectedItem is FeederModel feederModel)
             {
                 Debug.WriteLine("feeder");
                 CurrentView = new FeederView(this);
-                Project.SelectedCassette = Project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
-                Project.SelectedCassette.SelectedFeeder = feederModel;
+                machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
+                machine.SelectedCassette.SelectedFeeder = feederModel;
             }
             else
             {

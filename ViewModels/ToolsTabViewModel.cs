@@ -162,8 +162,8 @@ namespace Picky8
             Machine.SelectedPickTool.CalibrateTool();
         }
 
-        public ICommand RetrieveToolCommand { get { return new RelayCommand(RetrieveTool); } }
-        private void RetrieveTool()
+        public ICommand AttachToolCommand { get { return new RelayCommand(AttachTool); } }
+        private void AttachTool()
         {
             
             Machine.SelectedPickTool.State = PickToolModel.TipStates.Loading;

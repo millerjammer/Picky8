@@ -10,13 +10,15 @@ namespace Picky8.ViewModels
     
     class FeederViewModel
     {
-        public ProjectModel Project { get; set; }
+        public ProjectModel project { get; set; }
+        public MachineModel machine { get; set; }
         public FeederModel SelectedFeeder { get; set; }
 
         public FeederViewModel()
         {
-            Project = ProjectModel.Instance;
-            SelectedFeeder = Project?.SelectedCassette?.SelectedFeeder;
+            project = ProjectModel.Instance;
+            machine = MachineModel.Instance;
+            SelectedFeeder = machine?.SelectedCassette?.SelectedFeeder;
         }
     }
 }

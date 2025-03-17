@@ -15,37 +15,23 @@
                 <TextBlock Text="New Tool" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Set As Home" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding AttachToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE91F;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Attach" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding ReturnToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA3A;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Return" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEDE1;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Export" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        
-
     </StackPanel>
 </UserControl>

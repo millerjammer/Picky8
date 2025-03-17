@@ -6,15 +6,16 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
+            
             <ResourceDictionary.MergedDictionaries>
                 <!-- Dark Theme Resources -->
                 <ResourceDictionary Source="pack://application:,,,/Wpf.Ui;component/Resources/Theme/Dark.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/Wpf.Ui;component/Resources/Wpf.Ui.xaml" />
-
+                                 
                 <ResourceDictionary Source="Resources/TabControlStyles.xaml"/>
                 <ResourceDictionary Source="Resources/AppBarButtonStyles.xaml"/>
                 <ResourceDictionary Source="Resources/ButtonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
-    </Application.Resources>
+     </Application.Resources>
 </Application>

@@ -22,10 +22,10 @@ namespace Picky8
 
         public ToolsTab()
         {
-            
+            this.InitializeComponent();
             ViewModel = new ToolsTabViewModel();
             this.DataContext = ViewModel;
-            this.InitializeComponent();
+            
         }
     }
 }
