@@ -260,13 +260,15 @@ namespace Picky8.ViewModels
                 Debug.WriteLine("tool");
                 CurrentView = new PickToolView(pickToolModel);
                 machine.SelectedPickTool = pickToolModel;
+                machine.SelectedPickTool.LoadImagery();
             }
             else if (SelectedItem is FeederModel feederModel)
             {
-                Debug.WriteLine("feeder");
+                Debug.WriteLine("feeder " + feederModel.Part.Description);
                 CurrentView = new FeederView(this);
                 machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
                 machine.SelectedCassette.SelectedFeeder = feederModel;
+                Debug.WriteLine("feeder " + feederModel.Part.Description);
             }
             else
             {

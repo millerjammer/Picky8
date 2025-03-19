@@ -15,8 +15,8 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <!-- Part Details -->
-        <TextBlock Grid.Row="0" Margin="15 5 5 0" Text="{Binding SelectedFeeder.Part.Description}" FontSize="16" Foreground ="WhiteSmoke"/>
-        <TextBlock Grid.Row="1" Margin="15 0 5 5" Text="{Binding SelectedFeeder.Part.Footprint}" FontSize="14" Foreground="Gray" />
+        <TextBlock Grid.Row="0" Margin="15 5 5 0" Text="{Binding machine.SelectedCassette.SelectedFeeder.Part.Description}" FontSize="16" Foreground ="WhiteSmoke"/>
+        <TextBlock Grid.Row="1" Margin="15 0 5 5" Text="{Binding machine.SelectedCassette.SelectedFeeder.Part.Footprint}" FontSize="14" Foreground="Gray" />
 
         <Grid Grid.Row="2" Margin="20 10 20 10">
             <Grid.ColumnDefinitions>
@@ -41,11 +41,11 @@
             <Label Grid.Row="1" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Width [mm]:" />
             <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
             <Label Grid.Row="2" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Interval [mm]:" />
-            <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeInterval}"/>
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Capacity:" />
-            <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeCapacity}"/>
             <Label Grid.Row="4" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Component Thickness [mm]:" />
-            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Part.Thickness}"/>
 
             <Label Grid.Row="5" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Placement Tool:" />
             <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding Project.Tools}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedFeeder.PickTool, Mode=TwoWay}"/>
@@ -55,8 +55,8 @@
             <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.Y}"/>
 
             <Label Grid.Row="7" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Next Component Location [x, y]:" />
-            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.X}"/>
-            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.Y}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.NextPartPickLocation.X}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.NextPartPickLocation.Y}"/>
 
         </Grid>
         <Border Grid.Row="3" ClipToBounds="True" Margin="20" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >

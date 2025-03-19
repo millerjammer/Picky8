@@ -11,6 +11,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <!-- Part Details -->
         <ui:TextBox Grid.Row="0" Margin="15 15 15 0" Text="{Binding PickTool.Description, Mode=TwoWay}" FontSize="16" Foreground ="WhiteSmoke"/>
@@ -38,16 +39,16 @@
             <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tool Storage Location [X,Y]:" />
             <ui:TextBox Grid.Row="0" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolStorage.X, StringFormat={}{0:0.000mm}}" />
             <ui:TextBox Grid.Row="0" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolStorage.Y, StringFormat={}{0:0.000mm}}"/>
-            <ui:Button Grid.Row="0" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding PickTool.GoToStorageCommand}">
+            <ui:Button Grid.Row="0" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding GoToStorageLocationCommand}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Go To Home" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                    <TextBlock Text="Go To Storage" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                 </StackPanel>
             </ui:Button>
-            <ui:Button Grid.Row="0" Grid.Column="5" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding PickTool.SetAsStorageCommand}">
+            <ui:Button Grid.Row="0" Grid.Column="5" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding SetAsStorageLocationCommand}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE707;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Set Home" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                    <TextBlock Text="Set Storage" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                 </StackPanel>
             </ui:Button>
 
@@ -74,44 +75,48 @@
                 </Grid.ColumnDefinitions>
                 <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Padding="2" Margin="4" VerticalAlignment="Center" Content="Upper Calibration" />
                 <Border Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
-                    <Image ClipToBounds="True" Source="{Binding PickTool.UpperCal.ToolTemplateFilename}"/>
+                    <Image ClipToBounds="True" Source="{Binding PickTool.UpperCal.ToolTemplateImage}"/>
                 </Border>
                   
                 <Label Grid.Column="2" Grid.Row="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Lower Calibration" />
                 <Border Grid.Column="2" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
-                    <Image ClipToBounds="True" Source="{Binding PickTool.LowerCal.ToolTemplateFilename}"/>
+                    <Image ClipToBounds="True" Source="{Binding PickTool.LowerCal.ToolTemplateImage}"/>
                 </Border>
-                <ui:Button Grid.Row="2" Grid.Column="0" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding PickTool.GoToStorageCommand}">
+                <!-- Upper -->
+                <ToggleButton Grid.Row="2" Grid.Column="0" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" IsChecked="{Binding IsPreviewUpperToolTargetActive}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
-                        <TextBlock Text="Move Tip To Calibration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                        <TextBlock Text="Move/Preview Tip To Calibration" Style="{StaticResource ModernTextBlock}" FontSize="12" />
                     </StackPanel>
-                </ui:Button>
-                <ui:Button Grid.Row="2" Grid.Column="1" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding PickTool.GoToStorageCommand}">
+                </ToggleButton>
+                <ui:Button Grid.Row="2" Grid.Column="1" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding SetUpperToolTemplateCommand}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Grid>
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="20" Margin="0 0 10 0"/>
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE958;" FontSize="20" Margin="0 0 10 0" Foreground="Aqua"/>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE958;" FontSize="20" Margin="0 0 10 0" Foreground="DarkGoldenrod"/>
                         </Grid>
-                        <TextBlock Text="Apply Image Configuration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                        <TextBlock Text="Set Template Configuration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                     </StackPanel>
                 </ui:Button>
-                <ui:Button Grid.Row="2" Grid.Column="2" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding PickTool.GoToStorageCommand}">
+                <!-- Lower -->
+                <ToggleButton Grid.Row="2" Grid.Column="2" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" IsChecked="{Binding IsPreviewLowerToolTargetActive}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
-                        <TextBlock Text="Move Tip To Calibration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                        <TextBlock Text="Move/Preview Tip To Calibration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                     </StackPanel>
-                </ui:Button>
-                <ui:Button Grid.Row="2" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding PickTool.GoToStorageCommand}">
+                </ToggleButton>
+                <ui:Button Grid.Row="2" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="1" VerticalAlignment="Stretch" Command="{Binding SetLowerToolTemplateCommand}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Grid>
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="20" Margin="0 0 10 0"/>
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE958;" FontSize="20" Margin="0 0 10 0" Foreground="Aqua"/>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE958;" FontSize="20" Margin="0 0 10 0" Foreground="DarkGoldenrod"/>
                         </Grid>
-                        <TextBlock Text="Apply Image Configuration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                        <TextBlock Text="Set Template Configuration" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                     </StackPanel>
                 </ui:Button>
-            </Grid>
+             </Grid>
+            
         </Grid>
+       
     </Grid>
 </UserControl>

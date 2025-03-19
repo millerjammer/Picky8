@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.Text;
 using Picky8.Models;
+using static Picky8.Constants;
 
 namespace Picky8
 {
@@ -70,6 +71,11 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage SetToolState(PickToolModel _tool, PickToolModel.TipStates _state)
+        {
+            SetToolStateCommand cmd = new SetToolStateCommand(_tool, _state);
+            return cmd.GetMessage();
+        }
 
         public static MachineMessage CalculateMachineStepsPerMM()
         {

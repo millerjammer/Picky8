@@ -17,7 +17,7 @@ namespace Picky8
         public MachineMessage msg;
 
         public PickToolCalPosition CalPosition;
-        private long delay = 1000;
+        private long delay = 2000;
         private long start_ms;
        
 

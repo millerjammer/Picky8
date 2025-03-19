@@ -44,11 +44,11 @@ namespace Picky8.Models
             set { part = value; OnPropertyChanged(nameof(Part)); }
         }
 
-        private double interval = FEEDER_DEFAULT_INTERVAL_MM;
-        public double Interval
+        private double tapeInterval = FEEDER_DEFAULT_INTERVAL_MM;
+        public double TapeInterval
         {
-            get { return interval; }
-            set { interval = value; OnPropertyChanged(nameof(Interval)); }
+            get { return tapeInterval; }
+            set { tapeInterval = value; OnPropertyChanged(nameof(TapeInterval)); }
         }
 
         private double width = FEEDER_DEFAULT_WIDTH_MM;
@@ -58,19 +58,27 @@ namespace Picky8.Models
             set { width = value; OnPropertyChanged(nameof(Width)); }
         }
 
+        private double tapeWidth = FEEDER_DEFAULT_WIDTH_MM;
+        public double TapeWidth
+        {
+            get { return tapeWidth; }
+            set { tapeWidth = value; OnPropertyChanged(nameof(TapeWidth)); }
+        }
+
+        private double tapeCapacity;
+        public double TapeCapacity
+        {
+            get { return tapeCapacity; }
+            set { tapeCapacity = value; OnPropertyChanged(nameof(TapeCapacity)); }
+        }
+
         private double partOffset = FEEDER_DEFAULT_PART_OFFSET;
         public double PartOffset
         {
             get { return partOffset; }
             set { partOffset = value; OnPropertyChanged(nameof(PartOffset)); }
         }
-
-        public int Index { get; set; }
-        public int start_count { get; set; }
-        public int placed_count { get; set; }
-        public double thickness { get; set; }
-
-
+               
         private Position3D nextPartOpticalLocation = new Position3D(0, 0, 0);
         public Position3D NextPartOpticalLocation
         {
@@ -213,7 +221,7 @@ namespace Picky8.Models
 
             double y = (machine.Cal.DriveLineY + DriveOffset.Y);
             int low_feed = (int)(DRIVE_APPROACH_FEED_FACTOR * machine.Settings.RateXY);
-            int advance_distance = (int)(DISTANCE_TO_TRAVEL_TIME * Interval);
+            int advance_distance = (int)(DISTANCE_TO_TRAVEL_TIME * TapeInterval);
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, y - 5, 0, 0, 0));
             machine.Messages.Add(GCommand.G_SetXYPosition(Origin.X, y, low_feed));
             machine.Messages.Add(GCommand.G_FinishMoves());

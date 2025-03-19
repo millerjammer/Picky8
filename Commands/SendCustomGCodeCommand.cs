@@ -18,7 +18,7 @@ namespace Picky8
             msg = new MachineMessage();
             msg.messageCommand = this;
             msg.cmd = Encoding.UTF8.GetBytes(string.Format("J102*{0}*\n", gcode));
-            delay = (msDelay / Constants.QUEUE_SERVICE_INTERVAL);    //delay (ms) in units of service interval
+            delay = (msDelay / Constants.QUEUE_SERVICE_INTERVAL);    //delay (ms) in units of service tapeInterval
         }
 
         public MachineMessage GetMessage()

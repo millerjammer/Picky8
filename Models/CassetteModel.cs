@@ -44,7 +44,7 @@ namespace Picky8.Models
         public FeederModel SelectedFeeder
         {
             get { return selectedFeeder; }
-            set { selectedFeeder = value; Debug.WriteLine("Selected FeederModel Set"); OnPropertyChanged(nameof(SelectedFeeder)); }
+            set { selectedFeeder = value; Debug.WriteLine("Selected FeederModel Set: " + value.Part.Description); OnPropertyChanged(nameof(SelectedFeeder)); }
         }
 
         private ObservableCollection<FeederModel> feeders;
@@ -57,9 +57,7 @@ namespace Picky8.Models
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
-            Debug.WriteLine("Cassette prop changed - " + propertyName);
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-       
         }
             
         public CassetteModel()

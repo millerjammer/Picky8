@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics;
+using System.Reflection.PortableExecutable;
 
 namespace Picky8.Models
 {
@@ -20,13 +21,24 @@ namespace Picky8.Models
 
     public class PickToolModel : INotifyPropertyChanged
     {
-        public enum TipStates { Unknown, Loading, Calibrating, Ready, Unloading, Stored, Error }
+        public enum TipStates { UNKNOWN, LOADED, READY, STORED, ERROR }
+        private static readonly Dictionary<TipStates, string> stateColorMap = new()
+{           { TipStates.UNKNOWN, "LightGray" },
+            { TipStates.LOADED, "LightBlue" },
+            { TipStates.READY, "LightGreen" },
+            { TipStates.STORED, "LightGray" },
+            { TipStates.ERROR, "IndianRed" }
+        };
+
+        public string StateColor { get; set; }
+
         private TipStates state;
         public TipStates State
         {
             get { return state; }
-            set { state = value; OnPropertyChanged(nameof(State)); } //Notify listeners
+            set { state = value; StateColor = stateColorMap[state]; OnPropertyChanged(nameof(State)); OnPropertyChanged(nameof(StateColor)); } //Notify listeners
         }
+
 
         public List<TipStyle> TipList { get; set; }
         private TipStyle selectedTip;
@@ -78,7 +90,7 @@ namespace Picky8.Models
         public PickToolCalPosition LowerCal
         {
             get { return lowerCal; }
-            set { lowerCal = value; State = TipStates.Ready; OnPropertyChanged(nameof(LowerCal)); }
+            set { lowerCal = value; OnPropertyChanged(nameof(LowerCal)); }
         }
 
 
@@ -100,7 +112,7 @@ namespace Picky8.Models
                 UpperCal.ToolTemplateFileName = path + "\\toolTemplate-upper-" + UniqueID + ".png";
             }
             ToolStorage = new Position3D();
-            state = TipStates.Unknown;
+            state = TipStates.UNKNOWN;
 
             TipList = new List<TipStyle>
             {
@@ -163,7 +175,6 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            State = TipStates.Calibrating;
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X + offset_to_head_x, machine.Cal.CalPad.Y + offset_to_head_y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
@@ -177,6 +188,7 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.SetToolCalibration(LowerCal));
             // Raise Probe
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X, machine.Cal.DeckPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
         }
 
         public void PreviewToolTemplate(Position3D pos)
@@ -191,10 +203,10 @@ namespace Picky8.Models
             if (pos == machine.Cal.CalPad)
                 calPosition = UpperCal;
 
-            //  if (calPosition.ToolTemplateImage == null)
-            //  { //If there's no template, create anything
-            //      calPosition.CaptureSettings  = machine.downCamera.Settings.Clone();
-            //   }
+            if (calPosition.ToolTemplateImage == null)
+            { //If there's no template, create anything
+                calPosition.CaptureSettings  = machine.downCamera.Settings.Clone();
+            }
 
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;

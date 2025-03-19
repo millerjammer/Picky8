@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using static Picky8.Models.PickToolModel;
 
 
 namespace Picky8.Models
@@ -81,7 +82,10 @@ namespace Picky8.Models
                 this.PickList = loadedProject.PickList;
                 this.Tools.Clear();
                 foreach (var tool in loadedProject.Tools)
+                {
+                    tool.State = TipStates.UNKNOWN;
                     this.Tools.Add(tool);
+                }
                 this.Cassettes.Clear();
                 foreach (var cassette in loadedProject.Cassettes)
                     this.Cassettes.Add(cassette);

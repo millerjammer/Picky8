@@ -45,7 +45,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="450" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
 
@@ -85,7 +85,7 @@
                         <StackPanel>
                             <StackPanel>
                                 <TextBlock Text="{Binding Part.Description}" />
-                                <TextBlock Text="{Binding Part.Footprint}" FontSize="10" />
+                                <TextBlock Text="{Binding Part.Footprint}" FontSize="11" Foreground="LightGray"/>
                             </StackPanel>
                             <StackPanel.ContextMenu>
                                 <StaticResource ResourceKey="FeederContextMenu" />
@@ -120,6 +120,7 @@
                     <DataTemplate DataType="{x:Type local:PickToolModel}" >
                         <StackPanel>
                             <TextBlock Text="{Binding Description}" />
+                            <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}" />
                             <StackPanel.ContextMenu>
                                 <StaticResource ResourceKey="ToolContextMenu" />
                             </StackPanel.ContextMenu>

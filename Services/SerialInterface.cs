@@ -143,7 +143,7 @@ namespace Picky8
                 }
             }
             else
-            // Port not open try to re-open on slower interval
+            // Port not open try to re-open on slower tapeInterval
             {
                 if (StartSerialPortCommunication())
                 {

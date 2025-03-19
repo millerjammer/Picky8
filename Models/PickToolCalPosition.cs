@@ -6,6 +6,8 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
+using System.Windows.Media.Imaging;
+using System.Windows.Media;
 
 
 namespace Picky8
@@ -34,14 +36,14 @@ namespace Picky8
             set { tipOffsetMM = value; OnPropertyChanged(nameof(TipOffsetMM)); }
         }
 
-        //[JsonIgnore]
-        //private BitmapSource toolTemplateImage;
-       // [JsonIgnore]
-       // public BitmapSource ToolTemplateImage
-      //  {
-       //     get { return toolTemplateImage; }
-      //      set { toolTemplateImage = value; OnPropertyChanged(nameof(ToolTemplateImage)); }
-      //  }
+        [JsonIgnore]
+        private BitmapSource toolTemplateImage;
+        [JsonIgnore]
+        public BitmapSource ToolTemplateImage
+        {
+           get { return toolTemplateImage; }
+           set { toolTemplateImage = value; OnPropertyChanged(nameof(ToolTemplateImage)); }
+        }
 
         private string toolTemplateFileName;
         public string ToolTemplateFileName
@@ -70,7 +72,7 @@ namespace Picky8
 
         public void LoadToolTemplateImage()
         {
-        /*    try
+            try
             {
                 Mat img = Cv2.ImRead(ToolTemplateFileName, ImreadModes.Color);
                 if (TipPosition != null)
@@ -80,7 +82,7 @@ namespace Picky8
             catch (Exception ex)
             {
                 Debug.WriteLine("No Template to load. ");
-            }*/
+            }
 
         }
 

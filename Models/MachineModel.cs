@@ -314,7 +314,7 @@ namespace Picky8
             }
             foreach (var item in PickToolList)
             {
-                item.State = PickToolModel.TipStates.Unknown;
+                item.State = PickToolModel.TipStates.UNKNOWN;
             }
         }
 

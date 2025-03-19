@@ -8,6 +8,8 @@ using System.Linq;
 using System.Windows.Input;
 using System.Diagnostics;
 using Picky8.Models;
+using System.Reflection.PortableExecutable;
+using static Picky8.Models.PickToolModel;
 
 
 
@@ -17,32 +19,7 @@ namespace Picky8
     {
         public MachineModel Machine { get; set; }
         public ProjectModel Project { get; set; }
-
-        private bool isPreviewUpperToolTargetActive = false;     //This is the GUI button
-        public bool IsPreviewUpperToolTargetActive
-        {
-            get { return isPreviewUpperToolTargetActive; }
-            set
-            {
-                isPreviewUpperToolTargetActive = value;
-                if (value)
-                    Machine.SelectedPickTool.PreviewToolTemplate(Machine.Cal.CalPad);
-                OnPropertyChanged(nameof(IsPreviewUpperToolTargetActive));
-            }
-        }
-
-        private bool isPreviewLowerToolTargetActive = false;     //This is the GUI button
-        public bool IsPreviewLowerToolTargetActive
-        {
-            get { return isPreviewLowerToolTargetActive; }
-            set
-            {
-                isPreviewLowerToolTargetActive = value;
-                if (value)
-                    Machine.SelectedPickTool.PreviewToolTemplate(Machine.Cal.DeckPad);
-                OnPropertyChanged(nameof(IsPreviewLowerToolTargetActive));
-            }
-        }
+            
 
         public ToolsTabViewModel()
         {
@@ -153,7 +130,7 @@ namespace Picky8
         public ICommand MarkStateUnknownCommand { get { return new RelayCommand(markStateUnknown); } }
         private void markStateUnknown()
         {
-            Machine.SelectedPickTool.State = PickToolModel.TipStates.Unknown;
+            Machine.SelectedPickTool.State = PickToolModel.TipStates.UNKNOWN;
         }
 
         public ICommand CalibrateToolCommand { get { return new RelayCommand(CalibrateToolTip); } }
@@ -165,8 +142,6 @@ namespace Picky8
         public ICommand AttachToolCommand { get { return new RelayCommand(AttachTool); } }
         private void AttachTool()
         {
-            
-            Machine.SelectedPickTool.State = PickToolModel.TipStates.Loading;
             //Go to tool
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
@@ -178,15 +153,13 @@ namespace Picky8
             Machine.Messages.Add(GCommand.G_SetZPosition(0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_OpenToolStorage(false));
-  
-            
-        }
+            Machine.Messages.Add(GCommand.SetToolState(Machine.SelectedPickTool, TipStates.LOADED));
 
-       
+        }
+               
         public ICommand ReturnToolCommand { get { return new RelayCommand(ReturnTool); } }
         private void ReturnTool()
         {
-            Machine.SelectedPickTool.State = PickToolModel.TipStates.Unloading;
             //Move to Camera Position
             double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double y = Machine.SelectedPickTool.ToolStorage.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
@@ -198,6 +171,7 @@ namespace Picky8
             Machine.Messages.Add(GCommand.G_OpenToolStorage(false));
             Machine.Messages.Add(GCommand.G_SetZPosition(0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.SetToolState(Machine.SelectedPickTool, TipStates.STORED));
         }   
 
         public event PropertyChangedEventHandler PropertyChanged;
