@@ -262,6 +262,12 @@ namespace Picky8.ViewModels
                 machine.SelectedPickTool = pickToolModel;
                 machine.SelectedPickTool.LoadImagery();
             }
+            else if (SelectedItem is CassetteModel cassetteModel)
+            {
+                Debug.WriteLine("cassette");
+                CurrentView = new CassetteView(cassetteModel);
+                machine.SelectedCassette = cassetteModel;
+            }
             else if (SelectedItem is FeederModel feederModel)
             {
                 Debug.WriteLine("feeder " + feederModel.Part.Description);

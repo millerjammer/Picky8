@@ -39,7 +39,7 @@
                 <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-       
+      
     </StackPanel>
 
 </UserControl>

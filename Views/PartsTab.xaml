@@ -9,55 +9,18 @@
              d:DesignHeight="450" d:DesignWidth="800">
     
     <StackPanel Orientation="Horizontal" Height="90">
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC7A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="New Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Remove Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
+        
         <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF8AA;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Auto Populate Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE91F;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Attach" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEE6F;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Locate Cassette Feeders" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA3A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Return" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEDE1;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Export" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF78A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Remove" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-
     </StackPanel>
 </UserControl>

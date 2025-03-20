@@ -23,6 +23,7 @@
                 <ColumnDefinition Width="250"/>
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="150"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
@@ -37,30 +38,44 @@
             </Grid.RowDefinitions>
             <!-- Editable Fields -->
             <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder QR Code:" />
-            <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.QRCode}"/>
+            <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.QRCode}"/>
+            <ui:Button Grid.Row="0" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding LocateFeederCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Grid>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEE6F;" FontSize="20" Margin="0 0 10 0"/>
+                    </Grid>
+                    <TextBlock Text="Locate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
             <Label Grid.Row="1" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Width [mm]:" />
-            <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeWidth}"/>
+            <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.TapeWidth}"/>
             <Label Grid.Row="2" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Interval [mm]:" />
-            <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeInterval}"/>
+            <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.TapeInterval}"/>
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Capacity:" />
-            <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.TapeCapacity}"/>
+            <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.TapeCapacity}"/>
             <Label Grid.Row="4" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Component Thickness [mm]:" />
-            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Part.Thickness}"/>
+            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.Part.Thickness}"/>
 
             <Label Grid.Row="5" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Placement Tool:" />
-            <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding Project.Tools}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedFeeder.PickTool, Mode=TwoWay}"/>
+            <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding project.Tools}" DisplayMemberPath="Description" SelectedItem="{Binding machine.SelectedCassette.SelectedFeeder.PickTool, Mode=TwoWay}"/>
 
             <Label Grid.Row="6" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder Location [x, y]:" />
-            <ui:TextBox Grid.Row="6" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.X}"/>
-            <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.Origin.Y}"/>
+            <ui:TextBox Grid.Row="6" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.Origin.X}"/>
+            <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.Origin.Y}"/>
+            <ui:Button Grid.Row="6" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToStorageLocationCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Go To Feeder" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
 
             <Label Grid.Row="7" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Next Component Location [x, y]:" />
-            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.NextPartPickLocation.X}"/>
-            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding SelectedFeeder.NextPartPickLocation.Y}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.NextPartPickLocation.X}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding machine.SelectedCassette.SelectedFeeder.NextPartPickLocation.Y}"/>
 
         </Grid>
         <Border Grid.Row="3" ClipToBounds="True" Margin="20" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
-            <Image ClipToBounds="True" Source="{Binding SelectedFeeder.Part.TemplateImage}"/>
+            <Image ClipToBounds="True" Source="{Binding machine.SelectedCassette.SelectedFeeder.Part.TemplateImage}"/>
         </Border>
 
 

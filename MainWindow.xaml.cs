@@ -29,7 +29,7 @@ namespace Picky8
     {
         public MachineModel machine { get; set; }
         public SerialInterface serialInterface { get; set; }
-
+        
         /* Tabs and Views */
         private TabItemViewModel selectedTab;
         public TabItemViewModel SelectedTab
@@ -46,6 +46,7 @@ namespace Picky8
         private PickToolView toolsView;
         private CalibrationView calView;
         private MessageView messageView;
+        private SettingsView settingsView;
 
         /* Tabs */
         private ImageTab imageTab;
@@ -55,6 +56,7 @@ namespace Picky8
         private PartsTab partsTab;
         private CalibrationTab calTab;
         private MessageTab messageTab;
+        private SettingsTab settingsTab;
 
 
         private SecondaryWindow secondaryWindow;
@@ -89,8 +91,11 @@ namespace Picky8
             calTab = new CalibrationTab();
             messageTab = new MessageTab();
             messageView = new MessageView();
-          
-                       
+
+            settingsView = new SettingsView(machine.Settings);
+            settingsTab = new SettingsTab(settingsView.SettingsVM);
+
+
             Tabs = new ObservableCollection<TabItemViewModel>
             {
                 new TabItemViewModel { TabTitle = "Project", Tab = projectTab, View = projectView },
@@ -98,7 +103,8 @@ namespace Picky8
                 new TabItemViewModel { TabTitle = "Parts", Tab = partsTab, View = projectView },
                 new TabItemViewModel { TabTitle = "Machine", Tab = machineTab, View = cameraView },
                 new TabItemViewModel { TabTitle = "Messages", Tab = messageTab, View = messageView },
-                new TabItemViewModel { TabTitle = "Calibration", Tab = calTab, View = calView }
+                new TabItemViewModel { TabTitle = "Calibration", Tab = calTab, View = calView },
+                new TabItemViewModel { TabTitle = "Settings", Tab = settingsTab, View = settingsView }
             };
 
             SelectedTab = Tabs.First();
