@@ -162,7 +162,7 @@ namespace Picky8.ViewModels
         public ICommand SetCircleDetectorCommand { get { return new RelayCommand(SetCircleDetector); } }
         private void SetCircleDetector()
         {
-           machine.SaveSettings();
+           //machine.SaveSettings();
         }
     }
 }

@@ -71,12 +71,7 @@ namespace Picky8
             tool.ToolStorage.Z = Constants.TOOL_ORIGIN_Z;
             Project.Tools.Add(tool);
         }
-
-        public ICommand SaveToolsCommand { get { return new RelayCommand(SaveTools); } }
-        private void SaveTools()
-        {
-            Machine.SaveTools();
-        }
+             
         
         public ICommand SetAsStorageLocationCommand { get { return new RelayCommand(SetAsStorageLocation); } }
         private void SetAsStorageLocation()

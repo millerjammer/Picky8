@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,12 +22,18 @@ namespace Picky8.Views
         public SettingsModel Settings { get; set; }
         public SettingsViewModel SettingsVM { get; set; }
 
+        public AreaView AreaCtrl;
+        
         public SettingsView(SettingsModel _settings)
         {
             InitializeComponent();
             Settings = _settings;
             SettingsVM = new SettingsViewModel(_settings);
             this.DataContext = SettingsVM;
+
+            AreaCtrl = new AreaView();
+            AreaCtrl.DataContext = SettingsVM;
+            MainGrid.Children.Add(AreaCtrl);
         }
     }
 }

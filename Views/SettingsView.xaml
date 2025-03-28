@@ -4,83 +4,103 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Picky8.Views"
+             xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+
     <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="120"/>
-            <ColumnDefinition Width="120"/>
-            <ColumnDefinition Width="120"/>
-            <ColumnDefinition Width="120"/>
-        </Grid.ColumnDefinitions>
-
-        <Border Grid.Row="1" Grid.ColumnSpan="8" Background="#444444" />
-        <Label Grid.Row="1" Grid.Column="0" Content="FeedRate" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
-        <Label Grid.Row="1" Grid.Column="1" Content="[mm/min]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="UltraBold"/>
-
-        <Label Grid.Row="2" Grid.Column="0" Content="XY Movement" Margin="10" VerticalContentAlignment="Center"/>
-        <TextBox Grid.Row="2" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.RateXY, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
-
-        <Label Grid.Row="3" Grid.Column="0" Content="Z Probe" Margin="10" VerticalContentAlignment="Center"/>
-        <TextBox Grid.Row="3" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.ProbeRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
-
-        <Label Grid.Row="4" Grid.Column="0" Content="Rotation" Margin="10" VerticalContentAlignment="Center"/>
-        <TextBox Grid.Row="4" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.RotationRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
-
-        <Label Grid.Row="5" Grid.Column="0" Content="Feeder Drive" Margin="10" VerticalContentAlignment="Center"/>
-        <TextBox Grid.Row="5" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.FeederRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
-
-        <Border Grid.Row="6" Grid.ColumnSpan="8" Background="#444444" />
-        <Label Grid.Row="6" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
-
-        <Grid Grid.Row="7">
+        <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="120"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- Controls for defining max X and Y -->
-            <StackPanel Orientation="Horizontal" Margin="10" Grid.Row="0">
-                <TextBlock Text="Max X:" VerticalAlignment="Center"/>
-                <TextBox x:Name="MaxXTextBox" Width="50" Text="280" Margin="5"/>
-                <TextBlock Text="Max Y:" VerticalAlignment="Center"/>
-                <TextBox x:Name="MaxYTextBox" Width="50" Text="280" Margin="5"/>
-            </StackPanel>
+                <Border Grid.Row="1" Grid.ColumnSpan="8" Background="#444444" />
+                <Label Grid.Row="1" Grid.Column="0" Content="FeedRate" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
+                <Label Grid.Row="1" Grid.Column="1" Content="[mm/min]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="UltraBold"/>
 
-            <!-- Main Canvas for Drawing -->
+                <Label Grid.Row="2" Grid.Column="0" Content="XY Movement" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.RateXY, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="3" Grid.Column="0" Content="Z Probe" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.ProbeRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="4" Grid.Column="0" Content="Rotation" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.RotationRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="5" Grid.Column="0" Content="Feeder Drive" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="5" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.FeederRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Border Grid.Row="6" Grid.ColumnSpan="8" Background="#444444" />
+                <Label Grid.Row="6" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
+            </Grid>
             <Grid Grid.Row="1">
-                <Border Background="Transparent" BorderBrush="White" BorderThickness="2"
-                    Width="280" Height="280" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Canvas x:Name="DrawingCanvas" Width="280" Height="280">
-                        <!-- Blue Pick Zone -->
-                        <Rectangle x:Name="PickZone" Stroke="Blue" StrokeThickness="2" Width="276" Height="50"
-                               Canvas.Left="2" Canvas.Top="200"
-                               MouseMove="PickZone_MouseMove" MouseDown="PickZone_MouseDown" MouseUp="PickZone_MouseUp"/>
-                        <TextBlock x:Name="PickZoneYLabel" Foreground="Black" FontWeight="Bold"
-                               Canvas.Left="5" Canvas.Top="180"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0" Margin="0 20 0 0" Name="MainGrid" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                </Grid>
+                <Grid Grid.Column="1" Margin="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="80"/>
+                        <ColumnDefinition Width="50"/>
+                    </Grid.ColumnDefinitions>
 
-                        <!-- Red Zone above Pick Zone -->
-                        <Rectangle x:Name="RedZone" Stroke="Red" StrokeThickness="2" Width="276" Height="50"
-                               Canvas.Left="2" Canvas.Top="148"
-                               MouseMove="RedZone_MouseMove" MouseDown="RedZone_MouseDown" MouseUp="RedZone_MouseUp"/>
-                        <TextBlock x:Name="RedZoneYLabel" Foreground="Black" FontWeight="Bold"
-                               Canvas.Left="5" Canvas.Top="128"/>
-                    </Canvas>
-                </Border>
+                    <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Region:" />
+                    <ComboBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="4" ItemsSource="{Binding Settings.Areas}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedArea, Mode=TwoWay}"/>
+                    
+                    <Label Grid.Row="2" Grid.Column="0" Content="Origin  [X,Y] mm" Margin="8 8 8 8" VerticalContentAlignment="Center"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="5 5 5 5" Text="{Binding SelectedOriginX, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+                    <TextBox Grid.Row="2" Grid.Column="2" Margin="5 5 5 5" Text="{Binding SelectedOriginY, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+                    <ui:Button Grid.Row="2" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedOriginCommand}">
+                        <ui:Button.Icon>
+                            <ui:FontIcon Glyph="&#xF272;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        </ui:Button.Icon>
+                    </ui:Button>
+
+                    <Label Grid.Row="3" Grid.Column="0" Content="Extent  [X,Y] mm" Margin="8 8 8 8" VerticalContentAlignment="Center"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="5 5 5 5" Text="{Binding SelectedExtentX, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+                    <TextBox Grid.Row="3" Grid.Column="2" Margin="5 5 5 5" Text="{Binding SelectedExtentY, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+                    <ui:Button Grid.Row="3" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedExtentCommand}">
+                        <ui:Button.Icon>
+                            <ui:FontIcon Glyph="&#xF272;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        </ui:Button.Icon>
+                    </ui:Button>
+
+                </Grid>
             </Grid>
         </Grid>
-
     </Grid>
+
 </UserControl>

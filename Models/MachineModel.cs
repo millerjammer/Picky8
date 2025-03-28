@@ -11,7 +11,7 @@ using Picky8.Models;
 
 namespace Picky8
 {
-    public sealed class MachineModel : INotifyPropertyChanged, INotifyCollectionChanged
+    public sealed class MachineModel : INotifyPropertyChanged
     {
         /* Declare as Singleton */
         private static readonly Lazy<MachineModel> lazy = new Lazy<MachineModel>(() => new MachineModel());
@@ -37,30 +37,20 @@ namespace Picky8
        
         /* Calibration */
         public CalibrationModel Cal { get; set; }
-
-        /* Board */
-        public BoardModel Board { get; set; }
-
-        /* SettingsUpper */
+              
+        /* Settings */
         public SettingsModel Settings { get; set; }
 
         /* Cameras */
-        public CameraModel upCamera { get; set; }
         public CameraModel downCamera { get; set; }
-
-        /* Tools */
-        public ObservableCollection<PickToolModel> PickToolList { get; set; }
-
+               
         private PickToolModel selectedPickTool;
         public PickToolModel SelectedPickTool
         {
             get { return selectedPickTool; }
             set { selectedPickTool = value; OnPropertyChanged(nameof(SelectedPickTool)); }
         }
-
-        /* Current PickList (These are the parts to place) */
-        public ObservableCollection<PartModel> PickList { get; set; }
-        
+                       
         private PartModel _selectedPickListPart;
         public PartModel selectedPickListPart
         {
@@ -75,8 +65,7 @@ namespace Picky8
             get { return selectedCassette; }
             set { selectedCassette = value; OnPropertyChanged(nameof(SelectedCassette)); }
         }
-        public ObservableCollection<CassetteModel> Cassettes { get; set; }
-                
+        
         /* Current machine position - needed because serial port makes changes here */
         private Position3D current = new Position3D();
         public Position3D Current
@@ -177,12 +166,7 @@ namespace Picky8
             set { isZProbeAtLimit = value; OnPropertyChanged(nameof(IsZProbeAtLimit)); }
         }
 
-        public event NotifyCollectionChangedEventHandler CollectionChanged;
-        private void OnCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            Debug.WriteLine("FeederModel collection changed");
-            OnPropertyChanged(nameof(Cassettes)); // Notify that the collection has changed
-        }
+      
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged(string propertyName)
@@ -197,9 +181,9 @@ namespace Picky8
              * 
              * ----------------------------------------------------------------------*/
             
-            if (Cassettes.Count > 0 && Cassettes.ElementAt(0).Feeders != null)
-                return Cassettes.ElementAt(0).Feeders.OrderBy(feeder => TranslationUtils.GetDistance(feeder.Origin, Current)).FirstOrDefault();
-            else
+            ////if (Cassettes.Count > 0 && Cassettes.ElementAt(0).Feeders != null)
+                //return Cassettes.ElementAt(0).Feeders.OrderBy(feeder => TranslationUtils.GetDistance(feeder.Origin, Current)).FirstOrDefault();
+            //else
                 return null;
         }
 
@@ -237,8 +221,7 @@ namespace Picky8
         private MachineModel()
         {
             Messages = new ObservableCollection<MachineMessage>();
-            Cassettes = new ObservableCollection<CassetteModel>();
-            PickList = new ObservableCollection<PartModel>();
+                        
 
             current.PropertyChanged += UpdateCurrentRegion;
 
@@ -250,46 +233,22 @@ namespace Picky8
                 {
                     JsonSerializer serializer = new JsonSerializer();
                     Settings = ((SettingsModel)serializer.Deserialize(file, typeof(SettingsModel)));
+                    Debug.WriteLine("Loaded Settings...");
+                    Settings.SetDefaultAreas();
                 }
             }
-            catch
+            catch(Exception e)
             {
-                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.SETTINGS_FILE_NAME);
+                Debug.WriteLine("Error file: " + path + "\\" + Constants.SETTINGS_FILE_NAME + " Err: " + e.ToString());
                 Settings = new SettingsModel();
+                Settings.SetDefaultAreas();
             }
 
-            try
-            {
-                using (StreamReader file = File.OpenText(path + "\\" + Constants.BOARD_FILE_NAME))
-                {
-                    JsonSerializer serializer = new JsonSerializer();
-                    Board = ((BoardModel)serializer.Deserialize(file, typeof(BoardModel)));
-                }
-            }
-            catch
-            {
-                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.BOARD_FILE_NAME);
-                Board = new BoardModel();
-            }
-
-            try
-            {
-                using (StreamReader file = File.OpenText(path + "\\" + Constants.TOOL_FILE_NAME))
-                {
-                    JsonSerializer serializer = new JsonSerializer();
-                    PickToolList = ((ObservableCollection<PickToolModel>)serializer.Deserialize(file, typeof(ObservableCollection<PickToolModel>)));
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Can't find file: " + path + "\\" + Constants.TOOL_FILE_NAME);
-                PickToolList = new ObservableCollection<PickToolModel>();
-            }
-            
+          
+                         
             
             downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
-            //upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
-
+            
 
             path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
@@ -298,77 +257,15 @@ namespace Picky8
                 JsonSerializer serializer = new JsonSerializer();
                 Cal = ((CalibrationModel)serializer.Deserialize(file, typeof(CalibrationModel)));
             }
-
-            try
-            {
-                using (StreamReader file = File.OpenText(path + "\\" + Constants.TOOL_FILE_NAME))
-                {
-                    JsonSerializer serializer = new JsonSerializer();
-                    PickToolList = ((ObservableCollection<PickToolModel>)serializer.Deserialize(file, typeof(ObservableCollection<PickToolModel>)));
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("ERROR: " + ex.ToString() + " Loading File: " + path + "\\" + Constants.TOOL_FILE_NAME);
-                PickToolList = new ObservableCollection<PickToolModel>();
-            }
-            foreach (var item in PickToolList)
-            {
-                item.State = PickToolModel.TipStates.UNKNOWN;
-            }
         }
 
         public static MachineModel Instance
         {
             get { return lazy.Value; }
         }
-        
-        public void SaveSettings()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string filename = path + "\\" + Constants.SETTINGS_FILE_NAME;
-            File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, Formatting.Indented));
-            string msg = string.Format("Settings Successfully.\n{0}", filename);
-           // ConfirmationDialog dlg = new ConfirmationDialog(msg);
-            //dlg.ShowDialog();
-        }
-
-        public void SaveTools()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string filename = path + "\\" + Constants.TOOL_FILE_NAME;
-            File.WriteAllText(filename, JsonConvert.SerializeObject(PickToolList, Formatting.Indented));
-            string msg = string.Format("Tools Configuration Successfully.\n{0}", filename);
-            //ConfirmationDialog dlg = new ConfirmationDialog(msg);
-            //dlg.ShowDialog();
-        }
-              
-
-        public ICommand SaveFeederCommand { get { return new RelayCommand(SaveFeeder); } }
-        public void SaveFeeder()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            FeederModel feeder = SelectedCassette.SelectedFeeder;
-            String filename = FileUtils.ConvertToHashedFilename(feeder.QRCode, Constants.FEEDER_FILE_EXTENTION);
-            File.WriteAllText(path + "\\" + filename, JsonConvert.SerializeObject(feeder, Formatting.Indented));
-            string msg = string.Format("Feeder Saved Successfully.\n{0}", filename);
-            //ConfirmationDialog dlg = new ConfirmationDialog(msg);
-           // dlg.ShowDialog();
-        }
-
-        /*** Here ... but not used ****/
-        public ICommand SaveCassetteCommand { get { return new RelayCommand(SaveCassette); } }
-        public void SaveCassette()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            CassetteModel cassette = SelectedCassette;
-            String filename = FileUtils.ConvertToHashedFilename(cassette.QRCode, Constants.CASSETTE_FILE_EXTENTION);
-            File.WriteAllText(path + "\\" + filename, JsonConvert.SerializeObject(cassette, Formatting.Indented));
-            string msg = string.Format("Cassette Saved Successfully.\n{0}", filename);
-            //ConfirmationDialog dlg = new ConfirmationDialog(msg);
-            //dlg.ShowDialog();
-        }
-
+     
+      
+      
         public bool AddFeederPickToQueue(FeederModel feeder)
         {
             MachineModel machine = MachineModel.Instance;
@@ -395,9 +292,9 @@ namespace Picky8
         {
             MachineModel machine = MachineModel.Instance;
             /* Sets PLACE location */
-            double part_x = Board.PcbOriginX + (Convert.ToDouble(part.CenterX) * Constants.MIL_TO_MM);
-            double part_y = Board.PcbOriginY + (Convert.ToDouble(part.CenterY) * Constants.MIL_TO_MM);
-            Messages.Add(GCommand.G_SetXYPosition(part_x, part_y));
+            //double part_x = Board.PcbOriginX + (Convert.ToDouble(part.CenterX) * Constants.MIL_TO_MM);
+            //double part_y = Board.PcbOriginY + (Convert.ToDouble(part.CenterY) * Constants.MIL_TO_MM);
+            //Messages.Add(GCommand.G_SetXYPosition(part_x, part_y));
             //Messages.Add(GCommand.OffsetCameraToPick(Part, machine.selectedPickTool.TipOffsetLower.BestCircle.Z - 2.0));
             Messages.Add(GCommand.G_SetXYPosition(0, 0));
             Messages.Add(GCommand.G_SetRotation(Convert.ToDouble(part.Rotation)));

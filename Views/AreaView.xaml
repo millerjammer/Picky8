@@ -1,0 +1,31 @@
+﻿<UserControl x:Class="Picky8.Views.AreaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Picky8.Views"
+             xmlns:res="clr-namespace:Picky8.Utilities"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid x:Name="AreaGrid">
+        <!-- Canvas to display the polygons -->
+        <Canvas Name="MyCanvas">
+            <Canvas.RenderTransform>
+                <TranslateTransform x:Name="CanvasTranslateTransform" X="0" Y="0"/>
+            </Canvas.RenderTransform>
+            <ItemsControl ItemsSource="{Binding Settings.Areas}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Canvas>
+                            <!-- Bind the ScaledPoly to the Polygon for display -->
+                            <Polygon Points="{Binding ScaledPoly.Points}"
+                                 Stroke="{Binding ScaledPoly.Stroke}"
+                                 StrokeThickness="{Binding ScaledPoly.StrokeThickness}"
+                                 Fill="{Binding ScaledPoly.Fill}" />
+                        </Canvas>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Canvas>
+    </Grid>
+</UserControl>

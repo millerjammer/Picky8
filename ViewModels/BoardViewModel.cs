@@ -11,6 +11,7 @@ namespace Picky8
     public class BoardViewModel : INotifyPropertyChanged
     {
         MachineModel machine = MachineModel.Instance;
+        ProjectModel project = ProjectModel.Instance;
 
         private int placementQueue = 0; 
 
@@ -36,20 +37,20 @@ namespace Picky8
                 
         public double PcbOriginX
         {
-            get { return machine.Board.PcbOriginX; }
-            set { machine.Board.PcbOriginX = value; OnPropertyChanged(nameof(PcbOriginX)); }
+            get { return project.Board.PcbOriginX; }
+            set { project.Board.PcbOriginX = value; OnPropertyChanged(nameof(PcbOriginX)); }
         }
                 
         public double PcbOriginY
         {
-            get { return machine.Board.PcbOriginY; }
-            set { machine.Board.PcbOriginY = value; OnPropertyChanged(nameof(PcbOriginY)); }
+            get { return project.Board.PcbOriginY; }
+            set { project.Board.PcbOriginY = value; OnPropertyChanged(nameof(PcbOriginY)); }
         }
                
         public double PcbThickness
         {
-            get { return machine.Board.PcbThickness; }
-            set { machine.Board.PcbThickness = value; OnPropertyChanged(nameof(PcbThickness)); }
+            get { return project.Board.PcbThickness; }
+            set { project.Board.PcbThickness = value; OnPropertyChanged(nameof(PcbThickness)); }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -63,7 +64,7 @@ namespace Picky8
         private void GoToPCBOrigin()
         {
             Debug.WriteLine("GoTo PCB");
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Board.PcbOriginX, machine.Board.PcbOriginY, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(project.Board.PcbOriginX, project.Board.PcbOriginY, 0, 0, 0));
         }
 
         public ICommand SetAsPCBOriginCommand { get { return new RelayCommand(SetAsPCBOrigin); } }
@@ -96,26 +97,26 @@ namespace Picky8
         public void SaveBoard()
         {
             String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            File.WriteAllText(path + "\\" + Constants.BOARD_FILE_NAME, JsonConvert.SerializeObject(machine.Board, Formatting.Indented));
+            File.WriteAllText(path + "\\" + Constants.BOARD_FILE_NAME, JsonConvert.SerializeObject(project.Board, Formatting.Indented));
             Debug.WriteLine("Board Data Saved.");
 
         }
 
         private void GeneratePlacement()
         {
-            PartModel part;
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            for(int i=0;i<machine.PickList.Count;i++)
-            {
-                part = machine.PickList[i];
-                machine.Messages.Add(GCommand.G_SetPosition(part.CenterX,part.CenterY, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
+           // PartModel part;
+           // machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+           // for(int i=0;i<machine.PickList.Count;i++)
+           // {
+             //   part = machine.PickList[i];
+             //   machine.Messages.Add(GCommand.G_SetPosition(part.CenterX,part.CenterY, 0, 0, 0));
+             //   machine.Messages.Add(GCommand.G_FinishMoves());
                
                 //machine.Messages.Add(GCommand.G_ProbeZ(24.0));
                 //machine.Messages.Add(GCommand.G_FinishMoves());
                 //machine.Messages.Add(GCommand.SetScaleResolutionCalibration(machine, template));
                 //machine.Messages.Add(GCommand.G_SetPosition(template.targetCircle.Center.X, template.targetCircle.Center.Y, 0, 0, 0));
-            }
+           // }
         }
     }
 }
