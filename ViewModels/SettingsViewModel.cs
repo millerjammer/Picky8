@@ -32,6 +32,11 @@ namespace Picky8.ViewModels
             set { selectedArea = value;
                 
                 Debug.WriteLine("selected area changed");
+                foreach (var area in Settings.Areas)
+                {
+                    area.SetAreaSelected(false);
+                }
+                SelectedArea.SetAreaSelected(true);
                 OnPropertyChanged(nameof(SelectedArea));
                 OnPropertyChanged(nameof(SelectedOriginX));
                 OnPropertyChanged(nameof(SelectedOriginY));
@@ -137,6 +142,46 @@ namespace Picky8.ViewModels
                     OnPropertyChanged(nameof(SelectedOriginX));
                 }
             }
+        }
+
+        public ICommand SetSelectedOriginCommand { get { return new RelayCommand(SetSelectedOrigin); } }
+        public void SetSelectedOrigin()
+        {
+            SelectedOriginX = Machine.Current.X;
+            SelectedOriginY = Machine.Current.Y;
+        }
+
+        public ICommand GoToSelectedOriginCommand { get { return new RelayCommand(GoToSelectedOrigin); } }
+        public void GoToSelectedOrigin()
+        {
+            Machine.Messages.Add(GCommand.G_SetPosition(SelectedOriginX, SelectedOriginY, 0, 0, 0));
+        }
+
+        public ICommand SetSelectedExtentCommand { get { return new RelayCommand(SetSelectedExtent); } }
+        public void SetSelectedExtent()
+        {
+            SelectedExtentX = Machine.Current.X;
+            SelectedExtentY = Machine.Current.Y;
+        }
+
+        public ICommand GoToSelectedExtentCommand { get { return new RelayCommand(GoToSelectedExtent); } }
+        public void GoToSelectedExtent()
+        {
+            Machine.Messages.Add(GCommand.G_SetPosition(SelectedExtentX, SelectedExtentY, 0, 0, 0));
+        }
+
+        public ICommand GoToSelectedCenterCommand { get { return new RelayCommand(GoToSelectedCenter); } }
+        public void GoToSelectedCenter()
+        {
+            double xpos = SelectedOriginX + ((SelectedExtentX - SelectedOriginX)/2);
+            double ypos = SelectedOriginY + ((SelectedExtentY - SelectedOriginY)/2);
+            Machine.Messages.Add(GCommand.G_SetPosition(xpos, ypos, 0, 0, 0));
+        }
+
+        public ICommand SetSelectedImageSettingsCommand { get { return new RelayCommand(SetSelectedImageSettings); } }
+        public void SetSelectedImageSettings()
+        {
+            SelectedArea.ImageSettings = Machine.downCamera.Settings.Clone();
         }
 
         public void ScalePolygons(double newWidth, double newHeight)

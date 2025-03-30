@@ -69,34 +69,68 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="150"/>
                         <ColumnDefinition Width="80"/>
                         <ColumnDefinition Width="80"/>
                         <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="50"/>
                     </Grid.ColumnDefinitions>
 
                     <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Region:" />
-                    <ComboBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="4" ItemsSource="{Binding Settings.Areas}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedArea, Mode=TwoWay}"/>
+                    <ComboBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5" Margin="4" ItemsSource="{Binding Settings.Areas}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedArea, Mode=TwoWay}"/>
                     
                     <Label Grid.Row="2" Grid.Column="0" Content="Origin  [X,Y] mm" Margin="8 8 8 8" VerticalContentAlignment="Center"/>
                     <TextBox Grid.Row="2" Grid.Column="1" Margin="5 5 5 5" Text="{Binding SelectedOriginX, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
                     <TextBox Grid.Row="2" Grid.Column="2" Margin="5 5 5 5" Text="{Binding SelectedOriginY, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
-                    <ui:Button Grid.Row="2" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedOriginCommand}">
+                    <ui:Button Grid.Row="2" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToSelectedOriginCommand}">
                         <ui:Button.Icon>
-                            <ui:FontIcon Glyph="&#xF272;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        </ui:Button.Icon>
+                    </ui:Button>
+                    <ui:Button Grid.Row="2" Grid.Column="4" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedOriginCommand}">
+                        <ui:Button.Icon>
+                            <ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                         </ui:Button.Icon>
                     </ui:Button>
 
                     <Label Grid.Row="3" Grid.Column="0" Content="Extent  [X,Y] mm" Margin="8 8 8 8" VerticalContentAlignment="Center"/>
                     <TextBox Grid.Row="3" Grid.Column="1" Margin="5 5 5 5" Text="{Binding SelectedExtentX, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
                     <TextBox Grid.Row="3" Grid.Column="2" Margin="5 5 5 5" Text="{Binding SelectedExtentY, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
-                    <ui:Button Grid.Row="3" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedExtentCommand}">
+                    <ui:Button Grid.Row="3" Grid.Column="3" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToSelectedExtentCommand}">
                         <ui:Button.Icon>
-                            <ui:FontIcon Glyph="&#xF272;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                         </ui:Button.Icon>
                     </ui:Button>
+                    <ui:Button Grid.Row="3" Grid.Column="4" Margin="5" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedExtentCommand}">
+                        <ui:Button.Icon>
+                            <ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        </ui:Button.Icon>
+                    </ui:Button>
+                    
+                    <Border BorderThickness="0,1,0,0" Margin="5 15 5 15" BorderBrush="#555555" Grid.Row="4" Grid.ColumnSpan="5"/>
+                    <Label Grid.Row="5" Grid.Column="0" Content="Vision Settings:" Margin="8" VerticalContentAlignment="Center"/>
+                    <ui:Button Grid.Row="5" Grid.Column="2" Margin="5" Padding="7" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding GoToSelectedCenterCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Grid>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="20" Margin="0 0 10 0"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF138;" FontSize="20" Margin="0 0 10 0" Foreground="#999999"/>
+                            </Grid>
+                            <TextBlock Text="Center" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Grid.Row="5" Grid.Column="7" Margin="5" Padding="7" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedImageSettingsCommand}">
+                        <ui:Button.Icon>
+                            <ui:FontIcon Glyph="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                        </ui:Button.Icon>
+                    </ui:Button>
+
+                    <Label Grid.Row="6" Grid.Column="0" Content="Focus:" Margin="8" VerticalContentAlignment="Center"/>
+                    <Label Grid.Row="6" Grid.Column="3" Grid.ColumnSpan="2" Content="{Binding SelectedArea.ImageSettings.Focus, StringFormat={}{0:0.0}}" Margin="8 8 8 8" VerticalContentAlignment="Center"/>
+                    
 
                 </Grid>
             </Grid>

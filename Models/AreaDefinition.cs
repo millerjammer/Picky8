@@ -12,6 +12,7 @@ namespace Picky8.Models
     public class AreaDefinition : INotifyPropertyChanged
     {
         public string Name { get; set; } 
+        public CameraSettings ImageSettings { get; set; }
         public List<Point> Points { get; set; }
         public string Fill { get; set; }
         public string Stroke { get; set; }
@@ -19,6 +20,7 @@ namespace Picky8.Models
         public double Opacity { get; set; }
         public string Transform { get; set; } // Store as string for simplicity
 
+        // Generated from JSON compatible data
         [JsonIgnore]
         private Polygon poly;
         [JsonIgnore]
@@ -28,6 +30,7 @@ namespace Picky8.Models
             set { poly = value; OnPropertyChanged(nameof(Poly)); }
         }
 
+        // Generated for plotting in a Grid/Canvas
         [JsonIgnore]
         public Polygon scaledPoly;
         [JsonIgnore]
@@ -74,6 +77,14 @@ namespace Picky8.Models
             if (poly == null) return;
             Poly = poly;
             createScaledPoly(Poly); // when original is created
+        }
+
+        public void SetAreaSelected(bool setSelected)
+        {
+            if(setSelected)
+                ScaledPoly.Fill.Opacity = 255;
+            else
+                ScaledPoly.Fill.Opacity = 0;
         }
         
         private void createScaledPoly(Polygon original)

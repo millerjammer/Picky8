@@ -112,10 +112,10 @@ namespace Picky8
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 160),
-                    new Point(250, 160),
-                    new Point(250, 170),
-                    new Point(1, 170),
+                    new Point(1, 200),
+                    new Point(250, 200),
+                    new Point(250, 210),
+                    new Point(1, 210),
                 },
                 Stroke = Brushes.Orange,
                 StrokeThickness = 1,
@@ -126,10 +126,10 @@ namespace Picky8
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 160),
-                    new Point(250, 160),
-                    new Point(250, 170),
-                    new Point(1, 170),
+                    new Point(1, 220),
+                    new Point(250, 220),
+                    new Point(250, 230),
+                    new Point(1, 230),
                 },
                 Stroke = Brushes.Purple,
                 StrokeThickness = 1,
@@ -163,6 +163,8 @@ namespace Picky8
                 StrokeThickness = 1,
                 Fill = GetBrush(Brushes.Yellow, 0.1)
             }));
+
+           
         }
 
         private SolidColorBrush GetBrush(Brush baseBrush, double opacity)
