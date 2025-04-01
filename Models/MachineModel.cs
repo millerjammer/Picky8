@@ -192,17 +192,17 @@ namespace Picky8
             /*------------------------------------------------------------------------
              * This function updates properties in various objects based on movement
              * Movements set the camera, but only when the Region changes
-             * ----------------------------------------------------------------------*/
+             * ----------------------------------------------------------------------
 
             if (sender.Equals(Current))
             {
-                /* Get QR Region */
+                /* Get QR Region 
                 if (Current.Y >= Cal?.QRRegion.Y)
                 {
                     if ((Current.Y < (Cal?.QRRegion.Y + Cal?.QRRegion.Height)) && Region != PickHeadRegion.FeederQR)
                     {
                         Region = PickHeadRegion.FeederQR;
-                        /* We don't set the camera QR functions are triggered by commands and they will set camera settings */
+                        /* We don't set the camera QR functions are triggered by commands and they will set camera settings 
                     }
                     else if(Current.Y >= Cal?.ChannelRegion.Y && Region != PickHeadRegion.FeederPick)
                     {
@@ -216,14 +216,15 @@ namespace Picky8
                 {
                     Region = PickHeadRegion.Deck;
                 }
-            }
+            } */
         }
+
         private MachineModel()
         {
             Messages = new ObservableCollection<MachineMessage>();
                         
 
-            current.PropertyChanged += UpdateCurrentRegion;
+            //current.PropertyChanged += UpdateCurrentRegion;
 
             String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 

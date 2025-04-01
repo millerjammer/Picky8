@@ -36,6 +36,7 @@ namespace Picky8
         /* Feeder */
         public static double TAPE_DISTANCE_TO_TIME_MULTIPLIER = 50;
         public static int    FEEDER_MAX_PER_CASSETTE = 28;
+        public static double FEEDER_QR_Z = 40.0;  //TODO Update this with calibration data 
 
         /* GUI */
         public static string PAUSE_ICON = "\uF8AE";
@@ -57,6 +58,39 @@ namespace Picky8
         public static double PART_NOMINAL_Z_DRIVE_MM = 32.0;
         public static double TOOL_NOMINAL_Z_DRIVE_MM = 40.5;
 
+        /* Areas */
+        public static double AREA_TOOL_ORIGIN_Y = 37.8;
+        public static double AREA_TOOL_ORIGIN_X = 1;
+        public static double AREA_TOOL_EXTENT_Y = 154.8;
+        public static double AREA_TOOL_EXTENT_X = 12.0;
+
+        public static double AREA_UPPER_CAL_ORIGIN_Y = 162.8;
+        public static double AREA_UPPER_CAL_ORIGIN_X = 1;
+        public static double AREA_UPPER_CAL_EXTENT_Y = 173.8;
+        public static double AREA_UPPER_CAL_EXTENT_X = 12.0;
+
+        public static double AREA_LOWER_CAL_ORIGIN_Y = 181.8;
+        public static double AREA_LOWER_CAL_ORIGIN_X = 1;
+        public static double AREA_LOWER_CAL_EXTENT_Y = 192.8;
+        public static double AREA_LOWER_CAL_EXTENT_X = 11.0;
+
+        public static double AREA_QR_ORIGIN_Y = 195.8;
+        public static double AREA_QR_EXTENT_Y = 210.8;
+
+        public static double AREA_FEEDER_ORIGIN_Y = 211.8;
+        public static double AREA_FEEDER_EXTENT_Y = 240.8;
+
+        public static double AREA_DRIVE_ORIGIN_Y = 241.8;
+        public static double AREA_DRIVE_EXTENT_Y = 247.0;
+
+        public static string AREA_UPPER_CAL_NAME = "Calibration Pad";
+        public static string AREA_DECK_PAD_NAME = "Deck Pad";
+        public static string AREA_FEEDER_CHANNEL_NAME = "Feeder Pick Channel";
+        public static string AREA_FEEDER_DRIVE_NAME = "Feeder Drive Channel";
+        public static string AREA_FEEDER_QR_NAME = "Feeder QRCode Zone";
+        public static string AREA_TOOLS_NAME = "Tools";
+
+
         /* Physical Constants */
         public static double ZPROBE_LIMIT = 53.0;
         public static double ZPROBE_CAL_PAD_X = 0;
@@ -67,7 +101,7 @@ namespace Picky8
         public static double ZPROBE_STEP_PAD_Y = 0;
 
         public static double TRAVEL_LIMIT_X_MM = 284.00;
-        public static double TRAVEL_LIMIT_Y_MM = 245.00;
+        public static double TRAVEL_LIMIT_Y_MM = 248.00;
 
         public static double QR_CODE_SIZE_MM = 12.0;
 

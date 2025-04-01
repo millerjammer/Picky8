@@ -175,19 +175,22 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
+            Position3D pos = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter();
+
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X + offset_to_head_x, machine.Cal.CalPad.Y + offset_to_head_y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.SetToolCalibration(UpperCal));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X + offset_to_head_x, machine.Cal.DeckPad.Y + offset_to_head_y, 0, 0, 0));
+
+            machine.Messages.Add(GCommand.G_SetPosition(pos.X + offset_to_head_x, pos.Y + offset_to_head_y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.SetToolCalibration(LowerCal));
             // Raise Probe
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X, machine.Cal.DeckPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
         }
 

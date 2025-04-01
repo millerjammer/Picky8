@@ -43,7 +43,7 @@ namespace Picky8.ViewModels
             {
                 isPreviewLowerToolTargetActive = value;
                 if (value)
-                    machine.SelectedPickTool.PreviewToolTemplate(machine.Cal.DeckPad);
+                    machine.SelectedPickTool.PreviewToolTemplate(machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter());
                 OnPropertyChanged(nameof(IsPreviewLowerToolTargetActive));
             }
         }

@@ -12,13 +12,27 @@ namespace Picky8.Models
     public class AreaDefinition : INotifyPropertyChanged
     {
         public string Name { get; set; } 
-        public CameraSettings ImageSettings { get; set; }
+        
         public List<Point> Points { get; set; }
         public string Fill { get; set; }
         public string Stroke { get; set; }
         public double StrokeThickness { get; set; }
         public double Opacity { get; set; }
         public string Transform { get; set; } // Store as string for simplicity
+
+        private double z;
+        public double Z
+        {
+            get { return z; }
+            set { z = value; OnPropertyChanged(nameof(Z)); }
+        }
+
+        private CameraSettings imageSettings;                                 
+        public CameraSettings ImageSettings
+        {
+            get { return imageSettings; }
+            set { imageSettings = value; OnPropertyChanged(nameof(ImageSettings)); }
+        }
 
         // Generated from JSON compatible data
         [JsonIgnore]
@@ -77,6 +91,34 @@ namespace Picky8.Models
             if (poly == null) return;
             Poly = poly;
             createScaledPoly(Poly); // when original is created
+        }
+
+        public Position3D GetCenter()
+        {
+            double x = 0;
+            double y = 0;
+            foreach (Point p in Poly.Points)
+            {
+                x += p.X;
+                y += p.Y;
+            }
+            return new Position3D { X = x / Poly.Points.Count, Y = y / Poly.Points.Count };
+        }
+
+        public Rect GetRect()
+        {
+            double minX = double.MaxValue;
+            double minY = double.MaxValue;
+            double maxX = double.MinValue;
+            double maxY = double.MinValue;
+            foreach (Point p in Poly.Points)
+            {
+                if (p.X < minX) minX = p.X;
+                if (p.Y < minY) minY = p.Y;
+                if (p.X > maxX) maxX = p.X;
+                if (p.Y > maxY) maxY = p.Y;
+            }
+            return new Rect(minX, minY, maxX - minX, maxY - minY);
         }
 
         public void SetAreaSelected(bool setSelected)

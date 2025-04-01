@@ -18,47 +18,7 @@ namespace Picky8
         {
             machine = MachineModel.Instance;
         }
-                               
-        
-
-        public ICommand SetOriginCasetteQRCommand { get { return new RelayCommand(SetOriginCasetteQR); } }
-        private void SetOriginCasetteQR()
-        {
-            // Set the Region AROUND this Y- Dimension ONLY
-            double y = machine.Current.Y;
-            double z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_QR;
-            machine.Cal.QRRegion = new Position3D(Constants.TRAVEL_LIMIT_X_MM, y, z, Constants.TRAVEL_LIMIT_X_MM, Constants.QR_CODE_SIZE_MM);
-            machine.Cal.QRCaptureSettings = machine.downCamera.Settings.Clone();
-        }
-
-        public ICommand PreviewOriginCassetteQRCommand { get { return new RelayCommand(PreviewOriginCassetteQR); } }
-        private void PreviewOriginCassetteQR()
-        {
-            machine.downCamera.Settings = machine.Cal.QRCaptureSettings.Clone();
-            // This is a ROI and thus a camera term offset to center origin.
-            machine.Messages.Add(GCommand.G_SetXYPosition(machine.Cal.QRRegion.X, machine.Cal.QRRegion.Y));
-            machine.Messages.Add(GCommand.SetCamera(machine.Cal.QRCaptureSettings, machine.downCamera));
-            
-        }
-
-        public ICommand SetOriginPartChannelCommand { get { return new RelayCommand(SetOriginPartChannel); } }
-        private void SetOriginPartChannel()
-        {
-            // Set the Region AROUND this Y- Dimension ONLY
-            double y = machine.Current.Y;
-            double z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE;
-            machine.Cal.ChannelRegion = new Position3D(Constants.TRAVEL_LIMIT_X_MM, y, z, Constants.TRAVEL_LIMIT_X_MM, Constants.TRAVEL_LIMIT_Y_MM - y);
-            machine.Cal.ChannelCaptureSettings = machine.downCamera.Settings.Clone();
-        }
-
-        public ICommand PreviewOriginPartChannelCommand { get { return new RelayCommand(PreviewOriginPartChannel); } }
-        private void PreviewOriginPartChannel()
-        {
-            machine.downCamera.Settings = machine.Cal.ChannelCaptureSettings.Clone();
-            // This is a ROI and thus a camera term offset to upper left origin.
-            machine.Messages.Add(GCommand.G_SetXYPosition(machine.Cal.ChannelRegion.X, machine.Cal.ChannelRegion.Y));
-            machine.Messages.Add(GCommand.SetCamera(machine.Cal.ChannelCaptureSettings, machine.downCamera));
-        }
+                
 
         /*-----------------*/
                 
@@ -84,30 +44,7 @@ namespace Picky8
         {
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.StepPad.X, machine.Cal.Target.StepPad.Y, 0, 0, 0));
         }
-
-        public ICommand GoToDeckPadCommand { get { return new RelayCommand(GoToDeckPad); } }
-        private void GoToDeckPad()
-        {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.DeckPad.X, machine.Cal.DeckPad.Y, 0, 0, 0));
-        }
-
-        public ICommand GoToCalibrationPadCommand { get { return new RelayCommand(GoToCalibrationPad); } }
-        private void GoToCalibrationPad()
-        {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X, machine.Cal.CalPad.Y, 0, 0, 0));
-        }
-        
-        public ICommand SetCurrentDriveLineCommand { get { return new RelayCommand(SetCurrentDriveLine); } }
-        private void SetCurrentDriveLine()
-        {
-            machine.Cal.DriveLineY = machine.Current.Y;
-        }
-
-        public ICommand GoToMachineDriveLineCommand { get { return new RelayCommand(GoToMachineDriveLine); } }
-        private void GoToMachineDriveLine()
-        {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Current.X, machine.Cal.DriveLineY, 0, 0, 0));
-        }
+                             
 
         public ICommand CalibrateUpperMMPerPixCommand { get { return new RelayCommand(CalibrateUpperMMPerPix); } }
         private void CalibrateUpperMMPerPix()

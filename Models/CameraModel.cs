@@ -57,7 +57,7 @@ namespace Picky8
         public bool RequestQRDecode
         {
             get { return requestQRDecode; }
-            set { requestQRDecode = value; if (value == true) Settings = machine.Cal.QRCaptureSettings.Clone(); OnPropertyChanged(nameof(RequestQRDecode)); }
+            set { requestQRDecode = value; if (value == true) Settings = machine.Settings.GetAreaCameraSettings(Constants.AREA_FEEDER_QR_NAME).Clone(); OnPropertyChanged(nameof(RequestQRDecode)); }
         }
 
         private Image frameImage; 

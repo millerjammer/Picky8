@@ -125,35 +125,9 @@
             <Button Grid.Row="13" Grid.Column="5" Grid.ColumnSpan="1" Content="Calibrate" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding CalZProbeCommand}"/>
             <Button Grid.Row="13" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToCalibrationPadCommand}"/>
 
-            <Label Grid.Row="14" Grid.Column="0" Content="Deck Pad" Margin="10" VerticalContentAlignment="Center"/>
-            <TextBox Grid.Row="14" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.DeckPad.X, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBox Grid.Row="14" Grid.Column="2" Margin="10 5 10 5" Text="{Binding  machine.Cal.DeckPad.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Grid.Row="14" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToDeckPadCommand}"/>
+            <Label Grid.Row="13" Grid.Column="0" Content="Upper Cal Pad [No Tool]:" Margin="10" VerticalContentAlignment="Center"/>
+            <TextBox Grid.Row="13" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.CalPad.X, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
 
-            <Border Grid.Row="15" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="15" Grid.Column="0" Content="Cassette/Feeder Position" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
-            <Label Grid.Row="15" Grid.Column="1" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
-            <Label Grid.Row="15" Grid.Column="2" Content="W [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
-            <Label Grid.Row="15" Grid.Column="3" Content="Z [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
-
-            <Label Grid.Row="16" Grid.Column="0" Content="QR Code Y-Minimum" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
-            <TextBox Grid.Row="16" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding machine.Cal.QRRegion.Y, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Grid.Row="16" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.QRRegion.Width, StringFormat={}{0:0.0},UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Grid.Row="16" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.QRRegion.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Grid.Row="16" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetOriginCasetteQRCommand}"/>
-            <Button Grid.Row="16" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding PreviewOriginCassetteQRCommand}"/>
-
-            <Label Grid.Row="17" Grid.Column="0" Content="Part Channel Y-Minimum" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
-            <TextBox Grid.Row="17" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding machine.Cal.ChannelRegion.Y, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Grid.Row="17" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.ChannelRegion.Width, StringFormat={}{0:0.0},UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Grid.Row="17" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.ChannelRegion.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Grid.Row="17" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetOriginPartChannelCommand}"/>
-            <Button Grid.Row="17" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding PreviewOriginPartChannelCommand}"/>
-
-            <Label Grid.Row="18" Grid.Column="0" Content="Machine Drive Line Y" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
-            <TextBox Grid.Row="18" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding machine.Cal.DriveLineY, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Grid.Row="18" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetMachineDriveLineCommand}"/>
-            <Button Grid.Row="18" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToMachineDriveLineCommand}"/>
 
             <Border Grid.Row="19" Grid.ColumnSpan="8" Background="#444444" />
             <Label Grid.Row="19" Grid.Column="0" Content="Other" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>

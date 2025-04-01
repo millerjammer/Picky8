@@ -178,7 +178,7 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
 
             double x = Origin.X + (Width / 2) - PartOffset;
-            double y = machine.Cal.ChannelRegion.Y;
+            double y = machine.Settings.GetAreaRect(Constants.AREA_FEEDER_CHANNEL_NAME).Y;
             double z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE;
             /* Limit pick ROI width to width of feeder */
             double width = Width - PartOffset;
@@ -219,7 +219,7 @@ namespace Picky8.Models
         {
             MachineModel machine = MachineModel.Instance;
 
-            double y = (machine.Cal.DriveLineY + DriveOffset.Y);
+            double y = (machine.Settings.GetAreaRect(Constants.AREA_FEEDER_DRIVE_NAME).Y + DriveOffset.Y);
             int low_feed = (int)(DRIVE_APPROACH_FEED_FACTOR * machine.Settings.RateXY);
             int advance_distance = (int)(DISTANCE_TO_TRAVEL_TIME * TapeInterval);
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, y - 5, 0, 0, 0));
@@ -271,10 +271,11 @@ namespace Picky8.Models
         public void GoToFeeder()
         {
             MachineModel machine = MachineModel.Instance;
+            double y = machine.Settings.GetAreaRect(Constants.AREA_FEEDER_CHANNEL_NAME).Y;
 
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, machine.Cal.ChannelRegion.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
         }
 

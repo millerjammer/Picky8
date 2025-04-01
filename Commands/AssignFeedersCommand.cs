@@ -41,7 +41,7 @@ namespace Picky8
         public bool PostMessageCommand(MachineMessage msg)
         {
             var qrZoneResults = machine.downCamera.GetQrZoneResults();
-            var scale = machine.Cal.GetScaleMMPerPixAtZ(machine.Cal.QRRegion.Z);
+            var scale = machine.Cal.GetScaleMMPerPixAtZ(Constants.FEEDER_QR_Z);
             /* Update Feeders */
             foreach (var feeder in machine.SelectedCassette.Feeders)
             {

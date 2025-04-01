@@ -12,25 +12,7 @@ namespace Picky8
             get { return target; }
             set { target = value; OnPropertyChanged(nameof(Target)); }
         }
-
-        /* FeederModel/Cassette */
-        private Position3D qRRegion = new Position3D(Constants.TRAVEL_LIMIT_X_MM, 200.0, 0, Constants.TRAVEL_LIMIT_X_MM, 10.0);
-        public Position3D QRRegion
-        {
-            get { return qRRegion; }
-            set { qRRegion = value; OnPropertyChanged(nameof(QRRegion)); }
-        }
-        private Position3D channelRegion = new Position3D(Constants.TRAVEL_LIMIT_X_MM, 210.0, 0, Constants.TRAVEL_LIMIT_X_MM, Constants.TRAVEL_LIMIT_X_MM - 210.0);
-        public Position3D ChannelRegion
-        {
-            get { return channelRegion; }
-            set { channelRegion = value; OnPropertyChanged(nameof(ChannelRegion)); }
-        }
-
-        public CameraSettings QRCaptureSettings { get; set; }
-        public CameraSettings ChannelCaptureSettings { get; set; }
-
-
+        
         /* Used to calculate mm/pixel and different Z using similar triangles */
         private Position3D mmPerPixUpper = new Position3D(Constants.DEFAULT_MM_PER_PIXEL, Constants.DEFAULT_MM_PER_PIXEL);
         public Position3D MMPerPixUpper
@@ -89,14 +71,7 @@ namespace Picky8
             get { return calculatedStepsPerUnitZ; }
             set { calculatedStepsPerUnitZ = value; OnPropertyChanged(nameof(CalculatedStepsPerUnitZ)); }
         }
-
-        private double driveLineY = Constants.DEFAULT_MACHINE_DRIVELINE;
-        public double DriveLineY
-        {
-            get { return driveLineY; }
-            set { driveLineY = value; OnPropertyChanged(nameof(DriveLineY)); }
-        }
-
+               
         private double skewX = Constants.DEFAULT_SKEW_X;
         public double SkewX
         {
@@ -179,13 +154,6 @@ namespace Picky8
             set { downCameraToPickHeadY = value; OnPropertyChanged(nameof(PickHeadToCameraY)); }
         }
         
-        private Position3D deckPad = new Position3D { X = Constants.ZPROBE_CAL_DECK_PAD_X, Y = Constants.ZPROBE_CAL_DECK_PAD_Y }; 
-        public Position3D DeckPad
-        {
-            get { return deckPad; }
-            set { deckPad = value; OnPropertyChanged(nameof(DeckPad)); }
-        }
-
         private Position3D calPad = new Position3D { X = Constants.ZPROBE_CAL_PAD_X, Y = Constants.ZPROBE_CAL_PAD_Y };
         public Position3D CalPad
         {
@@ -197,9 +165,6 @@ namespace Picky8
         {
             // Create Target
             Target = new CalTargetModel();
-            
-            QRCaptureSettings = new CameraSettings();
-            ChannelCaptureSettings = new CameraSettings();
         }
             
 
@@ -232,11 +197,11 @@ namespace Picky8
              * -----------------------------------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;
-            var scale = GetScaleMMPerPixAtZ(QRRegion.Z);
+            var scale = GetScaleMMPerPixAtZ(Constants.FEEDER_QR_Z);
 
             int x = 0;
 
-            double y_mm = machine.Current.Y - QRRegion.Y;
+            double y_mm = machine.Current.Y - machine.Settings.GetAreaRect(Constants.AREA_FEEDER_QR_NAME).Y; 
             double y_pix = y_mm / scale.yScale;
             int y = (y_pix > Constants.CAMERA_FRAME_HEIGHT) ? 0 : (int)((Constants.CAMERA_FRAME_HEIGHT / 2 ) - y_pix);
 

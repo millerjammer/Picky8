@@ -103,7 +103,8 @@ namespace Picky8
         private void GoToLowerCalPad()
         {
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            Machine.Messages.Add(GCommand.G_SetPosition(Machine.Cal.DeckPad.X, Machine.Cal.DeckPad.Y, 0, 0, 0));
+            Position3D pos = Machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter();
+            Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
         }
 
         public ICommand ProbePadCommand { get { return new RelayCommand(ProbePad); } }

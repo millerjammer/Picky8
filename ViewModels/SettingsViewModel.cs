@@ -31,7 +31,6 @@ namespace Picky8.ViewModels
             get { return selectedArea; }
             set { selectedArea = value;
                 
-                Debug.WriteLine("selected area changed");
                 foreach (var area in Settings.Areas)
                 {
                     area.SetAreaSelected(false);
@@ -144,6 +143,22 @@ namespace Picky8.ViewModels
             }
         }
 
+        public double SelectedZ
+        {
+            get
+            {   return SelectedArea.Z; }
+            set
+            {
+                SelectedArea.Z = value; OnPropertyChanged(nameof(SelectedZ));
+            }
+        }
+
+         public ICommand CalibrateSelectedZCommand { get { return new RelayCommand(CalibrateSelectedZ); } }
+        public void CalibrateSelectedZ()
+        {
+            //Dialog box - load a tool if tool not present
+        }
+
         public ICommand SetSelectedOriginCommand { get { return new RelayCommand(SetSelectedOrigin); } }
         public void SetSelectedOrigin()
         {
@@ -173,9 +188,8 @@ namespace Picky8.ViewModels
         public ICommand GoToSelectedCenterCommand { get { return new RelayCommand(GoToSelectedCenter); } }
         public void GoToSelectedCenter()
         {
-            double xpos = SelectedOriginX + ((SelectedExtentX - SelectedOriginX)/2);
-            double ypos = SelectedOriginY + ((SelectedExtentY - SelectedOriginY)/2);
-            Machine.Messages.Add(GCommand.G_SetPosition(xpos, ypos, 0, 0, 0));
+            Position3D pos = SelectedArea.GetCenter(); 
+            Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
         }
 
         public ICommand SetSelectedImageSettingsCommand { get { return new RelayCommand(SetSelectedImageSettings); } }

@@ -65,7 +65,6 @@ namespace Picky8
 
         public SettingsModel()
         {
-            Debug.WriteLine("Settings Constructor: " );
         }
 
         [OnDeserialized]
@@ -73,6 +72,21 @@ namespace Picky8
         {
             if (Areas == null)
                 SetDefaultAreas();
+        }
+                
+        public AreaDefinition GetArea(string areaName)
+        {
+            return Areas.FirstOrDefault(item => item.Name == areaName);
+        }
+
+        public Rect GetAreaRect(string areaName)
+        {
+            return GetArea(areaName).GetRect();
+        }
+
+        public CameraSettings GetAreaCameraSettings(string areaName)
+        {
+            return GetArea(areaName).ImageSettings;
         }
 
         public void SetDefaultAreas()
@@ -94,77 +108,90 @@ namespace Picky8
                 Fill = GetBrush(Brushes.White, 0.1)
             }));
 
-            Areas.Add(new AreaDefinition("Tools", new Polygon
+            Areas.Add(new AreaDefinition(Constants.AREA_TOOLS_NAME, new Polygon
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 25),
-                    new Point(25, 25),
-                    new Point(25, 150),
-                    new Point(1, 150),
+                    new Point(Constants.AREA_TOOL_ORIGIN_X, Constants.AREA_TOOL_ORIGIN_Y),
+                    new Point(Constants.AREA_TOOL_EXTENT_X, Constants.AREA_TOOL_ORIGIN_Y),
+                    new Point(Constants.AREA_TOOL_EXTENT_X, Constants.AREA_TOOL_EXTENT_Y),
+                    new Point(Constants.AREA_TOOL_ORIGIN_X, Constants.AREA_TOOL_EXTENT_Y),
                 },
                 Stroke = Brushes.Green,
                 StrokeThickness = 1,
                 Fill = GetBrush(Brushes.Green, 0.1)
             }));
 
-            Areas.Add(new AreaDefinition("Part IDs", new Polygon
+            Areas.Add(new AreaDefinition(Constants.AREA_FEEDER_QR_NAME, new Polygon
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 200),
-                    new Point(250, 200),
-                    new Point(250, 210),
-                    new Point(1, 210),
+                    new Point(1, Constants.AREA_QR_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_QR_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_QR_EXTENT_Y),
+                    new Point(1, Constants.AREA_QR_EXTENT_Y),
                 },
                 Stroke = Brushes.Orange,
                 StrokeThickness = 1,
                 Fill = GetBrush(Brushes.Orange, 0.1)
             }));
 
-            Areas.Add(new AreaDefinition("Feeders", new Polygon
+            Areas.Add(new AreaDefinition(Constants.AREA_UPPER_CAL_NAME, new Polygon
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 220),
-                    new Point(250, 220),
-                    new Point(250, 230),
-                    new Point(1, 230),
-                },
-                Stroke = Brushes.Purple,
-                StrokeThickness = 1,
-                Fill = GetBrush(Brushes.Purple, 0.1)
-            }));
-
-            Areas.Add(new AreaDefinition("Upper Cal", new Polygon
-            {
-                Points = new PointCollection
-                {
-                    new Point(1, 160),
-                    new Point(25, 160),
-                    new Point(25, 170),
-                    new Point(1, 170),
+                    new Point(Constants.AREA_UPPER_CAL_ORIGIN_X, Constants.AREA_UPPER_CAL_ORIGIN_Y),
+                    new Point(Constants.AREA_UPPER_CAL_EXTENT_X, Constants.AREA_UPPER_CAL_ORIGIN_Y),
+                    new Point(Constants.AREA_UPPER_CAL_EXTENT_X, Constants.AREA_UPPER_CAL_EXTENT_Y),
+                    new Point(Constants.AREA_UPPER_CAL_ORIGIN_X, Constants.AREA_UPPER_CAL_EXTENT_Y),
                 },
                 Stroke = Brushes.Red,
                 StrokeThickness = 1,
                 Fill = GetBrush(Brushes.Red, 0.1)
             }));
 
-            Areas.Add(new AreaDefinition("Lower Cal", new Polygon
+            Areas.Add(new AreaDefinition(Constants.AREA_DECK_PAD_NAME, new Polygon
             {
                 Points = new PointCollection
                 {
-                    new Point(1, 180),
-                    new Point(25, 180),
-                    new Point(25, 190),
-                    new Point(1, 190),
+                    new Point(Constants.AREA_LOWER_CAL_ORIGIN_X, Constants.AREA_LOWER_CAL_ORIGIN_Y),
+                    new Point(Constants.AREA_LOWER_CAL_EXTENT_X, Constants.AREA_LOWER_CAL_ORIGIN_Y),
+                    new Point(Constants.AREA_LOWER_CAL_EXTENT_X, Constants.AREA_LOWER_CAL_EXTENT_Y),
+                    new Point(Constants.AREA_LOWER_CAL_ORIGIN_X, Constants.AREA_LOWER_CAL_EXTENT_Y),
                 },
                 Stroke = Brushes.Yellow,
                 StrokeThickness = 1,
                 Fill = GetBrush(Brushes.Yellow, 0.1)
             }));
 
-           
+            Areas.Add(new AreaDefinition(Constants.AREA_FEEDER_CHANNEL_NAME, new Polygon
+            {
+                Points = new PointCollection
+                {
+                    new Point(1, Constants.AREA_FEEDER_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_FEEDER_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_FEEDER_EXTENT_Y),
+                    new Point(1, Constants.AREA_FEEDER_EXTENT_Y),
+                },
+                Stroke = Brushes.Purple,
+                StrokeThickness = 1,
+                Fill = GetBrush(Brushes.Purple, 0.1)
+            }));
+
+            Areas.Add(new AreaDefinition(Constants.AREA_FEEDER_DRIVE_NAME, new Polygon
+            {
+                Points = new PointCollection
+                {
+                    new Point(1, Constants.AREA_DRIVE_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_DRIVE_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_DRIVE_EXTENT_Y),
+                    new Point(1, Constants.AREA_DRIVE_EXTENT_Y),
+                },
+                Stroke = Brushes.Blue,
+                StrokeThickness = 1,
+                Fill = GetBrush(Brushes.Blue, 0.1)
+            }));
+
         }
 
         private SolidColorBrush GetBrush(Brush baseBrush, double opacity)
