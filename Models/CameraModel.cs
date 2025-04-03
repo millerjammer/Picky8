@@ -57,7 +57,7 @@ namespace Picky8
         public bool RequestQRDecode
         {
             get { return requestQRDecode; }
-            set { requestQRDecode = value; if (value == true) Settings = machine.Settings.GetAreaCameraSettings(Constants.AREA_FEEDER_QR_NAME).Clone(); OnPropertyChanged(nameof(RequestQRDecode)); }
+            set { requestQRDecode = value; OnPropertyChanged(nameof(RequestQRDecode)); }
         }
 
         private Image frameImage; 
@@ -353,7 +353,7 @@ namespace Picky8
                         }
                     }
                 }
-                else if (machine.Region == MachineModel.PickHeadRegion.FeederQR && RequestQRDecode)
+                else if (machine.CurrentArea.Name == Constants.AREA_FEEDER_QR_NAME && RequestQRDecode)
                 {
                     Cv2.Rectangle(ColorImage, machine.Cal.GetQRCodeROI(), new OpenCvSharp.Scalar(0, 255, 0), 2);
                     if (DecodeQRCode(machine.Cal.GetQRCodeROI()))
@@ -362,7 +362,7 @@ namespace Picky8
                             Cv2.Rectangle(ColorImage, qrZoneResults[i].pos, new OpenCvSharp.Scalar(0, 255, 0), 4);
                     }
                 }
-                else if (machine.Region == MachineModel.PickHeadRegion.FeederQR || machine.Region == MachineModel.PickHeadRegion.FeederPick)
+                else if (machine.CurrentArea.Name == Constants.AREA_FEEDER_QR_NAME || machine.CurrentArea.Name == Constants.AREA_FEEDER_CHANNEL_NAME)
                 {
                     if (machine?.SelectedCassette?.SelectedFeeder != null && machine.IsMachineInMotion == false)
                     {

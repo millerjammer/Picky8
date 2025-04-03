@@ -14,12 +14,14 @@ namespace Picky8.ViewModels
     {
         public ProjectModel project { get; set; }
         public MachineModel machine { get; set; }
-        
+        public FeederModel Feeder { get; set; }
 
-        public FeederViewModel()
+
+        public FeederViewModel(FeederModel feeder)
         {
             project = ProjectModel.Instance;
             machine = MachineModel.Instance;
+            Feeder = feeder;
         }
 
         public ICommand LocateFeederCommand { get { return new RelayCommand(LocateFeeder); } }

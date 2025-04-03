@@ -12,7 +12,7 @@
         <ContextMenu x:Key="PickListPartContextMenu">
             <!-- Find Command in Same Data Context As User Control -->
             <MenuItem Header="Part Options" IsEnabled="False" FontWeight="Bold"/>
-            <MenuItem Header="Add Matching To Cassette..." Command="{Binding DataContext.AddAllToFeederToCassetteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AddAllToCassette" />
+            <MenuItem Header="Add Matching To Feeder" Command="{Binding DataContext.AddAllToFeederCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AddAllToFeeder" />
         </ContextMenu>
     </UserControl.Resources>
     <Grid>

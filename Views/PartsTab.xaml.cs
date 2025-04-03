@@ -12,17 +12,20 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Picky8.ViewModels;
+
 
 namespace Picky8.Views
 {
-    /// <summary>
-    /// Interaction logic for PartsTab.xaml
-    /// </summary>
     public partial class PartsTab : UserControl
     {
+        public PartsTabViewModel partsVM { get; }
+
         public PartsTab()
         {
             InitializeComponent();
+            partsVM = new PartsTabViewModel();
+            this.DataContext = partsVM;
         }
     }
 }

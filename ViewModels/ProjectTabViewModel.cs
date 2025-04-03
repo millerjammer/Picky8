@@ -131,18 +131,7 @@ namespace Picky8
             }
         }
 
-        public ICommand AddCassetteCommand { get { return new RelayCommand(AddCassette); } }
-        private void AddCassette()
-        {
-            ProjectModel project = ProjectModel.Instance;
-            project.Cassettes.Add(new CassetteModel { Name = "Untitled Cassette" });
-        }
-        public ICommand ProjectImportCommand { get { return new RelayCommand(ProjectImport); } }
-        private void ProjectImport()
-        {
-            ProjectModel project = ProjectModel.Instance;
-            project.ImportPickNPlace();
-        }
+       
         /* Context Menu */
         public ICommand AddToCassetteCommand { get { return new RelayCommand(AddToCassette); } }
         private void AddToCassette()

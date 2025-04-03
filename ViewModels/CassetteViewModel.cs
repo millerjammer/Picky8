@@ -21,9 +21,8 @@ namespace Picky8
         public ICommand GoToCassetteOriginCommand => new RelayCommand(GoToCassetteOrigin);
         private void GoToCassetteOrigin()
         {
-            //double y = Machine.Cal.QRRegion.Y + (Machine.Cal.QRRegion.Height / 2);
-            //Machine.Messages.Add(GCommand.G_SetPosition(Constants.TRAVEL_LIMIT_X_MM, y, 0, 0, 0));
-            Machine.Messages.Add(GCommand.G_SetPosition(Cassette.Origin.X, Cassette.Origin.Y, 0, 0, 0));
+            AreaDefinition qrArea = Machine.Settings.GetArea(Constants.AREA_FEEDER_QR_NAME);
+            Machine.Messages.Add(GCommand.G_SetPosition(Constants.TRAVEL_LIMIT_X_MM, qrArea.Center.Y, 0, 0, 0));
 
         }
     }

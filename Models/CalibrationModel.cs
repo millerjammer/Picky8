@@ -153,13 +153,7 @@ namespace Picky8
             get { return downCameraToPickHeadY; }
             set { downCameraToPickHeadY = value; OnPropertyChanged(nameof(PickHeadToCameraY)); }
         }
-        
-        private Position3D calPad = new Position3D { X = Constants.ZPROBE_CAL_PAD_X, Y = Constants.ZPROBE_CAL_PAD_Y };
-        public Position3D CalPad
-        {
-            get { return calPad; }
-            set { calPad = value; OnPropertyChanged(nameof(CalPad)); }
-        }
+               
                 
         public CalibrationModel()
         {

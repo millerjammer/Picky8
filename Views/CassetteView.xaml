@@ -35,23 +35,6 @@
             <!-- Editable Fields -->
             <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Cassette QR Code:" />
             <ui:TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding Cassette.QRCode}"/>
-            <ui:Button Grid.Row="0" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding LocateCassetteCommand}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Grid>
-                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEE6F;" FontSize="20" Margin="0 0 10 0"/>
-                    </Grid>
-                    <TextBlock Text="Locate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-                </StackPanel>
-            </ui:Button>
-            <Label Grid.Row="1" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Cassette Location [x, y]:" />
-            <ui:TextBox Grid.Row="1" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Cassette.Origin.X}"/>
-            <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Cassette.Origin.Y}"/>
-            <ui:Button Grid.Row="1" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToCassetteOriginCommand}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Go To Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-                </StackPanel>
-            </ui:Button>
         </Grid>
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>

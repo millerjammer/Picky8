@@ -179,7 +179,7 @@ namespace Picky8.Models
 
             double x = Origin.X + (Width / 2) - PartOffset;
             double y = machine.Settings.GetAreaRect(Constants.AREA_FEEDER_CHANNEL_NAME).Y;
-            double z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE;
+            double z = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE;
             /* Limit pick ROI width to width of feeder */
             double width = Width - PartOffset;
             double height = PICK_CHANNEL_HEIGHT;
@@ -200,11 +200,11 @@ namespace Picky8.Models
              * to the actual tip.
              * ---------------------------------------------------------*/
             MachineModel machine = MachineModel.Instance;
-
-            Position3D offset_mm = machine.SelectedPickTool.GetToolTipOffsetAtZ(machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE);
+            Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
+            Position3D offset_mm = machine.SelectedPickTool.GetToolTipOffsetAtZ(calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE);
             NextPartPickLocation.X = NextPartOpticalLocation.X - offset_mm.X;
             NextPartPickLocation.Y = NextPartOpticalLocation.Y + offset_mm.Y;
-            NextPartPickLocation.Z = machine.Cal.CalPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.SelectedPickTool.Length;
+            NextPartPickLocation.Z = calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.SelectedPickTool.Length;
         }
                
 

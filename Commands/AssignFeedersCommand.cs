@@ -7,8 +7,8 @@ namespace Picky8
     public class AssignFeedersCommand : MessageRelayCommand
     /*------------------------------------------------------------------------------
     * This command will capture QR codes, check to see if a feeder with that qr code
-    * exists in the cassette.  If not, this command will search for it in the feeder
-    * folder and add it to the cassette.  If if is not found in the folder it will 
+    * exists in the cassette.  If not, this command will search for it in the unassigned 
+    * feeder collection and move it to the cassette.  If if is not found in the folder it will 
     * create a new feeder and add it to the cassette. 
     *-------------------------------------------------------------------------------*/
     {
@@ -80,9 +80,15 @@ namespace Picky8
                             double y = machine.Current.Y - y_offset_mm;
                             if (x < Constants.TRAVEL_LIMIT_X_MM && y < Constants.TRAVEL_LIMIT_Y_MM)
                             {   /* Only update feeder if we can get to it */
-                                FeederModel feeder = FileUtils.LoadFeederFromQRCode(qr.str);
-                                feeder.QRCode = qr.str;
-                                machine.SelectedCassette.Feeders.Add(feeder);
+                                //FeederModel feeder = FileUtils.LoadFeederFromQRCode(qr.str);
+                                //feeder.QRCode = qr.str;
+                                ProjectModel project = ProjectModel.Instance;
+                                var feeder = project.Unassigned.FirstOrDefault<FeederModel>(f => f.Name == qr.str);
+                                if (feeder != null)
+                                {
+                                    project.Unassigned.Remove(feeder);
+                                    machine.SelectedCassette.Feeders.Add(feeder);
+                                }
                             }
                             else if(x > Constants.TRAVEL_LIMIT_X_MM && y < Constants.TRAVEL_LIMIT_Y_MM)
                             {

@@ -95,15 +95,16 @@ namespace Picky8
         public ICommand GoToUpperCalPadCommand { get { return new RelayCommand(GoToUpperCalPad); } }
         private void GoToUpperCalPad()
         {
+            Position3D calPad = Machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            Machine.Messages.Add(GCommand.G_SetPosition(Machine.Cal.CalPad.X, Machine.Cal.CalPad.Y, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_SetPosition(calPad.X, calPad.Y, 0, 0, 0));
         }
 
         public ICommand GoToLowerCalPadCommand { get { return new RelayCommand(GoToLowerCalPad); } }
         private void GoToLowerCalPad()
         {
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            Position3D pos = Machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter();
+            Position3D pos = Machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).Center;
             Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
         }
 

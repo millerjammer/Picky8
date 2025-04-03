@@ -17,14 +17,16 @@ namespace Picky8
         public MachineMessage msg;
 
         public PickToolCalPosition CalPosition;
+        public CameraSettings CamSettings;
         private long delay = 2000;
         private long start_ms;
        
 
-        public SetToolCalibrationCommand(PickToolCalPosition calPosition)
+        public SetToolCalibrationCommand(PickToolCalPosition calPosition, CameraSettings camSettings)
         {
             machine = MachineModel.Instance;
             CalPosition = calPosition;
+            CamSettings = camSettings;
 
             msg = new MachineMessage();
             msg.messageCommand = this;
@@ -40,21 +42,20 @@ namespace Picky8
         public bool PreMessageCommand(MachineMessage msg)
         {
             start_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            machine.downCamera.Settings = CalPosition.CaptureSettings.Clone();
+            machine.downCamera.Settings = CamSettings;
             return true;
         }
 
 
         public bool PostMessageCommand(MachineMessage msg)
         {
-            
-
             // Save Tool Length when calibrating @ the Calibrated Cal Pad 
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            if (machine.Current.X == (machine.Cal.CalPad.X + offset_to_head_x) && machine.Current.Y == (machine.Cal.CalPad.Y + offset_to_head_y))
+            Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
+            if (machine.Current.X == (calPad.X + offset_to_head_x) && machine.Current.Y == (calPad.Y + offset_to_head_y))
             {
-                machine.SelectedPickTool.Length = machine.Cal.CalPad.Z - machine.Current.Z;
+                machine.SelectedPickTool.Length = calPad.Z - machine.Current.Z;
                 Debug.WriteLine("Captured Length: " + machine.SelectedPickTool.Length);
             }
             // Save Current Z 

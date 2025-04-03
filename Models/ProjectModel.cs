@@ -39,6 +39,13 @@ namespace Picky8.Models
             set { cassettes = value; OnPropertyChanged(nameof(Cassettes)); }
         }
 
+        private ObservableCollection<FeederModel> unassigned;
+        public ObservableCollection<FeederModel> Unassigned
+        {
+            get { return unassigned; }
+            set { unassigned = value; OnPropertyChanged(nameof(Unassigned)); }
+        }
+
         private ObservableCollection<PartModel> pickList = new ObservableCollection<PartModel>();
         public ObservableCollection<PartModel> PickList
         {
@@ -64,6 +71,7 @@ namespace Picky8.Models
         {
             Name = "Untitled";
             PickListFileName = "none";
+            unassigned = new ObservableCollection<FeederModel>();
             cassettes = new ObservableCollection<CassetteModel>();
         }
 

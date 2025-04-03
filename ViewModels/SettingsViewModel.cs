@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -44,6 +45,12 @@ namespace Picky8.ViewModels
             }
         }
 
+        private bool probeSelectedState = false;
+        public bool ProbeSelectedState
+        {
+            get { return probeSelectedState; }
+            set { probeSelectedState = value; SetPreviewState(value); OnPropertyChanged(nameof(ProbeSelectedState)); }
+        }
 
         public double SelectedOriginX 
         {
@@ -143,20 +150,41 @@ namespace Picky8.ViewModels
             }
         }
 
-        public double SelectedZ
+        private void SetPreviewState(bool state)
         {
-            get
-            {   return SelectedArea.Z; }
-            set
+            MachineModel Machine = MachineModel.Instance;
+            if (state)
             {
-                SelectedArea.Z = value; OnPropertyChanged(nameof(SelectedZ));
+                if (SelectedArea.ImageSettings == null)
+                    SelectedArea.ImageSettings = new CameraSettings();
+                Machine.downCamera.Settings = SelectedArea.ImageSettings.Clone();
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
+                Machine.Messages.Add(GCommand.G_FinishMoves());
+                Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            }
+            else
+            {
+                Machine.Messages.Add(GCommand.G_SetZPosition(0));
+                Machine.Messages.Add(GCommand.G_FinishMoves());
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y, 0, 0, 0));
             }
         }
-
-         public ICommand CalibrateSelectedZCommand { get { return new RelayCommand(CalibrateSelectedZ); } }
+        
+        public ICommand CalibrateSelectedZCommand { get { return new RelayCommand(CalibrateSelectedZ); } }
         public void CalibrateSelectedZ()
         {
-            //Dialog box - load a tool if tool not present
+            // offset if no head because the 'head' then is big
+            double y_offset = Machine.AttachedTool == null ? Constants.HEAD_RADIUS_MM : 0;
+            if (SelectedArea.Name == Constants.AREA_UPPER_CAL_NAME || SelectedArea.Name == Constants.AREA_DECK_PAD_NAME)
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM + y_offset, 0, 0, 0));
+            else
+                Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            Machine.Messages.Add(GCommand.GetZProbe(SelectedArea.Center, Machine?.AttachedTool.Length ?? 0));
+            Machine.Messages.Add(GCommand.G_SetZPosition(0));
+            Machine.Messages.Add(GCommand.G_FinishMoves());
+            Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y, 0, 0, 0));
         }
 
         public ICommand SetSelectedOriginCommand { get { return new RelayCommand(SetSelectedOrigin); } }
@@ -185,12 +213,12 @@ namespace Picky8.ViewModels
             Machine.Messages.Add(GCommand.G_SetPosition(SelectedExtentX, SelectedExtentY, 0, 0, 0));
         }
 
-        public ICommand GoToSelectedCenterCommand { get { return new RelayCommand(GoToSelectedCenter); } }
-        public void GoToSelectedCenter()
-        {
-            Position3D pos = SelectedArea.GetCenter(); 
-            Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
-        }
+     //   public ICommand ProbeSelectedCommand { get { return new RelayCommand(ProbeSelected); } }
+     //   public void ProbeSelected()
+     //   {
+    //        Position3D pos = SelectedArea.Center; 
+   //         Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
+   //     }
 
         public ICommand SetSelectedImageSettingsCommand { get { return new RelayCommand(SetSelectedImageSettings); } }
         public void SetSelectedImageSettings()

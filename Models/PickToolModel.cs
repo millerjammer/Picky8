@@ -21,6 +21,8 @@ namespace Picky8.Models
 
     public class PickToolModel : INotifyPropertyChanged
     {
+        MachineModel machine = MachineModel.Instance;
+
         public enum TipStates { UNKNOWN, LOADED, READY, STORED, ERROR }
         private static readonly Dictionary<TipStates, string> stateColorMap = new()
 {           { TipStates.UNKNOWN, "LightGray" },
@@ -36,7 +38,16 @@ namespace Picky8.Models
         public TipStates State
         {
             get { return state; }
-            set { state = value; StateColor = stateColorMap[state]; OnPropertyChanged(nameof(State)); OnPropertyChanged(nameof(StateColor)); } //Notify listeners
+            set {
+                state = value;
+                if (state == TipStates.READY)
+                    machine.AttachedTool = this;
+                else if (state == TipStates.UNKNOWN || state == TipStates.STORED)
+                    machine.AttachedTool = null;
+                StateColor = stateColorMap[state];
+                OnPropertyChanged(nameof(State));
+                OnPropertyChanged(nameof(StateColor)); 
+            } //Notify listeners
         }
 
 
@@ -106,8 +117,8 @@ namespace Picky8.Models
             if (LowerCal == null || UpperCal == null)
             {
                 String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                LowerCal = new PickToolCalPosition(Constants.LOWER_FOCUS, Constants.LOWER_THRESHOLD);
-                UpperCal = new PickToolCalPosition(Constants.UPPER_FOCUS, Constants.UPPER_THRESHOLD);
+                LowerCal = new PickToolCalPosition();
+                UpperCal = new PickToolCalPosition();
                 LowerCal.ToolTemplateFileName = path + "\\toolTemplate-lower-" + UniqueID + ".png";
                 UpperCal.ToolTemplateFileName = path + "\\toolTemplate-upper-" + UniqueID + ".png";
             }
@@ -149,19 +160,7 @@ namespace Picky8.Models
             LowerCal.LoadToolTemplateImage();
             UpperCal.LoadToolTemplateImage();
         }
-
-        public void SaveCalPosition(PickToolCalPosition calPosition)
-        {
-            // Get Settings
-            MachineModel machine = MachineModel.Instance;
-            calPosition.CaptureSettings = machine.downCamera.Settings.Clone();
-
-            // Write Part template image to file
-            calPosition.SaveToolTemplateImage();
-
-            calPosition.Set3DToolTipFromToolMat(machine.downCamera.DilatedImage, machine.Current.Z);
-            Debug.WriteLine("Set Tool Target Template: " + calPosition.ToolTemplateFileName);
-        }
+             
 
         public void CalibrateTool()
         {
@@ -175,55 +174,30 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            Position3D pos = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter();
-
+            AreaDefinition deckArea = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME);
+            AreaDefinition calArea = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME);
+            
+            // Upper Cal
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X + offset_to_head_x, machine.Cal.CalPad.Y + offset_to_head_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(calArea.Center.X + offset_to_head_x, calArea.Center.Y + offset_to_head_y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SetToolCalibration(UpperCal));
+            machine.Messages.Add(GCommand.SetToolCalibration(UpperCal, calArea.ImageSettings.Clone() ));
+            
+            // Lower Cal
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.G_SetPosition(deckArea.Center.X + offset_to_head_x, deckArea.Center.Y + offset_to_head_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.SetToolCalibration(LowerCal, deckArea.ImageSettings.Clone() ));
 
-            machine.Messages.Add(GCommand.G_SetPosition(pos.X + offset_to_head_x, pos.Y + offset_to_head_y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SetToolCalibration(LowerCal));
             // Raise Probe
-            machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(deckArea.Center.X, deckArea.Center.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
         }
-
-        public void PreviewToolTemplate(Position3D pos)
-        {
-            /*-----------------------------------------------------------------
-             * Called by GUI to kickoff a preview session that occurs at the
-             * calibration deck - 2mm. Will terminate automatically by the GUI
-             * ----------------------------------------------------------------*/
-
-            PickToolCalPosition calPosition = LowerCal;
-            MachineModel machine = MachineModel.Instance;
-            if (pos == machine.Cal.CalPad)
-                calPosition = UpperCal;
-
-            if (calPosition.ToolTemplateImage == null)
-            { //If there's no template, create anything
-                calPosition.CaptureSettings  = machine.downCamera.Settings.Clone();
-            }
-
-            double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
-            double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.SetCamera(calPosition.CaptureSettings, machine.downCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(pos.X + offset_to_head_x, pos.Y + offset_to_head_y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.SetToolCalibration(calPosition));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-
-            Mat ToolTemplate = Cv2.ImRead(calPosition.ToolTemplateFileName, ImreadModes.Color);
-            machine.downCamera.RequestTemplateSearch(ToolTemplate, ToolSearchROI);
-        }
+              
 
         public Position3D GetToolTipOffsetAtZ(double z)
         {

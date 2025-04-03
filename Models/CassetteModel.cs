@@ -32,13 +32,7 @@ namespace Picky8.Models
             get { return qrCode; }
             set { qrCode = value; OnPropertyChanged(nameof(QRCode)); }
         }
-
-        private Position3D origin = new Position3D(CASSETTE_ORIGIN_X, CASSETTE_ORIGIN_Y, 0);
-        public Position3D Origin
-        {
-            get { return origin; }
-            set { origin = value; OnPropertyChanged(nameof(Origin)); }
-        }
+             
 
         private FeederModel selectedFeeder;
         public FeederModel SelectedFeeder

@@ -15,13 +15,6 @@ namespace Picky8
     public class PickToolCalPosition : INotifyPropertyChanged
     {
 
-        private CameraSettings captureSettings;
-        public CameraSettings CaptureSettings
-        {
-            get { return captureSettings; }
-            set { captureSettings = value; OnPropertyChanged(nameof(CaptureSettings)); }
-        }
-
         private Position3D tipPosition;  //In pixels and MM (for z only)
         public Position3D TipPosition
         {
@@ -55,10 +48,8 @@ namespace Picky8
         /* Tool ROI for template - captured at specific location */
         public OpenCvSharp.Rect toolROI { get; set; }
 
-        public PickToolCalPosition(int focus, int threshold)
+        public PickToolCalPosition()
         {
-            CaptureSettings = new CameraSettings();
-            CaptureSettings.Focus = focus; CaptureSettings.BinaryThreshold = threshold;
             tipOffsetMM = new Position3D();
             tipPosition = new Position3D();
         }
@@ -81,7 +72,7 @@ namespace Picky8
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("No Template to load. ");
+                Debug.WriteLine("No Template to load. " + ex.ToString());
             }
 
         }

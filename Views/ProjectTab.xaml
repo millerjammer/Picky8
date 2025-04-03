@@ -27,18 +27,7 @@
                 <TextBlock Text="Save Project" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding AddCassetteCommand}" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEC7A;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Add Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
-        <ui:Button Command="{Binding ProjectImportCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
+       
       
     </StackPanel>
 

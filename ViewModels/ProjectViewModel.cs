@@ -39,6 +39,12 @@ namespace Picky8.ViewModels
         public string Name { get; set; }
     }
 
+    public class UnassignedCategory
+    {
+        public string Name { get; set; }
+        public ObservableCollection<FeederModel> Items { get; set; }
+    }
+
     public class ProjectViewModel : INotifyPropertyChanged
     {
         private object selectedItem;
@@ -89,6 +95,7 @@ namespace Picky8.ViewModels
         BoardCategory boardCategory { get; set; }
         CassetteCategory cassettesCategory { get; set; }
         ToolCategory toolsCategory { get; set; }
+        UnassignedCategory unassignedCategory { get; set; }
 
         public ObservableCollection<object> Projects { get; set; }
 
@@ -105,9 +112,10 @@ namespace Picky8.ViewModels
             boardCategory = new BoardCategory { Name = project.Board.Name };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = project.Cassettes };
             toolsCategory = new ToolCategory { Name = "Tools", Items = project.Tools };
+            unassignedCategory = new UnassignedCategory { Name = "Unassigned", Items = project.Unassigned };
 
             // Store everything inside the observable collection
-            Projects = new ObservableCollection<object> { project, boardCategory, toolsCategory, cassettesCategory };
+            Projects = new ObservableCollection<object> { project, boardCategory, toolsCategory, cassettesCategory, unassignedCategory };
         }
 
         public ICommand RemoveFeederCommand => new RelayCommand(RemoveFeeder);
@@ -116,12 +124,19 @@ namespace Picky8.ViewModels
             if (parameter is FeederModel feederToRemove)
             {
                 var project = ProjectModel.Instance;
+                // Search the unassigned and display a dialog if it's gonna be deleted
+                if (project.Unassigned.Contains(feederToRemove))
+                {
+                    project.Unassigned.Remove(feederToRemove);
+                    return;
+                }
                 // Search through all Cassettes and remove the Feeder
                 foreach (var cassette in project.Cassettes)
                 {
                     if (cassette.Feeders.Contains(feederToRemove))
                     {
                         cassette.Feeders.Remove(feederToRemove);
+                        project.Unassigned.Add(feederToRemove);
                         //Search through all Parts on PickList,matching assigned feeder
                         foreach (var part in project.PickList)
                         {
@@ -163,6 +178,11 @@ namespace Picky8.ViewModels
                 {
                     if (dialog.DataContext is DialogViewModel vm)
                     {
+                        // Search through the unassigned and remove if found 
+                        if(project.Unassigned.Contains(feederToReassign))
+                        {
+                            project.Unassigned.Remove(feederToReassign);
+                        }
                         // Search through all Cassettes and remove the Feeder
                         foreach (var cassette in project.Cassettes)
                         {
@@ -246,6 +266,8 @@ namespace Picky8.ViewModels
              * Called when an object is selected
              * -------------------------------------*/
         {
+            machine.SelectedCassette = null;
+
             if (SelectedItem is ProjectModel)
             {
                 CurrentView = PickListView;
@@ -271,10 +293,13 @@ namespace Picky8.ViewModels
             else if (SelectedItem is FeederModel feederModel)
             {
                 Debug.WriteLine("feeder " + feederModel.Part.Description);
-                CurrentView = new FeederView(this);
+                CurrentView = new FeederView(feederModel);
                 machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
-                machine.SelectedCassette.SelectedFeeder = feederModel;
-                Debug.WriteLine("feeder " + feederModel.Part.Description);
+                if (machine.SelectedCassette != null)
+                {
+                    machine.SelectedCassette.SelectedFeeder = feederModel;
+                    Debug.WriteLine("feeder " + feederModel.Part.Description);
+                }
             }
             else
             {

@@ -115,21 +115,22 @@
                         </ui:Button.Icon>
                     </ui:Button>
 
-                    <Label Grid.Row="4" Grid.Column="0" Content="Distance [Z] mm" Margin="8" VerticalContentAlignment="Center"/>
-                    <TextBox Grid.Row="4" Grid.Column="2" Margin="5 5 5 5" Text="{Binding SelectedZ, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+                    <Label Grid.Row="4" Grid.Column="0" Content="No Tool [Z] mm" Margin="8" VerticalContentAlignment="Center"/>
+                    <TextBox Grid.Row="4" Grid.Column="2" Margin="5 5 5 5" IsReadOnly="True" Text="{Binding SelectedArea.Center.Z, Mode=OneWay, StringFormat={}{0:0.0}}"/>
                     <Button Grid.Row="4" Grid.Column="3" Grid.ColumnSpan="2" Margin="5" Padding="0" Content="Calibrate" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding CalibrateSelectedZCommand}"/>
 
                     <Border BorderThickness="0,1,0,0" Margin="5 10 5 10" BorderBrush="#555555" Grid.Row="5" Grid.ColumnSpan="5"/>
                     <Label Grid.Row="6" Grid.Column="0" Content="Vision Settings:" Margin="8" VerticalContentAlignment="Center"/>
-                    <ui:Button Grid.Row="6" Grid.Column="2" Margin="5" Padding="7" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding GoToSelectedCenterCommand}">
+        
+                    <ToggleButton Grid.Row="6" Grid.Column="2" Margin="5" Padding="5" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" IsChecked="{Binding ProbeSelectedState}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Grid>
+                            <Grid VerticalAlignment="Center">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="20" Margin="0 0 10 0"/>
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF138;" FontSize="20" Margin="0 0 10 0" Foreground="#999999"/>
                             </Grid>
-                            <TextBlock Text="Center" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                            <TextBlock Text="Probe" Style="{StaticResource ModernTextBlock}" FontSize="15"/>
                         </StackPanel>
-                    </ui:Button>
+                    </ToggleButton>
                     <ui:Button Grid.Row="6" Grid.Column="7" Margin="5" Padding="7" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetSelectedImageSettingsCommand}">
                         <ui:Button.Icon>
                             <ui:FontIcon Glyph="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>

@@ -25,11 +25,37 @@ namespace Picky8.ViewModels
      
         }
 
-        public ICommand AddAllToFeederToCassetteCommand => new RelayCommand(AddAllToFeederToCassette);
+        public ICommand AddAllToFeederCommand => new RelayCommand(AddAllToFeederToCassette);
         public void AddAllToFeederToCassette(object parameter)
         {
-            if (parameter is PartModel partToAdd)
+            var project = ProjectModel.Instance;
+
+            if (project != null && parameter is PartModel partToAdd)
             {
+                //Create a Feeder for this Part
+                FeederModel newFeeder = new FeederModel(partToAdd);
+
+                //Add Feeder to Cassette
+                project.Unassigned.Add(newFeeder);
+
+                //Search through all Parts on PickList,matching description/footpring mark w/Feeder
+                foreach (var part in project.PickList)
+                {
+                    if (part.Description == partToAdd.Description)
+                    {
+                        if (part.Footprint == partToAdd.Footprint)
+                        {
+                            part.AssignedFeeder = newFeeder;
+                        }
+                    }
+                }
+            }
+            return;
+
+            /*
+
+
+
                 var project = ProjectModel.Instance;
                 CassetteModel selectedCassette;
 
@@ -74,7 +100,7 @@ namespace Picky8.ViewModels
                         }
                     }
                 }
-            }
+            }*/
         }
     }
 }

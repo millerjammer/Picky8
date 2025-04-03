@@ -14,7 +14,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using Picky8.ViewModels;
+using Picky8.Models;
 
 namespace Picky8.Views
 {
@@ -22,13 +22,11 @@ namespace Picky8.Views
     public partial class FeederView : UserControl
     {
         private FeederViewModel feederViewModel { get; set; }
-        public ProjectViewModel projectViewModel { get; set; }
-
-        public FeederView(ProjectViewModel projectVM)
+        
+        public FeederView(FeederModel feeder)
         {
             InitializeComponent();
-            projectViewModel = projectVM;   
-            feederViewModel = new FeederViewModel();
+            feederViewModel = new FeederViewModel(feeder);
             this.DataContext = feederViewModel;
         }
     }

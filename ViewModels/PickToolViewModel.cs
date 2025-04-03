@@ -21,33 +21,7 @@ namespace Picky8.ViewModels
             get { return pickTool; }
             set { pickTool = value; OnPropertyChanged(nameof(PickTool)); }
         }
-
-        private bool isPreviewUpperToolTargetActive = false;     //This is the GUI button
-        public bool IsPreviewUpperToolTargetActive
-        {
-            get { return isPreviewUpperToolTargetActive; }
-            set
-            {
-                isPreviewUpperToolTargetActive = value;
-                if (value)
-                    machine.SelectedPickTool.PreviewToolTemplate(machine.Cal.CalPad);
-                OnPropertyChanged(nameof(IsPreviewUpperToolTargetActive));
-            }
-        }
-
-        private bool isPreviewLowerToolTargetActive = false;     //This is the GUI button
-        public bool IsPreviewLowerToolTargetActive
-        {
-            get { return isPreviewLowerToolTargetActive; }
-            set
-            {
-                isPreviewLowerToolTargetActive = value;
-                if (value)
-                    machine.SelectedPickTool.PreviewToolTemplate(machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).GetCenter());
-                OnPropertyChanged(nameof(IsPreviewLowerToolTargetActive));
-            }
-        }
-
+        
         public PickToolViewModel(PickToolModel pickTool)
         {
             this.PickTool = pickTool;
@@ -59,20 +33,7 @@ namespace Picky8.ViewModels
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
-        public ICommand SetUpperToolTemplateCommand { get { return new RelayCommand(SetUpperToolTemplate); } }
-        public void SetUpperToolTemplate()
-        {
-            machine.SelectedPickTool.SaveCalPosition(machine.SelectedPickTool.UpperCal);
-            machine.SelectedPickTool.UpperCal.LoadToolTemplateImage();
-        }
-
-        public ICommand SetLowerToolTemplateCommand { get { return new RelayCommand(SetLowerToolTemplate); } }
-        public void SetLowerToolTemplate()
-        {
-            machine.SelectedPickTool.SaveCalPosition(machine.SelectedPickTool.LowerCal);
-            machine.SelectedPickTool.LowerCal.LoadToolTemplateImage();
-        }
+               
 
         public ICommand SetAsStorageLocationCommand { get { return new RelayCommand(SetAsStorageLocation); } }
         private void SetAsStorageLocation()

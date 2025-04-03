@@ -7,6 +7,10 @@ using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
 using Picky8.Models;
+using System.Reflection.PortableExecutable;
+using System.Windows;
+using System.Windows.Shapes;
+using System.Windows.Media;
 
 
 namespace Picky8
@@ -43,7 +47,15 @@ namespace Picky8
 
         /* Cameras */
         public CameraModel downCamera { get; set; }
-               
+
+        /* Tool Installed */
+        private PickToolModel attachedTool;
+        public PickToolModel AttachedTool
+        {
+            get { return attachedTool; }
+            set { attachedTool = value; OnPropertyChanged(nameof(AttachedTool)); }
+        }
+
         private PickToolModel selectedPickTool;
         public PickToolModel SelectedPickTool
         {
@@ -93,12 +105,11 @@ namespace Picky8
             set { currentP = value; OnPropertyChanged(nameof(CurrentP)); }
         }
 
-        public enum PickHeadRegion { Unknown, FeederPick, FeederQR, Deck, PCBPlacement, ToolStorage, UpperCalPad, DeckCalPad, Error }
-        private PickHeadRegion region = PickHeadRegion.Unknown;
-        public PickHeadRegion Region
+        private AreaDefinition currentArea = new AreaDefinition(Constants.AREA_UNKNOWN,new Polygon());
+        public AreaDefinition CurrentArea
         {
-            get { return region; }
-            set { region = value; OnPropertyChanged(nameof(Region)); } //Notify listeners
+            get { return currentArea; }
+            set { currentArea = value; OnPropertyChanged(nameof(CurrentArea)); } //Notify listeners
         }
 
         /* Hardware Components */
@@ -165,8 +176,7 @@ namespace Picky8
             get { return isZProbeAtLimit; }
             set { isZProbeAtLimit = value; OnPropertyChanged(nameof(IsZProbeAtLimit)); }
         }
-
-      
+            
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged(string propertyName)
@@ -174,57 +184,50 @@ namespace Picky8
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public FeederModel GetClosestFeeder()
-        {
-            /*------------------------------------------------------------------------
-             * Not really a use for this but, whatever
-             * 
-             * ----------------------------------------------------------------------*/
-            
-            ////if (Cassettes.Count > 0 && Cassettes.ElementAt(0).Feeders != null)
-                //return Cassettes.ElementAt(0).Feeders.OrderBy(feeder => TranslationUtils.GetDistance(feeder.Origin, Current)).FirstOrDefault();
-            //else
-                return null;
-        }
-
-        private void UpdateCurrentRegion(object sender, PropertyChangedEventArgs e)
+       
+        private void UpdateCurrentArea(object sender, PropertyChangedEventArgs e)
         {
             /*------------------------------------------------------------------------
              * This function updates properties in various objects based on movement
              * Movements set the camera, but only when the Region changes
-             * ----------------------------------------------------------------------
+             * ----------------------------------------------------------------------*/
 
             if (sender.Equals(Current))
             {
-                /* Get QR Region 
-                if (Current.Y >= Cal?.QRRegion.Y)
+                Point testPoint = new Point(Current.X, Current.Y);
+                foreach (var area in Settings.Areas.Skip(1))
                 {
-                    if ((Current.Y < (Cal?.QRRegion.Y + Cal?.QRRegion.Height)) && Region != PickHeadRegion.FeederQR)
+                    List<Point> polygonPoints = null;
+
+                    // Ensure access to Polygon.Points on the UI thread
+                    Application.Current.Dispatcher.Invoke(() =>
                     {
-                        Region = PickHeadRegion.FeederQR;
-                        /* We don't set the camera QR functions are triggered by commands and they will set camera settings 
-                    }
-                    else if(Current.Y >= Cal?.ChannelRegion.Y && Region != PickHeadRegion.FeederPick)
-                    {
-                        Region = PickHeadRegion.FeederPick;
-                        FeederModel feeder = GetClosestFeeder();
-                        if(feeder != null)
-                            downCamera.Settings = feeder.CaptureSettings.Clone();
+                        polygonPoints = new List<Point>(area.Poly.Points);
+                    });
+
+                    if (polygonPoints != null && PolygonHelper.Contains(polygonPoints, testPoint))
+                    {   
+                        if(CurrentArea != area)
+                        { 
+                            Debug.WriteLine($"Entered Area: {area.Name}");
+                            CurrentArea = area;
+                        }
+                        if (area.ImageSettings != null) { 
+                            if (downCamera.Settings != area.ImageSettings) // Only update if it's a new area
+                            {
+                                downCamera.Settings = area.ImageSettings;
+                            }
+                        }
+                        return;
                     }
                 }
-                else if(Region != PickHeadRegion.Deck)
-                {
-                    Region = PickHeadRegion.Deck;
-                }
-            } */
+            }
         }
 
         private MachineModel()
         {
             Messages = new ObservableCollection<MachineMessage>();
-                        
-
-            //current.PropertyChanged += UpdateCurrentRegion;
+            current.PropertyChanged += UpdateCurrentArea;
 
             String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
@@ -235,7 +238,7 @@ namespace Picky8
                     JsonSerializer serializer = new JsonSerializer();
                     Settings = ((SettingsModel)serializer.Deserialize(file, typeof(SettingsModel)));
                     Debug.WriteLine("Loaded Settings...");
-                    Settings.SetDefaultAreas();
+                    //Settings.SetDefaultAreas();
                 }
             }
             catch(Exception e)

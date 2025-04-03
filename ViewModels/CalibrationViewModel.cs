@@ -21,17 +21,9 @@ namespace Picky8
                 
 
         /*-----------------*/
-                
-               
-        public ICommand CalZProbeCommand { get { return new RelayCommand(CalZProbe); } }
-        private void CalZProbe()
-        {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CalPad.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM, machine.Cal.CalPad.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.CalPad));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-        }
+           
+             
+        
 
         public ICommand SetStepOriginCommand { get { return new RelayCommand(SetStepOrigin); } }
         private void SetStepOrigin()

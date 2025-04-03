@@ -60,17 +60,17 @@ namespace Picky8
 
         /* Areas */
         public static double AREA_TOOL_ORIGIN_Y = 37.8;
-        public static double AREA_TOOL_ORIGIN_X = 1;
+        public static double AREA_TOOL_ORIGIN_X = 0;
         public static double AREA_TOOL_EXTENT_Y = 154.8;
         public static double AREA_TOOL_EXTENT_X = 12.0;
 
         public static double AREA_UPPER_CAL_ORIGIN_Y = 162.8;
-        public static double AREA_UPPER_CAL_ORIGIN_X = 1;
+        public static double AREA_UPPER_CAL_ORIGIN_X = 0;
         public static double AREA_UPPER_CAL_EXTENT_Y = 173.8;
         public static double AREA_UPPER_CAL_EXTENT_X = 12.0;
 
         public static double AREA_LOWER_CAL_ORIGIN_Y = 181.8;
-        public static double AREA_LOWER_CAL_ORIGIN_X = 1;
+        public static double AREA_LOWER_CAL_ORIGIN_X = 0;
         public static double AREA_LOWER_CAL_EXTENT_Y = 192.8;
         public static double AREA_LOWER_CAL_EXTENT_X = 11.0;
 
@@ -90,6 +90,8 @@ namespace Picky8
         public static string AREA_FEEDER_QR_NAME = "Feeder QRCode Zone";
         public static string AREA_TOOLS_NAME = "Tools";
 
+        public static string AREA_UNKNOWN = "Unknown"; // Default area name for unrecognized areas
+
 
         /* Physical Constants */
         public static double ZPROBE_LIMIT = 53.0;
@@ -105,6 +107,7 @@ namespace Picky8
 
         public static double QR_CODE_SIZE_MM = 12.0;
 
+        public static double HEAD_RADIUS_MM = 5;
         public static double CAMERA_TO_HEAD_OFFSET_Y_MM = 17;
         public static double CAMERA_TO_HEAD_OFFSET_X_MM = 1;
 

@@ -18,7 +18,6 @@
         <ContextMenu x:Key="FeederContextMenu">
             <!-- Find Command in Same Data Context As User Control -->
             <MenuItem Header="Feeder Options" IsEnabled="False" FontWeight="Bold"/>
-            
             <MenuItem Header="Remove" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
             <MenuItem Header="Export" Command="{Binding DataContext.ExportFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Feeder" />
             <MenuItem Header="Reassign" Command="{Binding DataContext.ReassignFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Reassign Feeder" />
@@ -48,7 +47,6 @@
             <ColumnDefinition Width="450" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
-
         </Grid.ColumnDefinitions>
 
         <!-- First Column Content -->
@@ -101,11 +99,20 @@
                         </StackPanel>
                     </HierarchicalDataTemplate>
                                      
-
                     <!-- Tool Category Display -->
                     <HierarchicalDataTemplate DataType="{x:Type vm:ToolCategory}" ItemsSource="{Binding Items}">
                         <StackPanel>
                             <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+
+                    <!-- Unassigned Category Display -->
+                    <HierarchicalDataTemplate DataType="{x:Type vm:UnassignedCategory}" ItemsSource="{Binding Items}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                            <StackPanel.ContextMenu>
+                                <StaticResource ResourceKey="FeederContextMenu" />
+                            </StackPanel.ContextMenu>
                         </StackPanel>
                     </HierarchicalDataTemplate>
 

@@ -10,16 +10,29 @@
     
     <StackPanel Orientation="Horizontal" Height="90">
         
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding AddCassetteCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF8AA;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Auto Populate Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                <TextBlock Text="Add Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding NewToolCommand}" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding AutoPopulateCommand}" IsEnabled="{Binding IsCassetteSelected}" Opacity="{Binding IsCassetteSelectedOpacity}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEE6F;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Locate Cassette Feeders" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                <TextBlock Text="Auto Populate" Style="{StaticResource ModernTextBlock}"  FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding GoToCassetteCommand}" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE759;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Go To Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+        
+        <ui:Button Command="{Binding ImportPickAndPlaceCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
     </StackPanel>

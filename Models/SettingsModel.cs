@@ -81,7 +81,7 @@ namespace Picky8
 
         public Rect GetAreaRect(string areaName)
         {
-            return GetArea(areaName).GetRect();
+            return GetArea(areaName).Bounds;
         }
 
         public CameraSettings GetAreaCameraSettings(string areaName)
@@ -126,10 +126,10 @@ namespace Picky8
             {
                 Points = new PointCollection
                 {
-                    new Point(1, Constants.AREA_QR_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_QR_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_QR_EXTENT_Y),
-                    new Point(1, Constants.AREA_QR_EXTENT_Y),
+                    new Point(0, Constants.AREA_QR_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_QR_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_QR_EXTENT_Y),
+                    new Point(0, Constants.AREA_QR_EXTENT_Y),
                 },
                 Stroke = Brushes.Orange,
                 StrokeThickness = 1,
@@ -168,10 +168,10 @@ namespace Picky8
             {
                 Points = new PointCollection
                 {
-                    new Point(1, Constants.AREA_FEEDER_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_FEEDER_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_FEEDER_EXTENT_Y),
-                    new Point(1, Constants.AREA_FEEDER_EXTENT_Y),
+                    new Point(0, Constants.AREA_FEEDER_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_FEEDER_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_FEEDER_EXTENT_Y),
+                    new Point(0, Constants.AREA_FEEDER_EXTENT_Y),
                 },
                 Stroke = Brushes.Purple,
                 StrokeThickness = 1,
@@ -182,10 +182,10 @@ namespace Picky8
             {
                 Points = new PointCollection
                 {
-                    new Point(1, Constants.AREA_DRIVE_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_DRIVE_ORIGIN_Y),
-                    new Point(Constants.TRAVEL_LIMIT_X_MM - 1, Constants.AREA_DRIVE_EXTENT_Y),
-                    new Point(1, Constants.AREA_DRIVE_EXTENT_Y),
+                    new Point(0, Constants.AREA_DRIVE_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_DRIVE_ORIGIN_Y),
+                    new Point(Constants.TRAVEL_LIMIT_X_MM, Constants.AREA_DRIVE_EXTENT_Y),
+                    new Point(0, Constants.AREA_DRIVE_EXTENT_Y),
                 },
                 Stroke = Brushes.Blue,
                 StrokeThickness = 1,
