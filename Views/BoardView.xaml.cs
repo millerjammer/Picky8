@@ -13,20 +13,20 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Picky8.Models;
+using Picky8.ViewModels;
 
 namespace Picky8.Views
 {
     public partial class BoardView : UserControl
     {
         BoardViewModel boardViewModel { get; set; }
-        ProjectViewModel projectViewModel { get; set; }
-
-        public BoardView(ProjectViewModel projectVM)
+        
+        public BoardView()
         {
             InitializeComponent();
-            projectViewModel = projectVM;
-            //boardViewModel = new BoardViewModel();
-            this.DataContext = projectViewModel;
+            boardViewModel = new BoardViewModel();
+            this.DataContext = boardViewModel;
         }
     }
 }

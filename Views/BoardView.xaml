@@ -4,15 +4,46 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Picky8.Views"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
             <TextBlock  Grid.Row="0" Text="Board" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
+            <Label Grid.Row="1" Grid.Column="0" Content="Origin  [X,Y] mm" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Margin="5 5 5 5" MinWidth="100" Text="{Binding project.Board.Origin.X, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+            <TextBox Grid.Row="1" Grid.Column="2" Margin="5 5 5 5" MinWidth="100" Text="{Binding project.Board.Origin.Y, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+            <ui:Button Grid.Row="1" Grid.Column="3" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToBoardOriginCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="1" Grid.Column="4" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetAsBoardOriginCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+
+            <Label Grid.Row="2" Grid.Column="0" Content="Board Thickness [mm]" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Margin="5 5 5 5" MinWidth="100" Text="{Binding project.Board.Thickness, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
+
+            <Grid Grid.Row="3" Grid.ColumnSpan="5" Margin="0 20 0 0" Name="MainGrid" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#111111">
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
+
+

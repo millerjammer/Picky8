@@ -14,9 +14,6 @@ using System.Windows.Shapes;
 
 namespace Picky8.Dialogs
 {
-    /// <summary>
-    /// Interaction logic for SelectDialog.xaml
-    /// </summary>
     public partial class SelectDialog : Window
     {
         public SelectDialog()

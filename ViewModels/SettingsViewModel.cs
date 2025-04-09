@@ -279,15 +279,18 @@ namespace Picky8.ViewModels
                 var dialog = new ConfirmationDialog();
                 try
                 {
-                    String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                    string filename = path + "\\" + Constants.SETTINGS_FILE_NAME;
-                    File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, new JsonSerializerSettings
+                string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+                Directory.CreateDirectory(appDataPath);
+
+                string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
+
+                File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, new JsonSerializerSettings
                     { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
 
                     dialog.DataContext = new DialogViewModel
                     {
                         Title = "Success",
-                        BodyMessage = string.Format("Settings Saved {0}", filename),
+                        BodyMessage = string.Format("Settings Saved\r{0}", filename),
                         Button1Text = "OK",
                         Button1Command = new RelayCommand(() => dialog.Close())
                     };

@@ -92,6 +92,9 @@ namespace Picky8
                 machine.Messages.Clear();
                 machine.Messages.Add(GCommand.G_SetAutoPositionReporting(true));
                 machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+                machine.Messages.Add(GCommand.G_EnablePump(false));
+                machine.Messages.Add(GCommand.G_EnableValve(false));
+                machine.Messages.Add(GCommand.G_OpenToolStorage(false));
                 machine.Messages.Add(GCommand.G_GetStepsPerUnit());
                 machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
                 machine.Messages.Add(GCommand.G_SetZPosition(0));
@@ -209,10 +212,12 @@ namespace Picky8
                                 if (matches[1].Value == "B0" && matches[2].Value == "B128")
                                 {
                                     Debug.WriteLine("down illuminator off");
+                                    //App.Current.Dispatcher.Invoke(() => { machine.IsIlluminatorActive = false; });
                                 }
                                 else if (matches[1].Value == "B0" && matches[2].Value == "B178")
                                 {
                                     Debug.WriteLine("down illuminator on");
+                                    //App.Current.Dispatcher.Invoke(() => { machine.IsIlluminatorActive = true; });
                                 }
                                 // Ack all I2C messages
                                 msg.state = MachineMessage.MessageState.Complete;
@@ -246,10 +251,12 @@ namespace Picky8
                                 if (matches[0].Value == "0" && matches[1].Value == "68")
                                 {
                                     Debug.WriteLine("tools open");
+                                    //App.Current.Dispatcher.Invoke(() => { machine.IsToolStorageOpen = true; });
                                 }
                                 else if (matches[0].Value == "0" && matches[1].Value == "9")
                                 {
-                                    Debug.WriteLine("tools closed"); ;
+                                    Debug.WriteLine("tools closed");
+                                    //App.Current.Dispatcher.Invoke(() => { machine.IsToolStorageOpen = false; });
                                 }
                             }
                             // Parse Pin Set State Command
@@ -264,13 +271,13 @@ namespace Picky8
                                 {
                                     if (matches[1].Value == "0")
                                     {
-                                        machine.IsValveActive = false;
                                         Debug.WriteLine("valve off");
+                                        //App.Current.Dispatcher.Invoke(() => { machine.IsValveActive = false; });
                                     }
                                     else
                                     {
-                                        machine.IsValveActive = true;
                                         Debug.WriteLine("valve on");
+                                       //App.Current.Dispatcher.Invoke(() => { machine.IsValveActive = true; });
                                     }
                                 }
                                 else if (matches[0].Value == "207")
@@ -278,10 +285,12 @@ namespace Picky8
                                     if (matches[1].Value == "0")
                                     {
                                         Debug.WriteLine("pump off");
+                                        //App.Current.Dispatcher.Invoke(() => { machine.IsPumpActive = false; });
                                     }
                                     else
                                     {
                                         Debug.WriteLine("pump on");
+                                        //App.Current.Dispatcher.Invoke(() => { machine.IsPumpActive = true; });
                                     }
                                 }
                                 else if (matches[0].Value == "204")

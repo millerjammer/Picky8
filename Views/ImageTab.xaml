@@ -20,6 +20,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" x:Name="mftb" IsChecked="{Binding camera.Settings.IsManualFocus}" Margin="5" Padding="0">
                 <ui:ToggleSwitch.OnContent>
@@ -104,7 +105,7 @@
                 </ui:Button.Icon>
             </ui:Button>
         </Grid>
-        <!-- Param1 Threshold Controls -->
+        <!-- Param1 Circle Detect 1 Controls -->
         <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -130,7 +131,7 @@
                 </ui:Button.Icon>
             </ui:Button>
         </Grid>
-        <!-- Param2 Threshold Controls -->
+        <!-- Param2 Circle Detect 2 Controls -->
         <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -155,6 +156,16 @@
                     <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                 </ui:Button.Icon>
             </ui:Button>
+        </Grid>
+        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="330">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding machine.AttachedTool.Description, StringFormat=Attached Tool: {0}}" HorizontalAlignment="Left" TextAlignment="Left"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding machine.CurrentArea.Name, StringFormat=Region: {0}}" HorizontalAlignment="Left" TextAlignment="Left" VerticalAlignment="Center" Margin="10 5 4 3"/>
+           
         </Grid>
     </StackPanel>
 </UserControl>

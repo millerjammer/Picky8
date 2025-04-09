@@ -63,6 +63,10 @@ public static class TranslationUtils
         double height_pix = height_mm / scale.yScale;
         int height = ((height_pix + y) > Constants.CAMERA_FRAME_HEIGHT) ? Constants.CAMERA_FRAME_HEIGHT - y : (int)height_pix;
 
+        // Bounds check
+        if (y < 0) y = 0;
+        if (x < 0) x = 0;
+
         if( width <= 0 || height <= 0)
             return default(OpenCvSharp.Rect);
         OpenCvSharp.Rect rect = new Rect(x, y, width, height);

@@ -20,11 +20,12 @@
 
         <Grid Grid.Row="2" Margin="20 10 20 10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250"/>
-                <ColumnDefinition Width="100"/>
-                <ColumnDefinition Width="100"/>
-                <ColumnDefinition Width="150"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="350"/>
+
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -35,6 +36,9 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <!-- Editable Fields -->
             <Label Grid.Row="0" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder QR Code:" />
@@ -51,32 +55,59 @@
             <ui:TextBox Grid.Row="1" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.TapeWidth}"/>
             <Label Grid.Row="2" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Interval [mm]:" />
             <ui:TextBox Grid.Row="2" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding Feeder.TapeInterval}"/>
+            <ui:Button Grid.Row="2" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding TapeAdvanceCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE950;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Tape Advance" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tape Capacity:" />
             <ui:TextBox Grid.Row="3" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding Feeder.TapeCapacity}"/>
+            
             <Label Grid.Row="4" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Component Thickness [mm]:" />
             <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding Feeder.Part.Thickness}"/>
+            <ui:Button Grid.Row="4" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToNextComponentCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBD2;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Align Part" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
 
             <Label Grid.Row="5" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Placement Tool:" />
             <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Padding="4" Margin="4" ItemsSource="{Binding project.Tools}" DisplayMemberPath="Description" SelectedItem="{Binding Feeder.PickTool, Mode=TwoWay}"/>
-
+            <ui:Button Grid.Row="5" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding PickNextComponentCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE752;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Pick Part" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
             <Label Grid.Row="6" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Feeder Location [x, y]:" />
-            <ui:TextBox Grid.Row="6" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.Origin.X}"/>
-            <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.Origin.Y}"/>
-            <ui:Button Grid.Row="6" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToStorageLocationCommand}">
+            <ui:TextBox Grid.Row="6" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.Origin.X, StringFormat={}{0:0.00}}"/>
+            <ui:TextBox Grid.Row="6" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.Origin.Y, StringFormat={}{0:0.00}}"/>
+            <ui:Button Grid.Row="6" Grid.Column="3" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToFeederCommand}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA4F;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Go To Feeder" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                    <TextBlock Text="To Origin" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                 </StackPanel>
             </ui:Button>
 
             <Label Grid.Row="7" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Next Component Location [x, y]:" />
-            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.NextPartPickLocation.X}"/>
-            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.NextPartPickLocation.Y}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.NextPartPickLocation.X, StringFormat={}{0:0.00}}"/>
+            <ui:TextBox Grid.Row="7" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" HorizontalAlignment="Stretch" Text="{Binding Feeder.NextPartPickLocation.Y, StringFormat={}{0:0.00}}"/>
+            
 
+            <Label Grid.Row="0" Grid.Column="4" Padding="2" Margin="5 5 5 5" VerticalAlignment="Center" Content="Template:" />
+            <Border Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="3" Grid.RowSpan="10" ClipToBounds="False" Margin="15 0 0 0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
+                <Image ClipToBounds="False" Source="{Binding Feeder.Part.TemplateImage}"/>
+            </Border>
+            
+            <ui:Button Grid.Row="7" Grid.Column="3" Padding="8" Margin="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding CapturePartTemplateCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE722;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Capture Template" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
         </Grid>
-        <Border Grid.Row="3" ClipToBounds="True" Margin="20" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
-            <Image ClipToBounds="True" Source="{Binding Feeder.Part.TemplateImage}"/>
-        </Border>
 
 
     </Grid>

@@ -87,7 +87,6 @@ namespace Picky8
         {
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.G_FindMachineHome());
-            
         }
 
         /**  Z-Axis *******************************/
@@ -123,53 +122,5 @@ namespace Picky8
             double dest_z = machine.Current.Z;   // Needed if following a triggered probe command
             machine.Messages.Add(GCommand.G_SetPosition(dest.x, dest.y, dest_z, dest.a - distanceToAdvance, dest.b));
         }
-
-        /**  Toggle Switches *******************************/
-        public ICommand ButtonLightCommand { get { return new RelayCommand(ButtonLight); } }
-        private void ButtonLight()
-        {
-           if(machine.IsIlluminatorActive == true)
-                machine.Messages.Add(GCommand.G_EnableIlluminator(false));
-           else
-                machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-        }
-
-        public ICommand ButtonUpLightCommand { get { return new RelayCommand(ButtonUpLight); } }
-        private void ButtonUpLight()
-        {
-            if (machine.IsUpIlluminatorActive == true)
-                machine.Messages.Add(GCommand.G_EnableUpIlluminator(false));
-            else
-                machine.Messages.Add(GCommand.G_EnableUpIlluminator(true));
-        }
-
-        public ICommand ButtonPumpCommand { get { return new RelayCommand(ButtonPump); } }
-        private void ButtonPump()
-        {
-            if (machine.IsPumpActive == true)
-                machine.Messages.Add(GCommand.G_EnablePump(false));
-            else
-                machine.Messages.Add(GCommand.G_EnablePump(true));
-        }
-
-        public ICommand ButtonValveCommand { get { return new RelayCommand(ButtonValve); } }
-        private void ButtonValve()
-        {
-            if (machine.IsValveActive == true)
-                machine.Messages.Add(GCommand.G_EnableValve(false));
-            else
-                machine.Messages.Add(GCommand.G_EnableValve(true));
-        }
-
-        public ICommand ButtonOpenToolCommand { get { return new RelayCommand(ButtonTool); } }
-        private void ButtonTool()
-        {
-            if (machine.IsToolStorageOpen == true)
-                machine.Messages.Add(GCommand.G_OpenToolStorage(false));
-            else
-                machine.Messages.Add(GCommand.G_OpenToolStorage(true));
-        }
-
-       
     }
 }

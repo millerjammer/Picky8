@@ -38,7 +38,7 @@ namespace Picky8.Models
         public FeederModel SelectedFeeder
         {
             get { return selectedFeeder; }
-            set { selectedFeeder = value; Debug.WriteLine("Selected FeederModel Set: " + value.Part.Description); OnPropertyChanged(nameof(SelectedFeeder)); }
+            set { selectedFeeder = value; OnPropertyChanged(nameof(SelectedFeeder)); }
         }
 
         private ObservableCollection<FeederModel> feeders;

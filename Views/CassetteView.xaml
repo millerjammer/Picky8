@@ -74,8 +74,8 @@
                     <DataGridTextColumn Header="Description" Binding="{Binding Part.Description}" Width="350"/>
                     <DataGridTextColumn Header="Status" Binding="{Binding Status}" />
                     <DataGridTextColumn Header="Footprint" Binding="{Binding QRCode}" />
-                    <DataGridTextColumn Header="X Position" Binding="{Binding Origin.X}" />
-                    <DataGridTextColumn Header="Y Position" Binding="{Binding Origin.Y}" />
+                    <DataGridTextColumn Header="X Position [mm]" Binding="{Binding Origin.X, StringFormat={}{0:0.00}}" />
+                    <DataGridTextColumn Header="Y Position [mm]" Binding="{Binding Origin.Y, StringFormat={}{0:0.00}}" />
                     <DataGridTemplateColumn Header="Assigned" IsReadOnly="True" Width="80">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>

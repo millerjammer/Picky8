@@ -113,42 +113,42 @@ namespace Picky8
         }
 
         /* Hardware Components */
-        private bool isIlluminatorActive;
+        private bool isIlluminatorActive = false;
         public bool IsIlluminatorActive
         {
             get { return isIlluminatorActive; }
-            set { isIlluminatorActive = value; Messages.Add(GCommand.G_EnableIlluminator(value));  OnPropertyChanged(nameof(IsIlluminatorActive)); }
+            set { if(isIlluminatorActive == value) return; isIlluminatorActive = value; Messages.Add(GCommand.G_EnableIlluminator(value));  OnPropertyChanged(nameof(IsIlluminatorActive)); }
         }
 
-        private bool isUpIlluminatorActive;
+        private bool isUpIlluminatorActive = false;
         public bool IsUpIlluminatorActive
         {
             get { return isUpIlluminatorActive; }
             set { isUpIlluminatorActive = value; OnPropertyChanged(nameof(IsUpIlluminatorActive)); }
         }
 
-        private bool isPumpActive;
+        private bool isPumpActive = false;
         public bool IsPumpActive
         {
             get { return isPumpActive; }
-            set { isPumpActive = value; Messages.Add(GCommand.G_EnablePump(value)); OnPropertyChanged(nameof(IsPumpActive)); }
+            set { if (isPumpActive == value) return; isPumpActive = value; Messages.Add(GCommand.G_EnablePump(value)); OnPropertyChanged(nameof(IsPumpActive)); }
         }
 
-        private bool isValveActive;
+        private bool isValveActive = false;
         public bool IsValveActive
         {
             get { return isValveActive; }
-            set { isValveActive = value; Messages.Add(GCommand.G_EnableValve(value)); OnPropertyChanged(nameof(IsValveActive)); }
+            set { if (isValveActive == value) return; isValveActive = value; Messages.Add(GCommand.G_EnableValve(value)); OnPropertyChanged(nameof(IsValveActive)); }
         }
 
-        private bool isToolStorageOpen;
+        private bool isToolStorageOpen = false;
         public bool IsToolStorageOpen
         {
             get { return isToolStorageOpen; }
-            set { isToolStorageOpen = value; Messages.Add(GCommand.G_OpenToolStorage(value)); OnPropertyChanged(nameof(IsToolStorageOpen)); }
+            set { if (isToolStorageOpen == value) return; isToolStorageOpen = value; Messages.Add(GCommand.G_OpenToolStorage(value)); OnPropertyChanged(nameof(IsToolStorageOpen)); }
         }
 
-        private bool isCameraCalibrated;
+        private bool isCameraCalibrated = false;
         public bool IsCameraCalibrated
         {
             get { return isCameraCalibrated; }
@@ -229,11 +229,10 @@ namespace Picky8
             Messages = new ObservableCollection<MachineMessage>();
             current.PropertyChanged += UpdateCurrentArea;
 
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
+            string appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
             try
             {
-                using (StreamReader file = File.OpenText(path + "\\" + Constants.SETTINGS_FILE_NAME))
+                using (StreamReader file = File.OpenText(appDataPath + "\\" + Constants.SETTINGS_FILE_NAME))
                 {
                     JsonSerializer serializer = new JsonSerializer();
                     Settings = ((SettingsModel)serializer.Deserialize(file, typeof(SettingsModel)));
@@ -243,23 +242,30 @@ namespace Picky8
             }
             catch(Exception e)
             {
-                Debug.WriteLine("Error file: " + path + "\\" + Constants.SETTINGS_FILE_NAME + " Err: " + e.ToString());
+                Debug.WriteLine("Error file: " + appDataPath + "\\" + Constants.SETTINGS_FILE_NAME + " Err: " + e.ToString());
                 Settings = new SettingsModel();
                 Settings.SetDefaultAreas();
             }
-
-          
-                         
+                                             
             
             downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
-            
 
-            path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
-            using (StreamReader file = File.OpenText(path + "\\" + Constants.CALIBRATION_FILE_NAME))
+            appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath);
+
+            try
             {
-                JsonSerializer serializer = new JsonSerializer();
-                Cal = ((CalibrationModel)serializer.Deserialize(file, typeof(CalibrationModel)));
+                using (StreamReader file = File.OpenText(appDataPath + "\\" + Constants.CALIBRATION_FILE_NAME))
+                {
+                    JsonSerializer serializer = new JsonSerializer();
+                    Cal = ((CalibrationModel)serializer.Deserialize(file, typeof(CalibrationModel)));
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine("Error file: " + appDataPath + "\\" + Constants.CALIBRATION_FILE_NAME + " Err: " + e.ToString());
+                Cal = new CalibrationModel();
             }
         }
 

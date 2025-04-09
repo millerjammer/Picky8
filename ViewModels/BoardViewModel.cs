@@ -5,14 +5,15 @@ using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
 using Picky8.Models;
+using System.Xaml.Schema;
 
 namespace Picky8
 {
     public class BoardViewModel : INotifyPropertyChanged
     {
         MachineModel machine = MachineModel.Instance;
-        ProjectModel project = ProjectModel.Instance;
-
+        public ProjectModel project { get; set; }
+        
         private int placementQueue = 0; 
 
         private string _boardPlayPauseIcon;
@@ -28,52 +29,32 @@ namespace Picky8
             get { return _boardPlayPauseText; }
             set { _boardPlayPauseText = value; OnPropertyChanged(nameof(boardPlayPauseText)); }
         }
-
+                
         public BoardViewModel()
         {
+            project = ProjectModel.Instance;
             boardPlayPauseText = "Place";
             boardPlayPauseIcon = Constants.PLAY_ICON;
         }
-                
-        public double PcbOriginX
-        {
-            get { return project.Board.PcbOriginX; }
-            set { project.Board.PcbOriginX = value; OnPropertyChanged(nameof(PcbOriginX)); }
-        }
-                
-        public double PcbOriginY
-        {
-            get { return project.Board.PcbOriginY; }
-            set { project.Board.PcbOriginY = value; OnPropertyChanged(nameof(PcbOriginY)); }
-        }
-               
-        public double PcbThickness
-        {
-            get { return project.Board.PcbThickness; }
-            set { project.Board.PcbThickness = value; OnPropertyChanged(nameof(PcbThickness)); }
-        }
 
         public event PropertyChangedEventHandler PropertyChanged;
-
-        protected void OnPropertyChanged(string propertyName)
+        protected virtual void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public ICommand GoToPCBOriginCommand { get { return new RelayCommand(GoToPCBOrigin); } }
+        public ICommand GoToBoardOriginCommand { get { return new RelayCommand(GoToPCBOrigin); } }
         private void GoToPCBOrigin()
         {
-            Debug.WriteLine("GoTo PCB");
-            machine.Messages.Add(GCommand.G_SetPosition(project.Board.PcbOriginX, project.Board.PcbOriginY, 0, 0, 0));
+            Debug.WriteLine("Go To PCB Origin");
+            machine.Messages.Add(GCommand.G_SetPosition(project.Board.Origin.X, project.Board.Origin.Y, 0, 0, 0));
         }
 
-        public ICommand SetAsPCBOriginCommand { get { return new RelayCommand(SetAsPCBOrigin); } }
+        public ICommand SetAsBoardOriginCommand { get { return new RelayCommand(SetAsPCBOrigin); } }
         private void SetAsPCBOrigin()
         {
             Debug.WriteLine("Set As PCB Origin");
-            PcbOriginX = machine.Current.X;
-            PcbOriginY = machine.Current.Y;
-            SaveBoard();
+            project.Board.Origin = new Position3D(machine.Current.X, machine.Current.Y);
         }
 
         public ICommand OnBoardPlayPauseCommand { get { return new RelayCommand(OnBoardPlayPause); } }
@@ -84,8 +65,7 @@ namespace Picky8
                 boardPlayPauseText = "Pause";
                 boardPlayPauseIcon = Constants.PAUSE_ICON;
                 machine.isMachinePaused = false;
-                GeneratePlacement();
-                
+                         
             }
             else
             {
@@ -93,30 +73,6 @@ namespace Picky8
                 boardPlayPauseIcon = Constants.PLAY_ICON;
                 machine.isMachinePaused = true;
             }
-        }
-        public void SaveBoard()
-        {
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            File.WriteAllText(path + "\\" + Constants.BOARD_FILE_NAME, JsonConvert.SerializeObject(project.Board, Formatting.Indented));
-            Debug.WriteLine("Board Data Saved.");
-
-        }
-
-        private void GeneratePlacement()
-        {
-           // PartModel part;
-           // machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-           // for(int i=0;i<machine.PickList.Count;i++)
-           // {
-             //   part = machine.PickList[i];
-             //   machine.Messages.Add(GCommand.G_SetPosition(part.CenterX,part.CenterY, 0, 0, 0));
-             //   machine.Messages.Add(GCommand.G_FinishMoves());
-               
-                //machine.Messages.Add(GCommand.G_ProbeZ(24.0));
-                //machine.Messages.Add(GCommand.G_FinishMoves());
-                //machine.Messages.Add(GCommand.SetScaleResolutionCalibration(machine, template));
-                //machine.Messages.Add(GCommand.G_SetPosition(template.targetCircle.Center.X, template.targetCircle.Center.Y, 0, 0, 0));
-           // }
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 
@@ -19,10 +20,8 @@ namespace Picky8
             machine = MachineModel.Instance;
         }
                 
-
         /*-----------------*/
-           
-             
+                       
         
 
         public ICommand SetStepOriginCommand { get { return new RelayCommand(SetStepOrigin); } }
@@ -63,7 +62,39 @@ namespace Picky8
         {
             machine.Cal.Target.TestMMPerPixelAtZ(false);
         }
-                
+
+        public ICommand CalibrateMMPerStepCommand { get { return new RelayCommand(CalibrateMMPerStep); } }
+        private void CalibrateMMPerStep()
+        {
+            machine.Cal.Target.CalibrateMMPerStep();
+        }
+
+        public ICommand TestMMPerStepCommand { get { return new RelayCommand(TestMMPerStep); } }
+        private void TestMMPerStep()
+        {
+            Position3D grid = machine.Cal.Target.GridOrigin;
+            machine.Messages.Add(GCommand.SetCamera(machine.Cal.Target.gridSettings, machine.downCamera));
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+            // For the x = 0, y = 0 position
+            machine.Messages.Add(GCommand.G_SetPosition(grid.X, grid.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(500));
+            // For the x = 0, y = 1 position
+            machine.Messages.Add(GCommand.G_SetPosition(grid.X, grid.Y + grid.Height, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(500));
+            //For the x = 1, y = 1 position
+            machine.Messages.Add(GCommand.G_SetPosition(grid.X + grid.Width, grid.Y + grid.Height, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(500));
+            //For the x = 1, y = 0 position
+            machine.Messages.Add(GCommand.G_SetPosition(grid.X + grid.Width, grid.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(500));
+            // Back to Start
+            machine.Messages.Add(GCommand.G_SetPosition(grid.X, grid.Y, 0, 0, 0));
+        }
+
         private void resetPreviewToggles()
         {
             machine.Cal.IsPreviewLowerTargetActive = false;

@@ -18,7 +18,7 @@ namespace Picky8
 
         public PickToolCalPosition CalPosition;
         public CameraSettings CamSettings;
-        private long delay = 2000;
+        private long delay = 2500;
         private long start_ms;
        
 
@@ -50,19 +50,13 @@ namespace Picky8
         public bool PostMessageCommand(MachineMessage msg)
         {
             // Save Tool Length when calibrating @ the Calibrated Cal Pad 
-            double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
-            double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
             Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
-            if (machine.Current.X == (calPad.X + offset_to_head_x) && machine.Current.Y == (calPad.Y + offset_to_head_y))
-            {
+            if (machine.Current.X == (calPad.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM) && machine.Current.Y == (calPad.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM))
                 machine.SelectedPickTool.Length = calPad.Z - machine.Current.Z;
-                Debug.WriteLine("Captured Length: " + machine.SelectedPickTool.Length);
-            }
-            // Save Current Z 
-            CalPosition.TipPosition.Z = (machine.Current.Z + machine.SelectedPickTool.Length);
-            
-            // Get 3D Position from Image
-            CalPosition.Set3DToolTipFromToolMat(machine.downCamera.DilatedImage, CalPosition.TipPosition.Z);
+            Debug.WriteLine("Calculated Length: " + machine.SelectedPickTool.Length);
+                       
+            // Get 3D Position from Image and Z from current position
+            CalPosition.Set3DToolTipFromToolMat(machine.downCamera.DilatedImage, (machine.Current.Z + machine.SelectedPickTool.Length));
             // Save The Template Image 
             CalPosition.SaveToolTemplateImage();
             App.Current.Dispatcher.Invoke(() =>

@@ -41,8 +41,10 @@ namespace Picky8.ViewModels
             MachineModel machine = MachineModel.Instance;
             ConfirmationDialog dialog = new ConfirmationDialog();
 
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string filename = path + "\\" + Constants.CALIBRATION_FILE_NAME;
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath);
+
+            string filename = appDataPath + "\\" + Constants.CALIBRATION_FILE_NAME;
 
             try
             {

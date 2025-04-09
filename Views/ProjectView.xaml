@@ -95,7 +95,7 @@
                     <HierarchicalDataTemplate x:Name="Project" DataType="{x:Type local:ProjectModel}" >
                         <StackPanel>
                             <TextBlock Text="{Binding Name}" FontWeight="Bold" />
-                            <TextBlock Text="{Binding PickListFileName}" />
+                            <TextBlock Text="{Binding PickListFileName}" TextWrapping="Wrap" Width="300"/>
                         </StackPanel>
                     </HierarchicalDataTemplate>
                                      

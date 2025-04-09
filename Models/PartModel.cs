@@ -4,11 +4,18 @@ using System.ComponentModel;
 using Newtonsoft.Json;
 using System.IO;
 using System.Diagnostics;
+using System.Windows.Media.Imaging;
+using System.Windows.Media;
+using System.Xaml;
+using System.Runtime.Serialization;
 
 namespace Picky8.Models
 {
     public class PartModel : INotifyPropertyChanged
     {
+
+        ProjectModel project = ProjectModel.Instance;
+
         private string templateFileName;
         public string TemplateFileName
         {
@@ -37,33 +44,86 @@ namespace Picky8.Models
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
 
-        private FeederModel assignedFeeder;
-        public FeederModel AssignedFeeder
+        private double rotation;
+        public double Rotation
         {
-            get { return assignedFeeder; }
-            set { assignedFeeder = value; OnPropertyChanged(nameof(AssignedFeeder)); OnPropertyChanged(nameof(IsAssigned)); }
+            get { return rotation; }
+            set { rotation = value; OnPropertyChanged(nameof(Rotation)); }
         }
 
-        public bool IsAssigned => !(assignedFeeder == null);
+        private Position3D placement;
+        public Position3D Placement
+        {
+            get { return placement; }
+            set { placement = value; OnPropertyChanged(nameof(Placement)); }
+        }
 
-        public Position3D Placement { get; set; }
-        
+        public FeederModel AssignedFeeder
+        {
+            get
+            {
+                if (project?.Cassettes == null)
+                    return null;
 
+                foreach (var cassette in project.Cassettes)
+                {
+                    foreach (var feeder in cassette.Feeders)
+                    {
+                        var part = feeder.Part;
+                        if (part != null &&
+                                string.Equals(part.Description, Description, StringComparison.OrdinalIgnoreCase) &&
+                                string.Equals(part.Footprint, Footprint, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return feeder;
+                        }
+                    }
+                }
+                return null;
+            }
+        }
+
+        public bool IsAssigned
+        {
+            get
+            {
+                if (project?.Cassettes == null)
+                    return false;
+
+                foreach (var cassette in project.Cassettes)
+                {
+                    foreach (var feeder in cassette.Feeders)
+                    {
+                        var part = feeder.Part;
+                        if (part != null &&
+                            string.Equals(part.Description, Description, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(part.Footprint, Footprint, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }
+        }
+                
         /* These are typically not editable, so they don't need UI notification */
         public string Designator { get; set; }
         public string Comment { get; set; }
         public string Layer { get; set; }
         public string Footprint { get; set; }
 
-        /* Delete the items below */
-        public CassetteModel Cassette { get; set; }
-        public double CenterX { get; set; }
-        public double CenterY { get; set; }
-        public double Rotation { get; set; }
-
+        [JsonIgnore]        
+        public Mat tMat { get; set; }
 
         [JsonIgnore]
-        public Mat TemplateMat { get; set; }
+        private BitmapSource templateImage;
+        [JsonIgnore]
+        public BitmapSource TemplateImage
+        {
+            get { return templateImage; }
+            set { templateImage = value; OnPropertyChanged(nameof(TemplateImage)); }
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged(string propertyName)
@@ -81,12 +141,39 @@ namespace Picky8.Models
             Debug.WriteLine("File: " + TemplateFileName);
             Placement = new Position3D(0, 0, 0);
         }
+        
+        public void PlacePart()
+        {
+            /*----------------------------------------------------------
+             * This is where the action happens, this function places the 
+             * part.  Requires a part on the tip. Vacuume on, valve false
+             * --------------------------------------------------------*/
+
+            MachineModel machine = MachineModel.Instance;
+            // Correct for board orgin & off to pick tip
+            var area = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME);
+            double z = area.Center.Z - project.Board.Thickness;
+            double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
+            double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
+            // Get the tool offset for this part and apply
+            var offset = AssignedFeeder.PickTool.GetToolTipOffsetAtZ(z);
+            x -= offset.X;
+            y += offset.Y;
+            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_EnableValve(true));
+            machine.Messages.Add(GCommand.G_EnablePump(false));
+            machine.Messages.Add(GCommand.Delay(200));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+        }
 
         public void LoadTemplateImage()
         {
             try
             {
-                TemplateMat = Cv2.ImRead(TemplateFileName, ImreadModes.Color);
+                tMat = Cv2.ImRead(TemplateFileName, ImreadModes.Color);
+                TemplateImage = BitmapSource.Create(tMat.Width, tMat.Height, 96, 96, PixelFormats.Bgr24, null, tMat.Data, (int)(tMat.Step() * tMat.Height), (int)tMat.Step());
             }
             catch (Exception ex)
             {

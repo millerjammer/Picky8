@@ -191,23 +191,23 @@ namespace Picky8
              * -----------------------------------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;
-            var scale = GetScaleMMPerPixAtZ(Constants.FEEDER_QR_Z);
+            var area = machine.Settings.GetArea(Constants.AREA_FEEDER_QR_NAME);
+            var scale = GetScaleMMPerPixAtZ(area.Center.Z);
 
             int x = 0;
 
-            double y_mm = machine.Current.Y - machine.Settings.GetAreaRect(Constants.AREA_FEEDER_QR_NAME).Y; 
+            double y_mm = machine.Current.Y - area.Bounds.Y; 
             double y_pix = y_mm / scale.yScale;
             int y = (y_pix > Constants.CAMERA_FRAME_HEIGHT) ? 0 : (int)((Constants.CAMERA_FRAME_HEIGHT / 2 ) - y_pix);
 
             int width = Constants.CAMERA_FRAME_WIDTH;
 
-            double height_mm = Constants.QR_CODE_SIZE_MM;
+            double height_mm = area.Bounds.Height;
             double height_pix = height_mm / scale.yScale;
             int height = ((height_pix + y) > Constants.CAMERA_FRAME_HEIGHT) ? Constants.CAMERA_FRAME_HEIGHT - y : (int)height_pix;
 
             OpenCvSharp.Rect rect = new Rect(x, y, width, height);
-            //Debug.WriteLine("QR ROI (px): " + rect.ToString());
-
+            
             return rect;
         }
 

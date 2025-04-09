@@ -369,15 +369,16 @@ namespace Picky8
                         /* Draw the pick ROI! We're in the region, not in motion and a feeder is selected */
                         Position3D pickROI = machine.SelectedCassette.SelectedFeeder.GetPickROI();
                         OpenCvSharp.Rect rect = TranslationUtils.ConvertGlobalMMRectToFrameRectPix(pickROI);
-                        if (machine.SelectedCassette.SelectedFeeder.Part != null && rect != default)
+                        if (machine?.SelectedCassette?.SelectedFeeder.Part != null && rect != default)
                         {
                             Cv2.Rectangle(ColorImage, rect, new OpenCvSharp.Scalar(255, 0, 0), 4);
                             /* Find Parts */
-                            if (FindTemplateInImage(machine.SelectedCassette.SelectedFeeder.Part.TemplateMat, rect, searchTemplateResults))
+                            if (FindTemplateInImage(machine?.SelectedCassette?.SelectedFeeder?.Part.tMat, rect, searchTemplateResults))
                             {
                                 /* Update data for the next part to pick */
                                 Position3D pos_mm = TranslationUtils.ConvertFrameRectPosPixToGlobalMM(searchTemplateResults.OrderBy(pos => pos.Y).FirstOrDefault(), pickROI.Z);
-                                machine.SelectedCassette.SelectedFeeder.NextPartOpticalLocation = pos_mm;
+                                if (machine?.SelectedCassette?.SelectedFeeder != null)
+                                    machine.SelectedCassette.SelectedFeeder.NextPartOpticalLocation = pos_mm;
                                 /* Draw Parts! */
                                 foreach (Position3D pos in searchTemplateResults)
                                 {

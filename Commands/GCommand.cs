@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Text;
 using Picky8.Models;
 using static Picky8.Constants;
+using System.Reflection.PortableExecutable;
+using System.Windows.Documents;
 
 namespace Picky8
 {
@@ -41,9 +43,9 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
-        public static MachineMessage GetTemplatePosition(Mat _template, Position3D _roi)
+        public static MachineMessage GetTemplatePosition(Mat _template, Position3D _roi, int xoff, int yoff)
         {
-            GetTemplatePositionCommand cmd = new GetTemplatePositionCommand(_template, _roi);
+            GetTemplatePositionCommand cmd = new GetTemplatePositionCommand(_template, _roi, xoff, yoff);
             return cmd.GetMessage();
         }
 
@@ -301,6 +303,8 @@ namespace Picky8
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P207 S255 T1\n"));
             else
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P207 S0 T1\n"));
+            MachineModel machine = MachineModel.Instance;
+            machine.IsPumpActive = enable;
             return msg;
         }
 
@@ -315,6 +319,8 @@ namespace Picky8
             else
                 //msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P203 S0 T1\n"));
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\n"));
+            MachineModel machine = MachineModel.Instance;
+            machine.IsValveActive = enable;
             return msg;
         }
 
@@ -326,6 +332,8 @@ namespace Picky8
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M280 P0 S68\n"));
             else
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M280 P0 S9\n"));
+            MachineModel machine = MachineModel.Instance;
+            machine.IsToolStorageOpen = open;
             return msg;
         }
 

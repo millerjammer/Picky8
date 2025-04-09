@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Diagnostics;
 using System.Reflection.PortableExecutable;
+using System.Runtime.Serialization;
 
 namespace Picky8.Models
 {
@@ -116,7 +117,8 @@ namespace Picky8.Models
             }
             if (LowerCal == null || UpperCal == null)
             {
-                String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                ProjectModel project = ProjectModel.Instance;
+                String path = project.Path;
                 LowerCal = new PickToolCalPosition();
                 UpperCal = new PickToolCalPosition();
                 LowerCal.ToolTemplateFileName = path + "\\toolTemplate-lower-" + UniqueID + ".png";
@@ -145,7 +147,13 @@ namespace Picky8.Models
             height = Constants.CAMERA_FRAME_HEIGHT;
             x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
             ToolSearchROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
+        }
 
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext context)
+        {
+            // We have to manually set a combo box because the object reference is different on load
+            SelectedTip = TipList.FirstOrDefault(t => t.TipName == SelectedTip?.TipName);
         }
 
         /* Default Send Notification boilerplate - properties that notify use OnPropertyChanged */

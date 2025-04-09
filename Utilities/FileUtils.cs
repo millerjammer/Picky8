@@ -13,7 +13,8 @@ public static class FileUtils
     public static FeederModel LoadFeederFromQRCode(string qr_code)
     {
 
-        String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        ProjectModel project = ProjectModel.Instance;
+        String path = project.Path;
         String filename = ConvertToHashedFilename(qr_code, Constants.FEEDER_FILE_EXTENTION);
         FeederModel feeder = new FeederModel();
         try

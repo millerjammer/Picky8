@@ -19,16 +19,45 @@ namespace Picky8
 
         public ProjectTabViewModel projectVM { get; set; }
         private MachineModel machine;
-
+        
         public ProjectTabViewModel()
         {
             machine = MachineModel.Instance;
+            
         }
 
         public ICommand ProjectNewCommand { get { return new RelayCommand(ProjectNew); } }
         private void ProjectNew()
         {
+            // Create New Project Dialog
+            NewProjectDialog dialog = new NewProjectDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                InputTextField1 = "New Project",
+                InputTextField2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                Button2Command = new RelayCommand(() => dialog.DialogResult = false)
+            };
 
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            if(dialog.ShowDialog() == true)
+            {
+                if (dialog.DataContext is DialogViewModel vm)
+                {
+                    ProjectModel project = ProjectModel.Instance;
+                    project.CloseProject();
+                    project.Name = vm.InputTextField1;
+                    project.Path = vm.InputTextField2 + System.IO.Path.DirectorySeparatorChar.ToString() + project.Name;
+                    project.PickListFileName = "none";
+                    if (!Directory.Exists(project.Path))
+                    {
+                        Directory.CreateDirectory(project.Path);
+                    }
+                    Debug.WriteLine("New Project: " + project.Path);
+                    ProjectSave();
+                }
+            }
         }
         public ICommand ProjectOpenCommand { get { return new RelayCommand(ProjectOpen); } }
         private void ProjectOpen()
@@ -56,7 +85,7 @@ namespace Picky8
                     {
                         throw (new Exception("Application not compatible with the loaded project."));
                     }
-                    
+                                                           
                     dialog.DataContext = new DialogViewModel
                     {
                         Title = "Success",
@@ -87,51 +116,38 @@ namespace Picky8
         {
             ProjectModel project = ProjectModel.Instance;
 
-            // Create Save File Dialog
-            SaveFileDialog saveFileDialog = new SaveFileDialog
+            var dialog = new ConfirmationDialog();
+            try
             {
-                Title = "Save Project",
-                Filter = "Project Files (*" + Constants.PROJECT_EXT + ")|*" + Constants.PROJECT_EXT + "|All Files (*.*)|*.*",
-                FileName = project.Name + Constants.PROJECT_EXT,
-                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-            };
+                string filename = project.Path + "\\" + project.Name + Constants.PROJECT_EXT;
+                File.WriteAllText(filename, JsonConvert.SerializeObject(project, new JsonSerializerSettings
+                { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
 
-            // Show Dialog & Save if Confirmed
-            if (saveFileDialog.ShowDialog() == true)
-            {
-                var dialog = new ConfirmationDialog();
-                try
+                dialog.DataContext = new DialogViewModel
                 {
-                    String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                    string filename = path + "\\" + project.Name + Constants.PROJECT_EXT;
-                    File.WriteAllText(filename, JsonConvert.SerializeObject(project, new JsonSerializerSettings
-                    { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore } ));
-
-                    dialog.DataContext = new DialogViewModel
-                    {
-                        Title = "Success",
-                        BodyMessage = "Project Saved",
-                        Button1Text = "OK",
-                        Button1Command = new RelayCommand(() => dialog.Close())
-                    };
-                }
-                catch (Exception ex)
-                {
-                    dialog.DataContext = new DialogViewModel
-                    {
-                        Title = "Error",
-                        BodyMessage = ex.ToString(),
-                        Button1Text = "OK",
-                        Button1Command = new RelayCommand(() => dialog.Close())
-                    };
-                }
-                dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
-                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                dialog.Show();
+                    Title = "Success",
+                    BodyMessage = string.Format("Project Saved\r{0}", filename),
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
             }
+            catch (Exception ex)
+            {
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Error",
+                    BodyMessage = ex.ToString(),
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+            }
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            dialog.Show();
+
         }
 
-       
+
         /* Context Menu */
         public ICommand AddToCassetteCommand { get { return new RelayCommand(AddToCassette); } }
         private void AddToCassette()

@@ -10,6 +10,8 @@ using System.Windows.Input;
 using Picky8.Dialogs;
 using Picky8.ViewModels;
 using System.Windows;
+using Picky8.Models;
+using System.Reflection.PortableExecutable;
 
 
 namespace Picky8
@@ -75,6 +77,8 @@ namespace Picky8
 
         private Position3D grid00 { get; set; }
         private Position3D grid11 { get; set; }
+        private Position3D grid10 { get; set; }
+        private Position3D grid01 { get; set; }
         // Create list of positions - inline
         private List<Position3D> zStepActual = Enumerable.Range(0, 10).Select(_ => new Position3D()).ToList();
 
@@ -150,8 +154,10 @@ namespace Picky8
                  
             // Write Part template to file
             DateTime now = DateTime.Now;
-            String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            String filename = path + "\\calTemplate-" + now.ToString("MMddHHmmss") + ".png";
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath); // Ensures the folder exists
+
+            String filename = appDataPath + "\\calTemplate-" + now.ToString("MMddHHmmss") + ".png";
             Cv2.ImWrite(filename, template);
             while (File.Open(filename, FileMode.Open, FileAccess.Read, FileShare.Read) == null) { } 
             
@@ -187,10 +193,14 @@ namespace Picky8
             {
                 machine.Messages.Add(GCommand.G_EnableIlluminator(true));
                 machine.Messages.Add(GCommand.SetCamera(upperSettings, machine.downCamera));
-                machine.Messages.Add(GCommand.G_SetPosition(ActualLocUpper.X, ActualLocUpper.Y, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.Delay(2000));
-                machine.Messages.Add(GCommand.GetTemplatePosition(upperTemplate, roi_upper));
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, 0, 1);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, 1, 1);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, 1, 0);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, 1, -1);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, 0, -1);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, -1, -1);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, -1, 0);
+                QueueCardinal(upperTemplate, ActualLocUpper, roi_upper, -1, 1);
             }
             else
             {
@@ -198,9 +208,20 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_SetPosition(ActualLocLower.X, ActualLocLower.Y, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.Delay(2000));
-                machine.Messages.Add(GCommand.GetTemplatePosition(lowerTemplate, roi_lower));
+                machine.Messages.Add(GCommand.GetTemplatePosition(lowerTemplate, roi_lower, 1, 0));
+                machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             }
+        }
+
+        public void QueueCardinal(Mat template, Position3D center, Position3D roi, int x, int y)
+        {
+            MachineModel machine = MachineModel.Instance;
+            machine.Messages.Add(GCommand.G_SetPosition(center.X, center.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(1000));
+            machine.Messages.Add(GCommand.GetTemplatePosition(upperTemplate, roi, x, y));
             machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
+            machine.Messages.Add(GCommand.Delay(1000));
         }
 
 
@@ -260,7 +281,8 @@ namespace Picky8
              * Called by GUI for calibration or preview.  Establishes a
              * search roi to get 8 templated from template search.  
              * For calibration set preview buttons false. roi_factor is the
-             * search area factor based on dimensions of the template
+             * search area factor based on dimensions of the template.
+             * Returns the mm/pix in res.
              * ------------------------------------------------------------*/
             
             MachineModel machine = MachineModel.Instance;
@@ -281,7 +303,7 @@ namespace Picky8
 
         }
         
-        public void CalibrateMMPerStep(Position3D location, Position3D result)
+        public void CalibrateMMPerStep()
         /*---------------------------------------------------------------------
          * Called by GUI
          * 
@@ -293,10 +315,12 @@ namespace Picky8
         {
             double roi_factor = 3;
             double y_offset;
+
+            // Load template to use
             MachineModel machine = MachineModel.Instance;
             Mat template = Cv2.ImRead(GridTemplateFileName, ImreadModes.Color);
 
-            /* Search Area */
+            // Search Area 
             int width = (int)(roi_factor * template.Width);
             int height = (int)(roi_factor * template.Height);
             int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
@@ -304,6 +328,7 @@ namespace Picky8
 
             OpenCvSharp.Rect search_roi = new OpenCvSharp.Rect(x, y, width, height);
             grid00 = new Position3D(); grid11 = new Position3D();
+            grid01 = new Position3D(); grid10 = new Position3D();
 
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_GetStepsPerUnit());
@@ -324,10 +349,22 @@ namespace Picky8
             // For the x = 0, y = 0 position
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X, GridOrigin.Y, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid00);
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            // For the x = 0, y = 1 position
+            machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X, GridOrigin.Y + GridOrigin.Height, 0, 0, 0));
+            QueueStepAlignment(5, template, search_roi, grid01);
+            machine.Messages.Add(GCommand.G_FinishMoves());
             //For the x = 1, y = 1 position
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X + GridOrigin.Width, GridOrigin.Y + GridOrigin.Height, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid11);
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            //For the x = 1, y = 0 position
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X + GridOrigin.Width, GridOrigin.Y, 0, 0, 0));
+            QueueStepAlignment(5, template, search_roi, grid10);
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            
             machine.Messages.Add(GCommand.CalculateMachineStepsPerMM());
         }
 
@@ -371,8 +408,7 @@ namespace Picky8
             Application.Current.Dispatcher.Invoke(() =>
             {
                 var dialog = new ConfirmationDialog();
-
-                String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                                
                 dialog.DataContext = new DialogViewModel
                 {
                     Title = title,
@@ -385,7 +421,6 @@ namespace Picky8
                 dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 dialog.Show();
             });
-
         }
               
 
@@ -402,26 +437,30 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
                         
             double x_true_dist_mm = CalTargetModel.GRID_SPACING_X_MM;
-            double x_delta_mm = (grid11.X - grid00.X);
-            Debug.WriteLine("X Delta: " + x_true_dist_mm + " - " + x_delta_mm + " ");
+            double x_actual_mm = (grid10.X - grid00.X);
+            Debug.WriteLine("X Delta - True Distance: " + x_true_dist_mm + " Delta: " + x_actual_mm + " ");
             
             double y_true_dist_mm = CalTargetModel.GRID_SPACING_Y_MM;
-            double y_delta_mm = (grid11.Y - grid00.Y);
-            Debug.WriteLine("Y Delta: " + y_true_dist_mm + " - " + y_delta_mm + " ");
+            double y_actual_mm = (grid01.Y - grid00.Y);
+            Debug.WriteLine("Y Delta - True Distance: " + y_true_dist_mm + " Delta: " + y_actual_mm + " ");
+
+            // Update grid origing so if we run a test, we started centered.
+            GridOrigin.X = grid00.X;
+            GridOrigin.Y = grid00.Y;
 
             double z_true_dist_mm = (3 * CalTargetModel.STEP_SPACING_Z_MM);
             double z_delta_mm = (zStepActual.ElementAt(3).Z - zStepActual.ElementAt(0).Z);
             Debug.WriteLine("Z Delta: " + z_true_dist_mm + " - " + z_delta_mm + " ");
 
-            double xf = (x_delta_mm / x_true_dist_mm);
-            double yf = (y_delta_mm / y_true_dist_mm);
-            double zf = (z_delta_mm / z_true_dist_mm);
+            double xf = (x_actual_mm / x_true_dist_mm);
+            double yf = (y_actual_mm / y_true_dist_mm);
+            double zf = 0;// (z_delta_mm / z_true_dist_mm);
             machine.Cal.CalculatedStepsPerUnitX = machine.Cal.StepsPerUnitX * xf;
             machine.Cal.CalculatedStepsPerUnitY = machine.Cal.StepsPerUnitY * yf;
             machine.Cal.CalculatedStepsPerUnitZ = machine.Cal.StepsPerUnitZ * zf;
 
             Debug.WriteLine("Actual ----> " + x_true_dist_mm + "," + y_true_dist_mm + "," + z_true_dist_mm);
-            Debug.WriteLine("Delta -----> " + x_delta_mm + "," + y_delta_mm + "," + z_delta_mm);
+            Debug.WriteLine("Delta -----> " + x_actual_mm + "," + y_actual_mm + "," + z_delta_mm);
             Debug.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY + zf + " " + machine.Cal.CalculatedStepsPerUnitZ);
             Debug.WriteLine("00 " + grid00.ToString());
             Debug.WriteLine("11 " + grid11.ToString());
@@ -430,7 +469,6 @@ namespace Picky8
             {
                 var dialog = new ConfirmationDialog();
 
-                String path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
                 dialog.DataContext = new DialogViewModel
                 {
                     Title = "Calibration Complete",

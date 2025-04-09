@@ -22,7 +22,7 @@
                 <TextBlock Text="Auto Populate" Style="{StaticResource ModernTextBlock}"  FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding GoToCassetteCommand}" Width="80" Margin="5">
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding GoToCassetteCommand}" IsEnabled="{Binding IsCassetteSelected}" Opacity="{Binding IsCassetteSelectedOpacity}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE759;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Go To Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
@@ -35,5 +35,13 @@
                 <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
+
+        <ui:Button Command="{Binding PickAndPlaceCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+
     </StackPanel>
 </UserControl>

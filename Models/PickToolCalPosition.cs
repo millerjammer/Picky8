@@ -8,6 +8,7 @@ using System.Linq;
 using System.Diagnostics;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
+using System.Reflection.PortableExecutable;
 
 
 namespace Picky8
@@ -86,8 +87,6 @@ namespace Picky8
              * origin x,y of the givem Mat
              * ------------------------------------------------------------*/
 
-            TipPosition.Z = tipZ;
-
             // Restrict tip search to tool ROI
             Mat mat = new Mat(dialatedMat, toolROI);
             CircleSegment[] circles = Cv2.HoughCircles(
@@ -122,10 +121,11 @@ namespace Picky8
             if (sortedCircles.Count > 0)
             {
                 Debug.WriteLine("Circle R: " + sortedCircles[0].Radius);
-                TipPosition.X = sortedCircles[0].X; TipPosition.Y = sortedCircles[0].Y; TipPosition.Radius = sortedCircles[0].Radius;
+                TipPosition.X = sortedCircles[0].X; TipPosition.Y = sortedCircles[0].Y; TipPosition.Radius = sortedCircles[0].Radius; TipPosition.Z = tipZ;
                 set3DToolTipFromCenterInMM();
                 return TipPosition;
             }
+            
             return null;
         }
 
@@ -148,7 +148,7 @@ namespace Picky8
             /* This is not applied to TipOffset.Y */
             TipOffsetMM.Radius = mm_per_pix.yScale * TipPosition.Radius;
 
-            Debug.WriteLine("Offset from center of camera frame: " + TipOffsetMM.ToString());
+            Debug.WriteLine("Offset of Tip from center of camera frame: " + TipOffsetMM.ToString());
             return (TipOffsetMM);
         }
 

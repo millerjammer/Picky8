@@ -17,6 +17,7 @@
     <PackageReference Include="OpenCvSharp4.Windows" Version="4.10.0.20241108" />
     <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.10.0.20241108" />
     <PackageReference Include="System.IO.Ports" Version="9.0.2" />
+    <PackageReference Include="WindowsAPICodePack-Shell" Version="1.1.1" />
     <PackageReference Include="WPF-UI" Version="4.0.0" />
     <Resource Include="Assets/Fonts/MaterialSymbolsOutlined.ttf" />
   </ItemGroup>

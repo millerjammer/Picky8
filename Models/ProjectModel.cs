@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.Serialization;
 using static Picky8.Models.PickToolModel;
 
 
@@ -16,13 +17,31 @@ namespace Picky8.Models
     {
 
         /* Declare as Singleton, but eager so binding work properly*/
-        private static readonly ProjectModel instance = new ProjectModel();
+        private static ProjectModel instance;
+        private static readonly object _lock = new object();
+        public static ProjectModel Instance
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return instance ??= new ProjectModel();
+                }
+            }
+        }
 
         private string name;
         public string Name
         {
             get { return name; }
             set { name = value; OnPropertyChanged(nameof(Name)); }
+        }
+
+        private string path;
+        public string Path
+        {
+            get { return path; }
+            set { path = value; OnPropertyChanged(nameof(Path)); }
         }
 
         private string pickListFileName;
@@ -53,11 +72,11 @@ namespace Picky8.Models
             set { pickList = value; OnPropertyChanged(nameof(PickList)); }
         }
 
-        private BoardModel board = new BoardModel();
+        private BoardModel board;
         public BoardModel Board
         {
             get { return board; }
-            set { board = value; OnPropertyChanged(nameof(Board)); }
+            set { board = value; OnPropertyChanged(nameof(Board));  }
         }
 
         private ObservableCollection<PickToolModel> tools = new ObservableCollection<PickToolModel>();
@@ -71,13 +90,19 @@ namespace Picky8.Models
         {
             Name = "Untitled";
             PickListFileName = "none";
+            board = new BoardModel();
             unassigned = new ObservableCollection<FeederModel>();
             cassettes = new ObservableCollection<CassetteModel>();
         }
 
-        public static ProjectModel Instance
+        public void CloseProject()
         {
-            get { return instance; }
+            this.Name = null;
+            this.Path = null;
+            this.PickListFileName = null;
+            this.PickList.Clear();
+            this.Tools.Clear();
+            this.Cassettes.Clear();
         }
 
         public bool SetProject(ProjectModel loadedProject)
@@ -86,8 +111,10 @@ namespace Picky8.Models
             {
                 // Copy properties instead of replacing the instance
                 this.Name = loadedProject.Name;
+                this.Path = loadedProject.Path;
                 this.PickListFileName = loadedProject.PickListFileName;
                 this.PickList = loadedProject.PickList;
+                this.Board = loadedProject.Board;
                 this.Tools.Clear();
                 foreach (var tool in loadedProject.Tools)
                 {
@@ -96,7 +123,15 @@ namespace Picky8.Models
                 }
                 this.Cassettes.Clear();
                 foreach (var cassette in loadedProject.Cassettes)
+                {
                     this.Cassettes.Add(cassette);
+                    foreach (var feeder in cassette.Feeders) {
+                        // Manually set a combo box because the object reference is different on load
+                        feeder.PickTool = this.Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
+                    }
+                }
+            
+                               
                 
                 // Notify UI if ProjectModel implements INotifyPropertyChanged
                 this.OnPropertyChanged(nameof(this.Name));
@@ -105,6 +140,7 @@ namespace Picky8.Models
                 this.OnPropertyChanged(nameof(this.Cassettes));
                 this.OnPropertyChanged(nameof(this.PickList));
                 this.OnPropertyChanged(nameof(this.Board));
+
                 return true;
             }
             catch (Exception ex)

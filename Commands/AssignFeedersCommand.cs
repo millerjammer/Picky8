@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
+using System.Linq;
 using System.Text;
 using Picky8.Models;
 
@@ -40,9 +42,10 @@ namespace Picky8
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            var area = machine.Settings.GetArea(Constants.AREA_FEEDER_QR_NAME);
             var qrZoneResults = machine.downCamera.GetQrZoneResults();
-            var scale = machine.Cal.GetScaleMMPerPixAtZ(Constants.FEEDER_QR_Z);
-            /* Update Feeders */
+            var scale = machine.Cal.GetScaleMMPerPixAtZ(area.Center.Z);
+            /* Update Feeders position information */
             foreach (var feeder in machine.SelectedCassette.Feeders)
             {
                 var match = qrZoneResults.FirstOrDefault(qr => qr.str == feeder.QRCode);
@@ -78,12 +81,13 @@ namespace Picky8
                             double y_offset_pix = (Constants.CAMERA_FRAME_HEIGHT / 2) - (qr.pos.Y + (qr.pos.Height / 2));
                             double y_offset_mm = scale.yScale * y_offset_pix;
                             double y = machine.Current.Y - y_offset_mm;
+                            Debug.WriteLine("QR Location: " + x + ", " + y + " " + qr.str);
                             if (x < Constants.TRAVEL_LIMIT_X_MM && y < Constants.TRAVEL_LIMIT_Y_MM)
                             {   /* Only update feeder if we can get to it */
                                 //FeederModel feeder = FileUtils.LoadFeederFromQRCode(qr.str);
                                 //feeder.QRCode = qr.str;
                                 ProjectModel project = ProjectModel.Instance;
-                                var feeder = project.Unassigned.FirstOrDefault<FeederModel>(f => f.Name == qr.str);
+                                var feeder = project.Unassigned.FirstOrDefault<FeederModel>(f => f.QRCode == qr.str);
                                 if (feeder != null)
                                 {
                                     project.Unassigned.Remove(feeder);

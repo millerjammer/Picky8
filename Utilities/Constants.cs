@@ -36,7 +36,10 @@ namespace Picky8
         /* Feeder */
         public static double TAPE_DISTANCE_TO_TIME_MULTIPLIER = 50;
         public static int    FEEDER_MAX_PER_CASSETTE = 28;
-        public static double FEEDER_QR_Z = 40.0;  //TODO Update this with calibration data 
+        public static double PICK_TERMINAL_TRAVEL = 3.0;
+        public static double FEEDER_DEFAULT_WIDTH_MM = 12.5;
+        public static double FEEDER_DEFAULT_PART_OFFSET = 3.5;
+        public static double FEEDER_DEFAULT_INTERVAL_MM = 5;
 
         /* GUI */
         public static string PAUSE_ICON = "\uF8AE";
@@ -92,19 +95,10 @@ namespace Picky8
 
         public static string AREA_UNKNOWN = "Unknown"; // Default area name for unrecognized areas
 
-
         /* Physical Constants */
         public static double ZPROBE_LIMIT = 53.0;
-        public static double ZPROBE_CAL_PAD_X = 0;
-        public static double ZPROBE_CAL_PAD_Y = 170;
-        public static double ZPROBE_CAL_DECK_PAD_X = 0;
-        public static double ZPROBE_CAL_DECK_PAD_Y = 188;
-        public static double ZPROBE_STEP_PAD_X = 195;
-        public static double ZPROBE_STEP_PAD_Y = 0;
-
         public static double TRAVEL_LIMIT_X_MM = 284.00;
         public static double TRAVEL_LIMIT_Y_MM = 248.00;
-
         public static double QR_CODE_SIZE_MM = 12.0;
 
         public static double HEAD_RADIUS_MM = 5;
@@ -112,16 +106,12 @@ namespace Picky8
         public static double CAMERA_TO_HEAD_OFFSET_X_MM = 1;
 
         public static double DEFAULT_SKEW_X = 0;
-
-        public static double DEFAULT_MACHINE_DRIVELINE = 248.3;
-        
         public static double DEFAULT_MM_PER_PIXEL = .0206;    //Assumes a FOV
+        public static double DEFAULT_BOARD_THICKNESS_MM = 1.6;
 
         /* Physical constants beyond where we can probe */
         public static double ZOFFSET_CAL_PAD_TO_FEEDER_TAPE = 11.4;  //Temp!!!! TODO replace with measurement and focus and all that
-        public static double ZOFFSET_CAL_PAD_TO_DECK = 8.0;
-        public static double ZOFFSET_CAL_PAD_TO_QR = 7.0;
-
+       
         /* Serial Port */
         public static int MAX_BUFFER_SIZE = 4096;
         public static int QUEUE_SERVICE_INTERVAL = 100;     //100mS
@@ -130,8 +120,9 @@ namespace Picky8
         
         /* Constants */
         public static double MIL_TO_MM = 0.0254;
-        
+
         /* Files */
+        public static string APPLICATION_FOLDER_NAME = "PickyPicker";
         public static string CALIBRATION_FILE_NAME = "cal.json";
         public static string BOARD_FILE_NAME = "board.json";
         public static string TOOL_FILE_NAME = "tool.json";

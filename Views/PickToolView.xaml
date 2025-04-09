@@ -59,10 +59,11 @@
             <ui:TextBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding PickTool.Diameter}"/>
 
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Length [mm]:" />
-            <ui:TextBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding PickTool.Length}"/>
+            <ui:TextBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" HorizontalAlignment="Stretch" Text="{Binding PickTool.Length, StringFormat={}{0:0.0}}"/>
 
             <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0 30 0 0">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
@@ -72,14 +73,27 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Padding="2" Margin="4" VerticalAlignment="Center" Content="Upper Calibration" />
-                <Border Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#222222" >
+                <Border Grid.Row="0" Grid.ColumnSpan="8" Background="#444444" />
+                <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="4" Margin="4" VerticalAlignment="Center" Content="Upper Calibration" FontWeight="Bold" />
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="0" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.UpperCal.TipOffsetMM.X, StringFormat={}Offset [X: {0:0.000 mm}}"/>
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="1" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.UpperCal.TipOffsetMM.Y, StringFormat={}Y: {0:0.000 mm ]}}"/>
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="2" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.UpperCal.TipOffsetMM.Z, StringFormat={}@ Z: {0:0.000 mm}}"/>
+
+                <Border Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="4" ClipToBounds="True" Margin="5" VerticalAlignment="Top" HorizontalAlignment="Stretch" Background="#222222" >
                     <Image ClipToBounds="True" Source="{Binding PickTool.UpperCal.ToolTemplateImage}"/>
                 </Border>
-                  
-                <Label Grid.Column="2" Grid.Row="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Lower Calibration" />
-                <Border Grid.Column="2" Grid.Row="1" Grid.ColumnSpan="2" ClipToBounds="True" Margin="5" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#222222" >
+
+                <Label Grid.Column="4" Grid.Row="0" Grid.ColumnSpan="4" Margin="4" VerticalAlignment="Center" Content="Lower Calibration" FontWeight="Bold"/>
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="4" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.LowerCal.TipOffsetMM.X, StringFormat={}Offset [X: {0:0.000 mm}}"/>
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="5" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.LowerCal.TipOffsetMM.Y, StringFormat={}Y: {0:0.000 mm }}"/>
+                <ui:TextBlock Foreground="WhiteSmoke" FontSize="14" Grid.Row="1" Grid.Column="6" Margin="8" HorizontalAlignment="Stretch" Text="{Binding PickTool.LowerCal.TipOffsetMM.Z, StringFormat={}@ Z: {0:0.000 mm}}"/>
+
+                <Border Grid.Column="4" Grid.Row="2" Grid.ColumnSpan="4" ClipToBounds="True" Margin="5" VerticalAlignment="Top" HorizontalAlignment="Stretch" Background="#222222" >
                     <Image ClipToBounds="True" Source="{Binding PickTool.LowerCal.ToolTemplateImage}"/>
                 </Border>
        

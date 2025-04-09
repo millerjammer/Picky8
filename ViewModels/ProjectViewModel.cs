@@ -106,8 +106,8 @@ namespace Picky8.ViewModels
               
             // Create Views
             PickListView = new PickListView(this);
-            BoardView = new BoardView(this);
-          
+            boardView = new BoardView();
+
             // Create Categories
             boardCategory = new BoardCategory { Name = project.Board.Name };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = project.Cassettes };
@@ -137,14 +137,6 @@ namespace Picky8.ViewModels
                     {
                         cassette.Feeders.Remove(feederToRemove);
                         project.Unassigned.Add(feederToRemove);
-                        //Search through all Parts on PickList,matching assigned feeder
-                        foreach (var part in project.PickList)
-                        {
-                            if (part.AssignedFeeder == feederToRemove)
-                            {
-                                part.AssignedFeeder = null;
-                            }
-                        }
                         break; // Exit once the feeder is found and removed
                     }
                 }
@@ -275,7 +267,7 @@ namespace Picky8.ViewModels
             else if (SelectedItem is BoardCategory)
             {
                 Debug.WriteLine("board");
-                CurrentView = BoardView;
+                CurrentView = new BoardView();
             }
             else if (SelectedItem is PickToolModel pickToolModel)
             {
@@ -292,13 +284,13 @@ namespace Picky8.ViewModels
             }
             else if (SelectedItem is FeederModel feederModel)
             {
-                Debug.WriteLine("feeder " + feederModel.Part.Description);
+                Debug.WriteLine("feeder" + feederModel.Part.Description);
                 CurrentView = new FeederView(feederModel);
                 machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feederModel));
                 if (machine.SelectedCassette != null)
                 {
                     machine.SelectedCassette.SelectedFeeder = feederModel;
-                    Debug.WriteLine("feeder " + feederModel.Part.Description);
+                    Debug.WriteLine("feeder" + feederModel.Part.Description);
                 }
             }
             else
@@ -311,7 +303,6 @@ namespace Picky8.ViewModels
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName)
         {
-
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }

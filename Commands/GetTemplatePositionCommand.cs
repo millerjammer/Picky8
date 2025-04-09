@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Diagnostics;
+using Picky8.Utilities;
 
 namespace Picky8
 {
@@ -18,13 +19,16 @@ namespace Picky8
         public CameraModel cameraToUse;
         public MachineMessage msg;
         public Position3D roi;
+        public int Xoff;
+        public int Yoff;
         public Mat template;
                 
-        public GetTemplatePositionCommand(Mat _template, Position3D _roi)
+        public GetTemplatePositionCommand(Mat _template, Position3D _roi, int xoff, int yoff)
         {
             machine = MachineModel.Instance;
             cameraToUse = machine.downCamera;
             template = _template;
+            Yoff = yoff; Xoff = xoff;
             roi = _roi;
         }
 
@@ -46,9 +50,14 @@ namespace Picky8
         {
             if (cameraToUse.IsTemplateSearchActive() == false)
             {
+                Position3D target; 
                 List<Position3D> matches = cameraToUse.GetTemplateMatches();
-                // In pixels, absolute position in frame
-                Position3D target = matches.OrderBy(pos => (pos.X * pos.X) + (pos.Y * pos.Y)).FirstOrDefault();
+                target = PositionHelper.GetCardinalPosition(matches, Xoff, Yoff);
+                if (target == null)
+                {
+                    cameraToUse.RequestTemplateSearch(template, roi.GetRect());
+                    return false;
+                }
                 Debug.WriteLine("target: " + target.ToString());
                 Position3D target_mm = TranslationUtils.ConvertFrameRectPosPixToGlobalMM(target, roi.Z);
                 Debug.WriteLine("target_mm: " + target_mm.ToString());

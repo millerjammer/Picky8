@@ -19,6 +19,9 @@ namespace Picky8.ViewModels
         // For TwoButtonTextBoxDialog
         public string InputText { get; set; }
 
+        public string InputTextField1 { get; set; }
+        public string InputTextField2 { get; set; }
+
         private ObservableCollection<CassetteModel> _cassetteItems;
         public ObservableCollection<CassetteModel> CassetteItems
         {
