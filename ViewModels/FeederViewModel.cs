@@ -44,15 +44,7 @@ namespace Picky8.ViewModels
         public ICommand TapeAdvanceCommand { get { return new RelayCommand(TapeAdvance); } }
         public void TapeAdvance()
         {
-            AreaDefinition area = machine.Settings.GetArea(Constants.AREA_FEEDER_DRIVE_NAME);
-            if (Math.Abs(machine.Current.X - Feeder.Origin.X) > 0.1 || Math.Abs(machine.Current.Y - (area.Bounds.Y + area.Bounds.Height)) > 0.1) {
-                // If not at tape advance go to front of zone first for straight approach
-                machine.Messages.Add(GCommand.G_SetPosition(Feeder.Origin.X, area.Bounds.Y, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.G_SetPosition(Feeder.Origin.X, area.Bounds.Y + area.Bounds.Height, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-            }
-            machine.Messages.Add(GCommand.G_DriveTapeAdvance((int)Feeder.TapeInterval * 10));
+            Feeder.AdvanceTape();
         }
 
         public ICommand GoToNextComponentCommand { get { return new RelayCommand(GoToNextComponent); } }
@@ -78,7 +70,6 @@ namespace Picky8.ViewModels
         public ICommand PickNextComponentCommand { get { return new RelayCommand(PickNextComponent); } }
         public void PickNextComponent()
         {
-            MachineModel machine = MachineModel.Instance;
             Feeder.PickPart();
         }
 

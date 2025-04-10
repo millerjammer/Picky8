@@ -25,7 +25,6 @@
                 <ColumnDefinition Width="100"/>
                 <ColumnDefinition Width="160"/>
                 <ColumnDefinition Width="350"/>
-
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

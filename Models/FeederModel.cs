@@ -16,7 +16,9 @@ namespace Picky8.Models
 {
     public class FeederModel : INotifyPropertyChanged
     {
-        
+        MachineModel machine = MachineModel.Instance;
+        ProjectModel project = ProjectModel.Instance;
+
         private string name;
         public string Name
         {
@@ -65,7 +67,7 @@ namespace Picky8.Models
             get { return partOffset; }
             set { partOffset = value; OnPropertyChanged(nameof(PartOffset)); }
         }
-               
+
         private Position3D nextPartOpticalLocation = new Position3D(0, 0, 0);
         public Position3D NextPartOpticalLocation
         {
@@ -79,6 +81,7 @@ namespace Picky8.Models
             get { return nextPartPickLocation; }
             set { nextPartOpticalLocation = value; OnPropertyChanged(nameof(NextPartPickLocation)); }
         }
+              
 
         private Position3D origin = new Position3D(0, 0, 0);
         public Position3D Origin
@@ -158,12 +161,10 @@ namespace Picky8.Models
         public void PickPart()
         {
             /*----------------------------------------------------------
-             * This is where the action happens, this function picks the 
-             * next part.  Doesn't verify next part location. Does not
-             * check for correct tip or calibration.
+             * Pick next part.  Does not check for correct tip or calibration.
              * --------------------------------------------------------*/
 
-            MachineModel machine = MachineModel.Instance;
+            AdvanceTape();
             machine.Messages.Add(GCommand.G_EnablePump(true));
             machine.Messages.Add(GCommand.G_EnableValve(false));
             machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
@@ -171,7 +172,42 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z + Constants.PICK_TERMINAL_TRAVEL, 100));
             machine.Messages.Add(GCommand.G_FinishMoves());
+            TapeCapacity--;
             machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
+        }
+
+        public void AdvanceTape()
+        {
+            /*----------------------------------------------------------
+             * Advance the Tape and Get Location of next Pick. Goes to
+             * the front of the zone for straight approach.
+             * --------------------------------------------------------*/
+
+            AreaDefinition area = machine.Settings.GetArea(Constants.AREA_FEEDER_DRIVE_NAME);
+            // Go To Tape Advance
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, area.Bounds.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, area.Bounds.Y + area.Bounds.Height, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            // Advance Tape
+            machine.Messages.Add(GCommand.G_DriveTapeAdvance((int)TapeInterval * 10));
+            machine.Messages.Add(GCommand.Delay(2000));
+            // Go To Feeder Origin, Select Feeder and Aquire Next Pick
+            foreach (var cassette in project.Cassettes)
+            {
+                foreach(var feeder in cassette.Feeders)
+                {
+                    if(feeder.Name == Name)
+                    {
+                        machine.SelectedCassette = cassette;
+                        cassette.SelectedFeeder = this;
+                    }
+                }
+            }
+    
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.Delay(1000));
         }
 
         public Position3D GetPickROI()

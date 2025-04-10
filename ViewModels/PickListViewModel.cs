@@ -13,6 +13,7 @@ using Picky8.Dialogs;
 using System.Windows;
 using System.Xml.Linq;
 using System.Reflection.PortableExecutable;
+using System.Collections;
 
 namespace Picky8.ViewModels
 {
@@ -28,16 +29,37 @@ namespace Picky8.ViewModels
      
         }
 
-        public ICommand AddAllToFeederCommand => new RelayCommand(AddAllToFeederToCassette);
-        public void AddAllToFeederToCassette(object parameter)
+        public ICommand AddToFeederCommand => new RelayCommand(AddToFeederToCassette);
+        public void AddToFeederToCassette(object parameter)
         {
-            if (project != null && parameter is PartModel partToAdd)
+            if (project == null || parameter is not IList selectedItems)
+                return;
+            
+            foreach (var item in selectedItems)
             {
-                //Create a Feeder for this Part
-                FeederModel newFeeder = new FeederModel(partToAdd);
+                bool skip = false;
+                if (item is PartModel partToAdd)
+                {
+                    foreach (var feeder in project.Unassigned)
+                    {
+                        if (partToAdd.Description == feeder.Part.Description && partToAdd.Footprint == feeder.Part.Footprint)
+                            skip = true;  // Skip - already have an unassigned feeder
+                    }
+                    foreach (var cassette in project.Cassettes)
+                    {
+                        foreach (var feeder in cassette.Feeders)
+                        {
+                            if (partToAdd.Description == feeder.Part.Description && partToAdd.Footprint == feeder.Part.Footprint)
+                                skip = true;  // Skip - already have a assigned feeder
 
-                //Add Feeder to Cassette
-                project.Unassigned.Add(newFeeder);
+                        }
+                    }
+                    if (!skip)
+                    {
+                        FeederModel newFeeder = new FeederModel(partToAdd);
+                        project.Unassigned.Add(newFeeder);
+                    }
+                }
             }
             return;
         }

@@ -43,19 +43,19 @@ namespace Picky8.Models
             get { return thickness; }
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
-
-        private double rotation;
-        public double Rotation
-        {
-            get { return rotation; }
-            set { rotation = value; OnPropertyChanged(nameof(Rotation)); }
-        }
-
+        
         private Position3D placement;
         public Position3D Placement
         {
             get { return placement; }
             set { placement = value; OnPropertyChanged(nameof(Placement)); }
+        }
+
+        private bool isQueued;
+        public bool IsQueued
+        {
+            get { return isQueued; }
+            set { isQueued = value; OnPropertyChanged(nameof(IsQueued)); }
         }
 
         public FeederModel AssignedFeeder
@@ -159,13 +159,13 @@ namespace Picky8.Models
             var offset = AssignedFeeder.PickTool.GetToolTipOffsetAtZ(z);
             x -= offset.X;
             y += offset.Y;
-            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, Placement.Rotation, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_EnableValve(true));
             machine.Messages.Add(GCommand.G_EnablePump(false));
             machine.Messages.Add(GCommand.Delay(200));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
         }
 
         public void LoadTemplateImage()

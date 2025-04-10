@@ -1,7 +1,4 @@
 ﻿using Picky8.Models;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.Serialization;
@@ -10,8 +7,6 @@ using System.Windows.Shapes;
 using System.Windows;
 using System.Diagnostics;
 
-using System.Collections.Specialized;
-using System.Xml.Linq;
 
 
 namespace Picky8
