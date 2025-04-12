@@ -22,6 +22,12 @@
                 <TextBlock Text="Auto Populate" Style="{StaticResource ModernTextBlock}"  FontSize="12"/>
             </StackPanel>
         </ui:Button>
+        <ui:Button VerticalAlignment="Stretch" Command="{Binding VerifyCassetteCommand}" IsEnabled="{Binding IsCassetteSelected}" Opacity="{Binding IsCassetteSelectedOpacity}" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9D5;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Verify Cassette" Style="{StaticResource ModernTextBlock}"  FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
         <ui:Button VerticalAlignment="Stretch" Command="{Binding GoToCassetteCommand}" IsEnabled="{Binding IsCassetteSelected}" Opacity="{Binding IsCassetteSelectedOpacity}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE759;" FontSize="20" HorizontalAlignment="Center"/>

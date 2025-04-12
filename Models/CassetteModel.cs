@@ -47,7 +47,12 @@ namespace Picky8.Models
             get { return feeders; }
             set { feeders = value; OnPropertyChanged(nameof(Feeders)); }
         }
-        
+
+        public State State
+        {
+            get { return getCurrentCassetteState(); }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
@@ -57,6 +62,46 @@ namespace Picky8.Models
         public CassetteModel()
         {
             feeders = new ObservableCollection<FeederModel>();
+            feeders.CollectionChanged += Feeders_CollectionChanged;
+        }
+
+        private void Feeders_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            // Unsubscribe from old
+            if (e.OldItems != null)
+            {
+                foreach (FeederModel oldFeeder in e.OldItems)
+                    oldFeeder.PropertyChanged -= Feeder_PropertyChanged;
+            }
+
+            // Subscribe to new
+            if (e.NewItems != null)
+            {
+                foreach (FeederModel newFeeder in e.NewItems)
+                    newFeeder.PropertyChanged += Feeder_PropertyChanged;
+            }
+
+            // Raise State changed in case collection update affects it
+            OnPropertyChanged(nameof(State));
+        }
+
+        private void Feeder_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(FeederModel.State))
+            {
+                // Trigger GUI to update
+                OnPropertyChanged(nameof(State));
+            }
+        }
+
+        public State getCurrentCassetteState()
+        {
+            foreach (var feeder in Feeders)
+            {
+                if(feeder.State != State.Ready)
+                    return State.NotReady;
+            }
+            return State.Ready;
         }
 
         public void Rename()

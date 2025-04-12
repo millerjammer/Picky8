@@ -1,4 +1,6 @@
 ﻿
+using DirectShowLib.BDA;
+
 namespace Picky8
 {
    
@@ -134,6 +136,32 @@ namespace Picky8
         public static string PROJECT_EXT = ".prj";
 
         public static int DOWN_CAMERA_INDEX = 0;
+
+    }
+
+    public class State
+    {
+        public string Name { get; }
+        public string Color { get; }
+        public int Id { get; }
                
+        protected State(int id, string name, string color)
+        {
+            Id = id;
+            Name = name;
+            Color = color ;
+        }
+
+        public static readonly State Unknown = new(0, "Unknown", "LightGray");
+        public static readonly State NotReady = new(1, "Not Ready", "LightOrange");
+        public static readonly State Pending = new(2, "Pending", "LightYellow");
+        public static readonly State Ready = new(3, "Ready", "LightGreen");
+        public static readonly State Error = new(4, "Error", "IndianRed");
+        
+        public override string ToString() => Name;
+        
+        public static IEnumerable<State> List() => new[] { Unknown, NotReady, Pending, Ready, Error };
+        public static State FromName(string name) => List().FirstOrDefault(s => s.Name == name);
+        public static State FromId(int id) => List().FirstOrDefault(s => s.Id == id);
     }
 }

@@ -7,7 +7,17 @@
              xmlns:local="clr-namespace:Picky8.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
+    <UserControl.Resources>
+        <!-- Style for DataGrid Column Header -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#444444"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="10 5 20 5" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="0 0 10 0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -70,13 +80,15 @@
                     </Style>
                 </DataGrid.RowStyle>
 
+               
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Description" Binding="{Binding Part.Description}" Width="350"/>
-                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" />
-                    <DataGridTextColumn Header="Footprint" Binding="{Binding QRCode}" />
-                    <DataGridTextColumn Header="X Position [mm]" Binding="{Binding Origin.X, StringFormat={}{0:0.00}}" />
-                    <DataGridTextColumn Header="Y Position [mm]" Binding="{Binding Origin.Y, StringFormat={}{0:0.00}}" />
-                    <DataGridTemplateColumn Header="Assigned" IsReadOnly="True" Width="80">
+                    <DataGridTextColumn Header="Description" Binding="{Binding Part.Description}" Width="*"/>
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+                    <DataGridTextColumn Header="QR Code" Binding="{Binding QRCode}" Width="150"/>
+                    <DataGridTextColumn Header="Tool" Binding="{Binding PickTool.Description}" Width="150" />
+                    <DataGridTextColumn Header="X Origin [mm]" Binding="{Binding Origin.X, StringFormat={}{0:0.00}}" Width="150" />
+                    <DataGridTextColumn Header="Y Origin [mm]" Binding="{Binding Origin.Y, StringFormat={}{0:0.00}}" Width="150"/>
+                    <DataGridTemplateColumn Header="Assigned" IsReadOnly="True" Width="100">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel HorizontalAlignment="Center">

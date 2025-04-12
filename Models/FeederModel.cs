@@ -58,7 +58,7 @@ namespace Picky8.Models
         public double TapeCapacity
         {
             get { return tapeCapacity; }
-            set { tapeCapacity = value; OnPropertyChanged(nameof(TapeCapacity)); }
+            set { tapeCapacity = value; OnPropertyChanged(nameof(TapeCapacity)); OnPropertyChanged(nameof(State)); }
         }
 
         private double partOffset = Constants.FEEDER_DEFAULT_PART_OFFSET;
@@ -94,7 +94,7 @@ namespace Picky8.Models
         public string QRCode
         {
             get { return qrCode; }
-            set { qrCode = value; OnPropertyChanged(nameof(QRCode)); }
+            set { qrCode = value; OnPropertyChanged(nameof(QRCode)); OnPropertyChanged(nameof(State)); }
         }
 
         public Point2d QRLocation { get; set; }
@@ -107,12 +107,11 @@ namespace Picky8.Models
             set { driveOffset = value; OnPropertyChanged(nameof(DriveOffset)); }
         }
 
-
         private PickToolModel pickTool;
         public PickToolModel PickTool
         {
             get { return pickTool; }
-            set { pickTool = value; OnPropertyChanged(nameof(PickTool)); }
+            set { pickTool = value; OnPropertyChanged(nameof(PickTool)); OnPropertyChanged(nameof(State)); }
         }
 
         private CameraSettings captureSettings = new CameraSettings();
@@ -122,6 +121,11 @@ namespace Picky8.Models
             set { captureSettings = value; OnPropertyChanged(nameof(captureSettings)); }
         }
 
+        public State State
+        {
+            get { return getCurrentFeederState(); }
+        } 
+
         public FeederModel()
         {
             part = new PartModel();
@@ -130,6 +134,13 @@ namespace Picky8.Models
         public FeederModel(PartModel _part)
         {
             part = _part;
+        }
+
+        public State getCurrentFeederState()
+        {
+            if (!string.IsNullOrEmpty(PickTool?.Description) && TapeCapacity > 0 && !string.IsNullOrEmpty(QRCode)) 
+                return State.Ready;
+            return State.NotReady;
         }
         
         public void Rename()

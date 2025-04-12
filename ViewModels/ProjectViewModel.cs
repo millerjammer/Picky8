@@ -33,12 +33,7 @@ namespace Picky8.ViewModels
         public string Name { get; set; }
         public ObservableCollection<PickToolModel> Items { get; set; }
     }
-
-    public class BoardCategory
-    {
-        public string Name { get; set; }
-    }
-
+    
     public class UnassignedCategory
     {
         public string Name { get; set; }
@@ -92,7 +87,6 @@ namespace Picky8.ViewModels
         public ProjectModel project { get; set; }
         public MachineModel machine { get; set; }
 
-        BoardCategory boardCategory { get; set; }
         CassetteCategory cassettesCategory { get; set; }
         ToolCategory toolsCategory { get; set; }
         UnassignedCategory unassignedCategory { get; set; }
@@ -109,13 +103,12 @@ namespace Picky8.ViewModels
             boardView = new BoardView();
 
             // Create Categories
-            boardCategory = new BoardCategory { Name = project.Board.Name };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = project.Cassettes };
             toolsCategory = new ToolCategory { Name = "Tools", Items = project.Tools };
             unassignedCategory = new UnassignedCategory { Name = "Unassigned", Items = project.Unassigned };
 
             // Store everything inside the observable collection
-            Projects = new ObservableCollection<object> { project, boardCategory, toolsCategory, cassettesCategory, unassignedCategory };
+            Projects = new ObservableCollection<object> { project, toolsCategory, cassettesCategory, unassignedCategory };
         }
 
         public ICommand RemoveFeederCommand => new RelayCommand(RemoveFeeder);
@@ -123,7 +116,6 @@ namespace Picky8.ViewModels
         {
             if (parameter is FeederModel feederToRemove)
             {
-                var project = ProjectModel.Instance;
                 // Search the unassigned and display a dialog if it's gonna be deleted
                 if (project.Unassigned.Contains(feederToRemove))
                 {
@@ -264,11 +256,14 @@ namespace Picky8.ViewModels
             {
                 CurrentView = PickListView;
             }
-            else if (SelectedItem is BoardCategory)
+            else if(SelectedItem is string str)
             {
-                Debug.WriteLine("board");
-                CurrentView = new BoardView();
+                if (str.Contains("Board:"))
+                    CurrentView = new BoardView();
+                else if (str.Contains("Pick List:"))
+                    CurrentView = new PickListView(this);
             }
+           
             else if (SelectedItem is PickToolModel pickToolModel)
             {
                 Debug.WriteLine("tool");

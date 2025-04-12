@@ -87,13 +87,18 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand VerifyCassetteCommand => new RelayCommand(VerifyCassette);
+        private void VerifyCassette()
+        {
+           
+        }
+
         public ICommand GoToCassetteCommand => new RelayCommand(GoToCassette);
         private void GoToCassette()
         {
             AreaDefinition qrArea = Machine.Settings.GetArea(Constants.AREA_FEEDER_QR_NAME);
             Machine.downCamera.Settings = qrArea.ImageSettings.Clone();
             Machine.Messages.Add(GCommand.G_SetPosition(Constants.TRAVEL_LIMIT_X_MM, qrArea.Center.Y, 0, 0, 0));
-
         }
 
         public ICommand AddCassetteCommand { get { return new RelayCommand(AddCassette); } }

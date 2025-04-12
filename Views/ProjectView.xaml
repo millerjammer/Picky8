@@ -52,89 +52,91 @@
         <!-- First Column Content -->
         <Grid Grid.Column="0" >
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-
-            <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}" >
-                <TreeView.Resources>
-                    <!-- Cassette Category Display -->
-                    <HierarchicalDataTemplate DataType="{x:Type vm:CassetteCategory}" ItemsSource="{Binding Items}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
-                            <StackPanel.ContextMenu>
-                                <StaticResource ResourceKey="CassetteContextMenu" />
-                            </StackPanel.ContextMenu>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
-                   
-                    <!-- Cassettes -->
-                    <HierarchicalDataTemplate DataType="{x:Type local:CassetteModel}" ItemsSource="{Binding Feeders}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
-                            <StackPanel.ContextMenu>
-                                <StaticResource ResourceKey="CassetteContextMenu" />
-                            </StackPanel.ContextMenu>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
-
-                    <!-- Feeders -->
-                    <HierarchicalDataTemplate DataType="{x:Type local:FeederModel}">
-                        <StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}">
+                    <TreeView.Resources>
+                        <!-- Cassette Category Display -->
+                        <HierarchicalDataTemplate DataType="{x:Type vm:CassetteCategory}" ItemsSource="{Binding Items}">
                             <StackPanel>
-                                <TextBlock Text="{Binding Part.Description}" />
-                                <TextBlock Text="{Binding Part.Footprint}" FontSize="11" Foreground="LightGray"/>
+                                <TextBlock Text="{Binding Name}" />
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="CassetteContextMenu" />
+                                </StackPanel.ContextMenu>
                             </StackPanel>
-                            <StackPanel.ContextMenu>
-                                <StaticResource ResourceKey="FeederContextMenu" />
-                            </StackPanel.ContextMenu>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
+                        </HierarchicalDataTemplate>
 
-                    <!-- Top Level Item -->
-                    <HierarchicalDataTemplate x:Name="Project" DataType="{x:Type local:ProjectModel}" >
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="Bold" />
-                            <TextBlock Text="{Binding PickListFileName}" TextWrapping="Wrap" Width="300"/>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
-                                     
-                    <!-- Tool Category Display -->
-                    <HierarchicalDataTemplate DataType="{x:Type vm:ToolCategory}" ItemsSource="{Binding Items}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
+                        <!-- Cassettes -->
+                        <HierarchicalDataTemplate DataType="{x:Type local:CassetteModel}" ItemsSource="{Binding Feeders}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="CassetteContextMenu" />
+                                </StackPanel.ContextMenu>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
 
-                    <!-- Unassigned Category Display -->
-                    <HierarchicalDataTemplate DataType="{x:Type vm:UnassignedCategory}" ItemsSource="{Binding Items}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
-                            <StackPanel.ContextMenu>
-                                <StaticResource ResourceKey="FeederContextMenu" />
-                            </StackPanel.ContextMenu>
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
+                        <!-- Feeders -->
+                        <HierarchicalDataTemplate DataType="{x:Type local:FeederModel}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}"/>
+                                <StackPanel Orientation="Vertical">
+                                    <TextBlock Text="{Binding Part.Description}" />
+                                    <TextBlock Text="{Binding Part.Footprint}" FontSize="11" Foreground="LightGray"/>
+                                </StackPanel>
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="FeederContextMenu" />
+                                </StackPanel.ContextMenu>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
 
-                    <!-- Board Category Display -->
-                    <HierarchicalDataTemplate DataType="{x:Type vm:BoardCategory}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" />
-                        </StackPanel>
-                    </HierarchicalDataTemplate>
+                        <!-- Project Category Display -->
+                        <HierarchicalDataTemplate DataType="{x:Type local:ProjectModel}" ItemsSource="{Binding Items}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
 
-                    <!-- Pick Tools -->
-                    <DataTemplate DataType="{x:Type local:PickToolModel}" >
-                        <StackPanel>
-                            <TextBlock Text="{Binding Description}" />
-                            <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}" />
-                            <StackPanel.ContextMenu>
-                                <StaticResource ResourceKey="ToolContextMenu" />
-                            </StackPanel.ContextMenu>
-                        </StackPanel>
-                    </DataTemplate>
-                </TreeView.Resources>
-            </TreeView>
+                        <!-- Add this for the string children (Items) -->
+                        <HierarchicalDataTemplate DataType="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="300" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+
+                        <!-- Tool Category Display -->
+                        <HierarchicalDataTemplate DataType="{x:Type vm:ToolCategory}" ItemsSource="{Binding Items}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+
+                        <!-- Unassigned Category Display -->
+                        <HierarchicalDataTemplate DataType="{x:Type vm:UnassignedCategory}" ItemsSource="{Binding Items}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" />
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="FeederContextMenu" />
+                                </StackPanel.ContextMenu>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+
+                        <!-- Pick Tools -->
+                        <DataTemplate DataType="{x:Type local:PickToolModel}" >
+                            <StackPanel>
+                                <TextBlock Text="{Binding Description}" />
+                                <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}" />
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="ToolContextMenu" />
+                                </StackPanel.ContextMenu>
+                            </StackPanel>
+                        </DataTemplate>
+                    </TreeView.Resources>
+                </TreeView>
+            </ScrollViewer>
         </Grid>
 
         <!-- First GridSplitter -->

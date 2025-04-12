@@ -10,22 +10,24 @@ namespace Picky8
     /*------------------------------------------------------------------------------
     * This command will capture QR codes, check to see if a feeder with that qr code
     * exists in the cassette.  If not, this command will search for it in the unassigned 
-    * feeder collection and move it to the cassette.  If if is not found in the folder it will 
+    * feeder collection and move it to the cassette.  If it is not found in the folder it will 
     * create a new feeder and add it to the cassette. 
     *-------------------------------------------------------------------------------*/
     {
         public MachineModel machine;
         public MachineMessage msg;
         public CassetteModel cassette;
+        public bool addNotFound;
         int debounce;
                 
-        public AssignFeedersCommand(CassetteModel _cassette)
+        public AssignFeedersCommand(CassetteModel _cassette, bool _addNotFound = true)
         {
             machine = MachineModel.Instance;
             cassette = _cassette;
             msg = new MachineMessage();
             msg.messageCommand = this;
-            msg.cmd = Encoding.ASCII.GetBytes("J102 Assign Feeders\n");
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Assign/Verify Feeders\n");
+            addNotFound = _addNotFound;
             debounce = 0;
         }
 

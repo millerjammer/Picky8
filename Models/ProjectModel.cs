@@ -12,7 +12,7 @@ using static Picky8.Models.PickToolModel;
 
 namespace Picky8.Models
 {
-    
+
     public class ProjectModel : INotifyPropertyChanged
     {
 
@@ -48,12 +48,12 @@ namespace Picky8.Models
         public string PickListFileName
         {
             get { return pickListFileName; }
-            set { pickListFileName = value; OnPropertyChanged(nameof(PickListFileName)); }
+            set { pickListFileName = value; OnPropertyChanged(nameof(PickListFileName)); OnPropertyChanged(nameof(Items)); }
         }
 
         private ObservableCollection<CassetteModel> cassettes;
-        public ObservableCollection<CassetteModel> Cassettes 
-        { 
+        public ObservableCollection<CassetteModel> Cassettes
+        {
             get { return cassettes; }
             set { cassettes = value; OnPropertyChanged(nameof(Cassettes)); }
         }
@@ -72,11 +72,11 @@ namespace Picky8.Models
             set { pickList = value; OnPropertyChanged(nameof(PickList)); }
         }
 
-        private BoardModel board;
+        private BoardModel board = new BoardModel();
         public BoardModel Board
         {
             get { return board; }
-            set { board = value; OnPropertyChanged(nameof(Board));  }
+            set { board = value; OnPropertyChanged(nameof(Board)); }
         }
 
         private ObservableCollection<PickToolModel> tools = new ObservableCollection<PickToolModel>();
@@ -86,11 +86,22 @@ namespace Picky8.Models
             set { tools = value; OnPropertyChanged(nameof(Tools)); }
         }
 
+        public IEnumerable<string> Items
+        {
+            get
+            {
+                return new[]
+                {
+                    string.Format("Board: {0}", Board.Name),
+                    string.Format("Pick List: {0}", PickListFileName)
+                };
+            }
+        }
+
         private ProjectModel()
         {
             Name = "Untitled";
             PickListFileName = "none";
-            board = new BoardModel();
             unassigned = new ObservableCollection<FeederModel>();
             cassettes = new ObservableCollection<CassetteModel>();
         }
@@ -128,10 +139,10 @@ namespace Picky8.Models
                     foreach (var feeder in cassette.Feeders) {
                         // Manually set a combo box because the object reference is different on load
                         feeder.PickTool = this.Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
+                        // Set State as unknown
                     }
                 }
-            
-                               
+                            
                 
                 // Notify UI if ProjectModel implements INotifyPropertyChanged
                 this.OnPropertyChanged(nameof(this.Name));
@@ -140,6 +151,7 @@ namespace Picky8.Models
                 this.OnPropertyChanged(nameof(this.Cassettes));
                 this.OnPropertyChanged(nameof(this.PickList));
                 this.OnPropertyChanged(nameof(this.Board));
+                OnPropertyChanged(nameof(Items));
 
                 return true;
             }
