@@ -1,0 +1,53 @@
+﻿<UserControl x:Class="Picky8.Views.CamerasView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Picky8.Views"
+        mc:Ignorable="d">
+    <Border CornerRadius="10" Background="#222222" Margin="0 0 0 0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+            </Grid>
+          
+
+            <TabControl Grid.Column="1" Margin="5,10,15,15">
+                <!-- Down Camera Tab -->
+                <TabItem Header="Down Camera">
+                    <DockPanel LastChildFill="True">
+                        <!-- Ribbon content -->
+                        <ContentPresenter x:Name="downImageControl"
+                              DockPanel.Dock="Bottom"
+                              Margin="0,0,0,5" />
+
+                        <!-- Image view content -->
+                        <ContentPresenter x:Name="downCam" />
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Up Camera Tab -->
+                <TabItem Header="Up Camera">
+                    <DockPanel LastChildFill="True">
+                        <!-- Ribbon content -->
+                        <ContentPresenter x:Name="upImageControl"
+                              DockPanel.Dock="Top"
+                              Margin="0,0,0,5" />
+
+                        <!-- Image view content -->
+                        <ContentPresenter x:Name="upCam" />
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+
+        </Grid>
+    </Border>
+</UserControl>

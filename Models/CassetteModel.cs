@@ -3,12 +3,10 @@ using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.IO;
-using System.Windows.Input;
-using System.Diagnostics;
 using Picky8.ViewModels;
 using Picky8.Dialogs;
 using System.Windows;
+using Picky8.Utilities;
 
 namespace Picky8.Models
 {
@@ -48,9 +46,11 @@ namespace Picky8.Models
             set { feeders = value; OnPropertyChanged(nameof(Feeders)); }
         }
 
-        public State State
+        public StateFactory state;
+        public StateFactory State
         {
-            get { return getCurrentCassetteState(); }
+            get { return state; }
+            set { state = value; OnPropertyChanged(nameof(State)); }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -90,18 +90,20 @@ namespace Picky8.Models
             if (e.PropertyName == nameof(FeederModel.State))
             {
                 // Trigger GUI to update
-                OnPropertyChanged(nameof(State));
+                State = getCurrentCassetteState();
             }
         }
 
-        public State getCurrentCassetteState()
+        private StateFactory getCurrentCassetteState()
         {
+            if (Feeders.Count == 0)
+                return StateFactory.CreateNotReady();
             foreach (var feeder in Feeders)
             {
-                if(feeder.State != State.Ready)
-                    return State.NotReady;
+                if (!feeder.State.IsEqual(feeder.State, StateFactory.CreateReady()))
+                    return StateFactory.CreateNotReady();
             }
-            return State.Ready;
+            return StateFactory.CreateReady();
         }
 
         public void Rename()

@@ -51,7 +51,7 @@ namespace Picky8.Models
             set { placement = value; OnPropertyChanged(nameof(Placement)); }
         }
 
-        private bool isQueued;
+        private bool isQueued = false;
         public bool IsQueued
         {
             get { return isQueued; }
@@ -102,7 +102,8 @@ namespace Picky8.Models
                         }
                     }
                 }
-
+                // If Part is unassigned it cannot be queued
+                IsQueued = false;
                 return false;
             }
         }

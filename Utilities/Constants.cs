@@ -3,7 +3,7 @@ using DirectShowLib.BDA;
 
 namespace Picky8
 {
-   
+
     internal class Constants
     {
         /* Camera SettingsUpper - Select one */
@@ -29,15 +29,15 @@ namespace Picky8
         public static double TOOL_ORIGIN_Y = 62.80;
         public static double TOOL_ORIGIN_Y_PITCH = 25.4;
         public static double TOOL_ORIGIN_Z = 37.00;
-        public static int    TOOL_DETECTOR_P1 = 100;
+        public static int TOOL_DETECTOR_P1 = 100;
         public static double TOOL_DETECTOR_P2 = 0.65;
-        public static int    TOOL_COUNT = 4;
+        public static int TOOL_COUNT = 4;
         public static double TOOL_CENTER_RADIUS_MILS = 80;
         public static double TOOL_LENGTH_MM = 28.575;
 
         /* Feeder */
         public static double TAPE_DISTANCE_TO_TIME_MULTIPLIER = 50;
-        public static int    FEEDER_MAX_PER_CASSETTE = 28;
+        public static int FEEDER_MAX_PER_CASSETTE = 28;
         public static double PICK_TERMINAL_TRAVEL = 3.0;
         public static double FEEDER_DEFAULT_WIDTH_MM = 12.5;
         public static double FEEDER_DEFAULT_PART_OFFSET = 3.5;
@@ -46,7 +46,7 @@ namespace Picky8
         /* GUI */
         public static string PAUSE_ICON = "\uF8AE";
         public static string PLAY_ICON = "\uF5B0";
-           
+
         /* Camera Messages */
         public static int FOCUS_FEEDER_QR_CODE = 461;
         public static int FOCUS_FEEDER_PART = 481;
@@ -113,13 +113,13 @@ namespace Picky8
 
         /* Physical constants beyond where we can probe */
         public static double ZOFFSET_CAL_PAD_TO_FEEDER_TAPE = 11.4;  //Temp!!!! TODO replace with measurement and focus and all that
-       
+
         /* Serial Port */
         public static int MAX_BUFFER_SIZE = 4096;
         public static int QUEUE_SERVICE_INTERVAL = 100;     //100mS
         public static int OPEN_PORT_INTERVAL = 3000;        //2 Sec
-        public static string SERIAL_PORT = "COM12";  
-        
+        public static string SERIAL_PORT = "COM12";
+
         /* Constants */
         public static double MIL_TO_MM = 0.0254;
 
@@ -136,32 +136,7 @@ namespace Picky8
         public static string PROJECT_EXT = ".prj";
 
         public static int DOWN_CAMERA_INDEX = 0;
+        public static int UP_CAMERA_INDEX = 2;
 
-    }
-
-    public class State
-    {
-        public string Name { get; }
-        public string Color { get; }
-        public int Id { get; }
-               
-        protected State(int id, string name, string color)
-        {
-            Id = id;
-            Name = name;
-            Color = color ;
-        }
-
-        public static readonly State Unknown = new(0, "Unknown", "LightGray");
-        public static readonly State NotReady = new(1, "Not Ready", "LightOrange");
-        public static readonly State Pending = new(2, "Pending", "LightYellow");
-        public static readonly State Ready = new(3, "Ready", "LightGreen");
-        public static readonly State Error = new(4, "Error", "IndianRed");
-        
-        public override string ToString() => Name;
-        
-        public static IEnumerable<State> List() => new[] { Unknown, NotReady, Pending, Ready, Error };
-        public static State FromName(string name) => List().FirstOrDefault(s => s.Name == name);
-        public static State FromId(int id) => List().FirstOrDefault(s => s.Id == id);
     }
 }

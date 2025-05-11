@@ -96,7 +96,7 @@ namespace Picky8
 
             //Capture = new CameraDSInit(2592, 1944, 15);
 
-            Capture = new VideoCapture(Constants.DOWN_CAMERA_INDEX, VideoCaptureAPIs.DSHOW); // This is what AMCap uses - problems? verify AMCap works
+            Capture = new VideoCapture(cameraIndex, VideoCaptureAPIs.DSHOW); // This is what AMCap uses - problems? verify AMCap works
 
             if (Capture.IsOpened())
             {

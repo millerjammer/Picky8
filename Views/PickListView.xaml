@@ -6,7 +6,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:local="clr-namespace:Picky8.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             >
 
     <UserControl.Resources>
         <ContextMenu x:Key="PickListPartContextMenu">
@@ -27,7 +27,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <TextBlock  Grid.Row="0" Text="Pick List" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
-            <DataGrid x:Name="PickListGrid" Grid.Column="2" Grid.Row="1" ItemsSource="{Binding project.PickList, Mode=OneWay}" GridLinesVisibility="Vertical" AutoGenerateColumns="False" SelectionMode="Extended" IsReadOnly="True" SelectionUnit="FullRow" >
+            <DataGrid x:Name="PickListGrid" Grid.Column="2" Grid.Row="1" ItemsSource="{Binding project.PickList, Mode=TwoWay}" GridLinesVisibility="Vertical" AutoGenerateColumns="False" SelectionMode="Extended" IsReadOnly="True" SelectionUnit="FullRow" ColumnWidth="Auto">
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Setter Property="ContextMenu" Value="{StaticResource PickListPartContextMenu}" />
@@ -49,8 +49,8 @@
                 </DataGrid.RowStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
-                    <DataGridTextColumn Header="Footprint" Binding="{Binding Footprint}" />
+                    <DataGridTextColumn Header="Description" Binding="{Binding Description}" MaxWidth="350" Width="350"/>
+                    <DataGridTextColumn Header="Footprint" Binding="{Binding Footprint}" MaxWidth="350" Width="350"/>
                     <DataGridTextColumn Header="Designator" Binding="{Binding Designator}" Width="100" />
                     <DataGridTextColumn Header="X Position" Binding="{Binding Placement.X}" />
                     <DataGridTextColumn Header="Y Position" Binding="{Binding Placement.Y}" />
@@ -71,7 +71,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn IsReadOnly="False" Width="150">
+                    <DataGridTemplateColumn IsReadOnly="False" Width="100">
                         <DataGridTemplateColumn.Header>
                             <TextBlock Text="Queued"
                                        TextWrapping="Wrap"
@@ -82,7 +82,8 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel HorizontalAlignment="Center">
-                                    <CheckBox IsChecked="{Binding IsQueued, Mode=TwoWay}" />
+                                    <!-- Assign UpdateSourceTripper to override inherited notification (none - read only) -->
+                                    <CheckBox IsEnabled="{Binding IsAssigned}" IsChecked="{Binding IsQueued, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

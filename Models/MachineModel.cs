@@ -47,6 +47,7 @@ namespace Picky8
 
         /* Cameras */
         public CameraModel downCamera { get; set; }
+        public CameraModel upCamera { get; set; }
 
         /* Tool Installed */
         private PickToolModel attachedTool;
@@ -249,6 +250,7 @@ namespace Picky8
                                              
             
             downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
+            upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
 
 
             appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);

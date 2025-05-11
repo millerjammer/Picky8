@@ -25,7 +25,7 @@
 
         <ContextMenu x:Key="CassetteContextMenu">
             <MenuItem Header="Cassette Options" IsEnabled="False" FontWeight="Bold"/>
-            
+
             <MenuItem Header="Remove" Command="{Binding DataContext.RemoveCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" IsEnabled="{Binding Feeders.Count, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
             <MenuItem Header="Export" Command="{Binding DataContext.ExportCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Cassette" />
             <MenuItem Header="Rename" Command="{Binding DataContext.RenameCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Cassette" />
@@ -93,19 +93,18 @@
                         </HierarchicalDataTemplate>
 
                         <!-- Project Category Display -->
-                        <HierarchicalDataTemplate DataType="{x:Type local:ProjectModel}" ItemsSource="{Binding Items}">
+                        <HierarchicalDataTemplate DataType="{x:Type vm:ProjectCategory}" ItemsSource="{Binding Items}">
                             <StackPanel>
                                 <TextBlock Text="{Binding Name}" />
                             </StackPanel>
                         </HierarchicalDataTemplate>
 
-                        <!-- Add this for the string children (Items) -->
-                        <HierarchicalDataTemplate DataType="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                        <DataTemplate DataType="{x:Type local:ProjectStatusItem}" >
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
-                                <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="300" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300"/>
                             </StackPanel>
-                        </HierarchicalDataTemplate>
+                        </DataTemplate>
 
                         <!-- Tool Category Display -->
                         <HierarchicalDataTemplate DataType="{x:Type vm:ToolCategory}" ItemsSource="{Binding Items}">
@@ -113,17 +112,7 @@
                                 <TextBlock Text="{Binding Name}" />
                             </StackPanel>
                         </HierarchicalDataTemplate>
-
-                        <!-- Unassigned Category Display -->
-                        <HierarchicalDataTemplate DataType="{x:Type vm:UnassignedCategory}" ItemsSource="{Binding Items}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}" />
-                                <StackPanel.ContextMenu>
-                                    <StaticResource ResourceKey="FeederContextMenu" />
-                                </StackPanel.ContextMenu>
-                            </StackPanel>
-                        </HierarchicalDataTemplate>
-
+                        
                         <!-- Pick Tools -->
                         <DataTemplate DataType="{x:Type local:PickToolModel}" >
                             <StackPanel>
@@ -134,6 +123,25 @@
                                 </StackPanel.ContextMenu>
                             </StackPanel>
                         </DataTemplate>
+                        
+                        <!-- Unassigned Category Display -->
+                        <HierarchicalDataTemplate DataType="{x:Type vm:UnassignedCategory}" ItemsSource="{Binding Items}">
+                            <StackPanel>
+                                <TextBlock>
+                                    <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0} ({1})">
+                                            <Binding Path="Name" />
+                                            <Binding Path="Items.Count" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                                <StackPanel.ContextMenu>
+                                    <StaticResource ResourceKey="FeederContextMenu" />
+                                </StackPanel.ContextMenu>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+
+
                     </TreeView.Resources>
                 </TreeView>
             </ScrollViewer>

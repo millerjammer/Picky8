@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     mc:Ignorable="d"
-    Height="1000" Width="1600" ResizeMode="CanResize"
+    Height="1000" Width="1700" ResizeMode="CanResize"
     WindowStyle="ToolWindow" WindowStartupLocation="CenterScreen" Background="Transparent">
 
     <!-- Custom WindowChrome -->

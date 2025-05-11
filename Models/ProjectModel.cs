@@ -3,15 +3,21 @@ using Picky8.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.Serialization;
 using static Picky8.Models.PickToolModel;
+using Picky8.Utilities;
+using System.Security.Cryptography;
+using OpenCvSharp.Dnn;
 
 
 namespace Picky8.Models
 {
+
+   
 
     public class ProjectModel : INotifyPropertyChanged
     {
@@ -48,7 +54,7 @@ namespace Picky8.Models
         public string PickListFileName
         {
             get { return pickListFileName; }
-            set { pickListFileName = value; OnPropertyChanged(nameof(PickListFileName)); OnPropertyChanged(nameof(Items)); }
+            set { pickListFileName = value; OnPropertyChanged(nameof(PickListFileName)); }
         }
 
         private ObservableCollection<CassetteModel> cassettes;
@@ -86,17 +92,13 @@ namespace Picky8.Models
             set { tools = value; OnPropertyChanged(nameof(Tools)); }
         }
 
-        public IEnumerable<string> Items
+        private ObservableCollection<ProjectStatusItem> projectStatus;
+        public ObservableCollection<ProjectStatusItem> ProjectStatus
         {
-            get
-            {
-                return new[]
-                {
-                    string.Format("Board: {0}", Board.Name),
-                    string.Format("Pick List: {0}", PickListFileName)
-                };
-            }
+            get { return projectStatus; }
+            set { projectStatus = value; OnPropertyChanged(nameof(ProjectStatus)); }
         }
+                   
 
         private ProjectModel()
         {
@@ -104,63 +106,67 @@ namespace Picky8.Models
             PickListFileName = "none";
             unassigned = new ObservableCollection<FeederModel>();
             cassettes = new ObservableCollection<CassetteModel>();
+            projectStatus = new ObservableCollection<ProjectStatusItem>();
+            
+            // Create Project Specific Items
+            projectStatus.Add(new ProjectStatusItem
+            {
+                Text = $"Board: {Board.Name}",
+                State = StateFactory.CreateNotReady()
+            });
+            projectStatus.Add(new ProjectStatusItem
+            {
+                Text = $"Pick List: {PickListFileName}",
+                State = StateFactory.CreateNotReady()
+            });
+
+            PickList.CollectionChanged += PickList_CollectionChanged;
         }
 
+       
+
+        private void PickList_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            // Unsubscribe from old
+            if (e.OldItems != null)
+            {
+                foreach (PartModel oldPart in e.OldItems)
+                    oldPart.PropertyChanged -= PickListPart_PropertyChanged;
+            }
+
+            // Subscribe to new
+            if (e.NewItems != null)
+            {
+                foreach (PartModel newPart in e.NewItems)
+                {
+                    newPart.PropertyChanged += PickListPart_PropertyChanged;
+                }
+            }
+            // Raise State changed in case collection update affects it
+            OnPropertyChanged(nameof(Board));
+        }
+
+        private void PickListPart_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // When part's queued state changed fire
+            if (e.PropertyName == nameof(PartModel.IsQueued))
+            {
+                ProjectStatus.ElementAt(1).State = Board.GetBoardPlacementStatus(PickList);
+            }
+        }
+        
         public void CloseProject()
         {
             this.Name = null;
             this.Path = null;
-            this.PickListFileName = null;
+            this.PickListFileName = "none";
             this.PickList.Clear();
             this.Tools.Clear();
             this.Cassettes.Clear();
+            this.ProjectStatus.Clear();
         }
 
-        public bool SetProject(ProjectModel loadedProject)
-        {
-            try
-            {
-                // Copy properties instead of replacing the instance
-                this.Name = loadedProject.Name;
-                this.Path = loadedProject.Path;
-                this.PickListFileName = loadedProject.PickListFileName;
-                this.PickList = loadedProject.PickList;
-                this.Board = loadedProject.Board;
-                this.Tools.Clear();
-                foreach (var tool in loadedProject.Tools)
-                {
-                    tool.State = TipStates.UNKNOWN;
-                    this.Tools.Add(tool);
-                }
-                this.Cassettes.Clear();
-                foreach (var cassette in loadedProject.Cassettes)
-                {
-                    this.Cassettes.Add(cassette);
-                    foreach (var feeder in cassette.Feeders) {
-                        // Manually set a combo box because the object reference is different on load
-                        feeder.PickTool = this.Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
-                        // Set State as unknown
-                    }
-                }
-                            
                 
-                // Notify UI if ProjectModel implements INotifyPropertyChanged
-                this.OnPropertyChanged(nameof(this.Name));
-                this.OnPropertyChanged(nameof(this.PickListFileName));
-                this.OnPropertyChanged(nameof(this.Tools));
-                this.OnPropertyChanged(nameof(this.Cassettes));
-                this.OnPropertyChanged(nameof(this.PickList));
-                this.OnPropertyChanged(nameof(this.Board));
-                OnPropertyChanged(nameof(Items));
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                return false;
-            }
-        }
-
         public void ImportPickNPlace()
         {
             bool isBody = false;
@@ -176,6 +182,7 @@ namespace Picky8.Models
             if (openFileDialog.ShowDialog() == true)
             {
                 PickListFileName = openFileDialog.FileName;
+                projectStatus[1].Text = $"Pick List: {PickListFileName}";  //TODO Fix this so it automatically notifies
                 var lines = File.ReadAllLines(openFileDialog.FileName);
                 for (int i = 0; i < lines.Length; i++)
                 {

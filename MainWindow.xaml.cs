@@ -41,7 +41,6 @@ namespace Picky8
         private TabItemViewModel detachedTabVM;
 
         /* Views */
-        private CameraView cameraView;
         private ProjectView projectView;
         private PickToolView toolsView;
         private CalibrationView calView;
@@ -57,6 +56,7 @@ namespace Picky8
         private CalibrationTab calTab;
         private MessageTab messageTab;
         private SettingsTab settingsTab;
+        private CamerasView camerasView;
 
 
         private SecondaryWindow secondaryWindow;
@@ -85,11 +85,11 @@ namespace Picky8
             projectView = new ProjectView();
             calView = new CalibrationView();
             machineTab = new MachineTab();
-            cameraView = new CameraView(machine.downCamera);
             toolsTab = new ToolsTab();
             partsTab = new PartsTab();
             calTab = new CalibrationTab();
             messageTab = new MessageTab();
+            camerasView = new CamerasView();
             messageView = new MessageView();
 
             settingsView = new SettingsView(machine.Settings);
@@ -101,7 +101,7 @@ namespace Picky8
                 new TabItemViewModel { TabTitle = "Project", Tab = projectTab, View = projectView },
                 new TabItemViewModel { TabTitle = "Tools", Tab = toolsTab, View = projectView },
                 new TabItemViewModel { TabTitle = "Parts", Tab = partsTab, View = projectView },
-                new TabItemViewModel { TabTitle = "Machine", Tab = machineTab, View = cameraView },
+                new TabItemViewModel { TabTitle = "Machine", Tab = machineTab, View = camerasView},
                 new TabItemViewModel { TabTitle = "Messages", Tab = messageTab, View = messageView },
                 new TabItemViewModel { TabTitle = "Calibration", Tab = calTab, View = calView },
                 new TabItemViewModel { TabTitle = "Settings", Tab = settingsTab, View = settingsView }
@@ -168,19 +168,19 @@ namespace Picky8
             // Create the secondary window
             secondaryWindow = new SecondaryWindow(this);
 
-            // Create an Image tab
-            imageTab = new ImageTab(cameraView.cameraVM);
-            TabItem imageTabItem = new TabItem();
-            imageTabItem.Header = "Imager";
-            imageTabItem.Content = imageTab;
-            secondaryWindow.AddTab(imageTabItem);
+            // Create an Image tabs
+            //imageTab = new ImageTab(cameraView.cameraVM);
+            //TabItem imageTabItem = new TabItem();
+            //imageTabItem.Header = "Imager";
+            //imageTabItem.Content = imageTab;
+            //secondaryWindow.AddTab(imageTabItem);
 
             // Add the tab to the secondary window's TabControl
             TabItem machineTabItem = new TabItem();
             machineTabItem.Header = "Machine";
             machineTabItem.Content = machineTab;
             secondaryWindow.AddTab(machineTabItem);
-            secondaryWindow.SecondaryLiveView.Children.Add(cameraView);
+            secondaryWindow.SecondaryLiveView.Children.Add(camerasView);
 
             // Show the secondary window
             secondaryWindow.Show();

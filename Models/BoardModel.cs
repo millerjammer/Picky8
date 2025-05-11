@@ -1,4 +1,6 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using Picky8.Utilities;
 
 
 namespace Picky8.Models
@@ -26,38 +28,39 @@ namespace Picky8.Models
             get { return thickness; }
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
-
-        public State State
-        {
-            get { return getCurrentBoardState(); }
-        }
-
+                
         public BoardModel()
         {
-            
         }
 
-        public State getCurrentBoardState()
-        {
+        public StateFactory GetBoardPlacementStatus(ObservableCollection<PartModel> pickList)
+        {            
             MachineModel machine = MachineModel.Instance;
-            ProjectModel project = ProjectModel.Instance;
-            
-            foreach (var part in project.PickList)
+
+            int count = 0;           
+            foreach (var part in pickList)
             {
                 var area = machine.Settings.GetArea(Constants.AREA_FEEDER_QR_NAME);
                 if (part.IsQueued)
                 {
+                    // You can't place a part that doesn't have a feeder
+                    if(part.IsAssigned == false)
+                        return StateFactory.CreateError();
+                    count++;
+                    // Check that component can be placed
                     if ((part.Placement.X * Constants.MIL_TO_MM) + Origin.X > Constants.TRAVEL_LIMIT_X_MM)
-                        return State.Error;
+                        return StateFactory.CreateError();
                     if ((part.Placement.X * Constants.MIL_TO_MM) + Origin.X < 0)
-                        return State.Error;
+                        return StateFactory.CreateError();
                     if ((part.Placement.Y * Constants.MIL_TO_MM) + Origin.Y > area.Bounds.Y)
-                        return State.Error;
+                        return  StateFactory.CreateError();
                     if ((part.Placement.Y * Constants.MIL_TO_MM) + Origin.Y < 0)
-                        return State.Error;
+                        return StateFactory.CreateError();
                 }
             }
-            return State.Ready;
+            if (count == 0 || pickList.Count == 0)
+                return StateFactory.CreateNotReady();
+            return StateFactory.CreateReady();
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

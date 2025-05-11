@@ -18,6 +18,7 @@ using System.Windows.Controls;
 using System.Collections.Specialized;
 using Picky8.Views;
 using Picky8.Dialogs;
+using System.Windows.Media;
 
 
 namespace Picky8.ViewModels
@@ -39,9 +40,19 @@ namespace Picky8.ViewModels
         public string Name { get; set; }
         public ObservableCollection<FeederModel> Items { get; set; }
     }
+       
+    public class ProjectCategory
+    {
+        public string Name { get; set; }
+        public ObservableCollection<ProjectStatusItem> Items { get; set; }
+    }
+          
 
     public class ProjectViewModel : INotifyPropertyChanged
     {
+        public ProjectModel project { get; set; }
+        public MachineModel machine { get; set; }
+
         private object selectedItem;
         public object SelectedItem
         {
@@ -84,12 +95,11 @@ namespace Picky8.ViewModels
             set { feederView = value; OnPropertyChanged(nameof(FeederView)); }
         }
 
-        public ProjectModel project { get; set; }
-        public MachineModel machine { get; set; }
-
+        ProjectCategory projectCategory { get; set; }
         CassetteCategory cassettesCategory { get; set; }
         ToolCategory toolsCategory { get; set; }
         UnassignedCategory unassignedCategory { get; set; }
+
 
         public ObservableCollection<object> Projects { get; set; }
 
@@ -103,12 +113,13 @@ namespace Picky8.ViewModels
             boardView = new BoardView();
 
             // Create Categories
+            projectCategory = new ProjectCategory { Name = "Project", Items = project.ProjectStatus };
             cassettesCategory = new CassetteCategory { Name = "Cassettes", Items = project.Cassettes };
             toolsCategory = new ToolCategory { Name = "Tools", Items = project.Tools };
             unassignedCategory = new UnassignedCategory { Name = "Unassigned", Items = project.Unassigned };
 
             // Store everything inside the observable collection
-            Projects = new ObservableCollection<object> { project, toolsCategory, cassettesCategory, unassignedCategory };
+            Projects = new ObservableCollection<object> { projectCategory, toolsCategory, cassettesCategory, unassignedCategory };
         }
 
         public ICommand RemoveFeederCommand => new RelayCommand(RemoveFeeder);
@@ -252,16 +263,12 @@ namespace Picky8.ViewModels
         {
             machine.SelectedCassette = null;
 
-            if (SelectedItem is ProjectModel)
+            if (SelectedItem is ProjectStatusItem item)
             {
-                CurrentView = PickListView;
-            }
-            else if(SelectedItem is string str)
-            {
-                if (str.Contains("Board:"))
+                if (project.ProjectStatus.IndexOf(item) == 0)
                     CurrentView = new BoardView();
-                else if (str.Contains("Pick List:"))
-                    CurrentView = new PickListView(this);
+                else if (project.ProjectStatus.IndexOf(item) == 1)
+                    CurrentView = pickListView;// new PickListView(this);
             }
            
             else if (SelectedItem is PickToolModel pickToolModel)

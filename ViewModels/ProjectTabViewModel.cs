@@ -49,7 +49,6 @@ namespace Picky8
                     project.CloseProject();
                     project.Name = vm.InputTextField1;
                     project.Path = vm.InputTextField2 + System.IO.Path.DirectorySeparatorChar.ToString() + project.Name;
-                    project.PickListFileName = "none";
                     if (!Directory.Exists(project.Path))
                     {
                         Directory.CreateDirectory(project.Path);
@@ -76,16 +75,22 @@ namespace Picky8
                 var dialog = new ConfirmationDialog();
                 try
                 {
+                    ProjectModel project = ProjectModel.Instance;
+                    project.CloseProject();
                     // Read file content
                     string json = File.ReadAllText(openFileDialog.FileName);
-
                     // Deserialize JSON into ProjectModel instance
-                    ProjectModel project = ProjectModel.Instance;
-                    if (!project.SetProject(JsonConvert.DeserializeObject<ProjectModel>(json)))
+                    JsonConvert.PopulateObject(json, project);
+                    // Manually set Comboboxes
+                    foreach (var cassette in project.Cassettes)
                     {
-                        throw (new Exception("Application not compatible with the loaded project."));
+                        foreach (var feeder in cassette.Feeders)
+                        {
+                            // Manually set a combo box because the object reference is different on load
+                            feeder.PickTool = project.Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
+                        }
                     }
-                                                           
+                    
                     dialog.DataContext = new DialogViewModel
                     {
                         Title = "Success",

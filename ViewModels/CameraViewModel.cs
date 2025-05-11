@@ -152,13 +152,7 @@ namespace Picky8.ViewModels
             if (camera.Settings.CircleDetectorP2 < 1)
                 camera.Settings.CircleDetectorP2 += 0.05;
         }
-
-        public ICommand FullScreenCommand { get { return new RelayCommand(FullScreen); } }
-        private void FullScreen()
-        {
-            Debug.WriteLine("Full Screen Clicked");
-        }
-
+                
         public ICommand SetCircleDetectorCommand { get { return new RelayCommand(SetCircleDetector); } }
         private void SetCircleDetector()
         {

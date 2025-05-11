@@ -10,6 +10,7 @@ using Picky8.ViewModels;
 using System.Windows;
 using System.Xml.Linq;
 using System.Runtime.Serialization;
+using Picky8.Utilities;
 
 
 namespace Picky8.Models
@@ -121,7 +122,7 @@ namespace Picky8.Models
             set { captureSettings = value; OnPropertyChanged(nameof(captureSettings)); }
         }
 
-        public State State
+        public StateFactory State
         {
             get { return getCurrentFeederState(); }
         } 
@@ -136,11 +137,11 @@ namespace Picky8.Models
             part = _part;
         }
 
-        public State getCurrentFeederState()
+        public StateFactory getCurrentFeederState()
         {
             if (!string.IsNullOrEmpty(PickTool?.Description) && TapeCapacity > 0 && !string.IsNullOrEmpty(QRCode)) 
-                return State.Ready;
-            return State.NotReady;
+                return StateFactory.CreateReady();
+            return StateFactory.CreateNotReady();
         }
         
         public void Rename()
