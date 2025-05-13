@@ -14,12 +14,10 @@ using System.Windows.Shapes;
 
 namespace Picky8.Views
 {
-    /// <summary>
-    /// Interaction logic for CamerasTab.xaml
-    /// </summary>
-    public partial class CamerasView : UserControl
+   
+    public partial class MultiCamView : UserControl
     {
-        public CamerasView()
+        public MultiCamView()
         {
             InitializeComponent();
             MachineModel machine = MachineModel.Instance;

@@ -8,9 +8,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     
-    <StackPanel Orientation="Horizontal" Height="90">
+    <StackPanel Orientation="Vertical" Width="200" >
         <!-- Focus Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -18,19 +18,19 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" x:Name="mftb" IsChecked="{Binding camera.Settings.IsManualFocus}" Margin="5" Padding="0">
                 <ui:ToggleSwitch.OnContent>
-                    <TextBlock Text="Manual ON" FontSize="13"/>
+                    <TextBlock Text="Manual Focus ON" FontSize="13"/>
                 </ui:ToggleSwitch.OnContent>
                 <ui:ToggleSwitch.OffContent>
-                    <TextBlock Text="Manual OFF" FontSize="13"/>
+                    <TextBlock Text="Manual Focus OFF" FontSize="13"/>
                 </ui:ToggleSwitch.OffContent>
             </ui:ToggleSwitch>
-            <Slider Grid.Row="1" Value="{Binding camera.Settings.Focus}" IsEnabled="{Binding IsChecked, ElementName=mftb}" Width="130" MinWidth="130" Grid.Column="0" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="600" Minimum="0" Margin="0 0 0 8"/>
+            <Slider Grid.Row="1" Value="{Binding camera.Settings.Focus}" IsEnabled="{Binding IsChecked, ElementName=mftb}" MinWidth="130" Grid.Column="0" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="600" Minimum="0" Margin="0 0 0 8"/>
             <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" IsEnabled="{Binding IsChecked, ElementName=mftb}" Command="{Binding ButtonFocusLeftCommand}">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
@@ -43,18 +43,8 @@
                 </ui:Button.Icon>
             </ui:Button>
         </Grid>
-        <!-- Visualization  -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <TextBlock Grid.Row="0" Text="Image View:" FontSize="13" Margin="10 5 0 10"/>
-            <ComboBox Grid.Row="1" Name="ImageType" FontSize="13" ItemsSource="{Binding VisualizationView}" DisplayMemberPath="viewName" SelectedItem="{Binding SelectedVisualizationViewItem}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10 0 15 10" />
-        </Grid>
-        <!-- Template Threshold Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+        <!-- Brightness Controls -->
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -62,11 +52,73 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Brightness" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.Brightness}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="255" Minimum="-255" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonBrightnessLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="1" Width="35" Text="{Binding camera.Settings.Brightness, Mode=TwoWay, StringFormat={}{0:0}}" HorizontalAlignment="Center" TextAlignment="Center" Margin="10 3 4 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="2" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonBrightnessRightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+        <!-- Contrast Controls -->
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Contrast" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.Contrast}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="30" Minimum="0" Margin="0 0 0 8"/>
+            <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonContrastLeftCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+            <TextBlock Grid.Row="2" Grid.Column="1" Width="35" Text="{Binding camera.Settings.Contrast, Mode=TwoWay, StringFormat={}{0:0}}" HorizontalAlignment="Center" TextAlignment="Center" Margin="10 3 4 3"/>
+            <ui:Button Grid.Row="2" Grid.Column="2" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonContrastRightCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE937;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                </ui:Button.Icon>
+            </ui:Button>
+        </Grid>
+        <!-- Visualization  -->
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Image View:" FontSize="13" Margin="10 5 0 10"/>
+            <ComboBox Grid.Row="1" Name="ImageType" FontSize="13" ItemsSource="{Binding VisualizationView}" DisplayMemberPath="viewName" SelectedItem="{Binding SelectedVisualizationViewItem}" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="10 0 15 10" />
+        </Grid>
+        <!-- Template Threshold Controls -->
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10" >
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Template Threshold" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
-            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.TemplateThreshold}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="0" Minimum="-255" Margin="0 0 0 8"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.TemplateThreshold}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="0" Minimum="-255" Margin="0 0 0 8"/>
             <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonTemplateLeftCommand}">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
@@ -80,7 +132,7 @@
             </ui:Button>
          </Grid>
         <!-- Binary Threshold Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -88,11 +140,11 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Binary Threshold" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
-            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.BinaryThreshold}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="255" Minimum="0" Margin="0 0 0 8"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.BinaryThreshold}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="255" Minimum="0" Margin="0 0 0 8"/>
             <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonBinaryLeftCommand}">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
@@ -106,7 +158,7 @@
             </ui:Button>
         </Grid>
         <!-- Param1 Circle Detect 1 Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -114,11 +166,11 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Circle Detect P1" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
-            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP1}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="200" Minimum="1" Margin="0 0 0 8"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP1}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="200" Minimum="1" Margin="0 0 0 8"/>
             <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam1LeftCommand}">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
@@ -132,7 +184,7 @@
             </ui:Button>
         </Grid>
         <!-- Param2 Circle Detect 2 Controls -->
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="130">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -140,11 +192,11 @@
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Text="Circle Detect P2" FontSize="13" Margin="0 5 0 8" HorizontalAlignment="Center"/>
-            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP2}" Width="130" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="1" SmallChange="0.05" Minimum="0.1" Margin="0 0 0 8"/>
+            <Slider Grid.Row="1" Grid.Column="0" Value="{Binding camera.Settings.CircleDetectorP2}" MinWidth="130" FontSize="13" Grid.ColumnSpan="3" Orientation="Horizontal" Maximum="1" SmallChange="0.05" Minimum="0.1" Margin="0 0 0 8"/>
             <ui:Button Grid.Row="2" Grid.Column="0" Width="40" Height="25" Padding="0" Margin="0 0 0 5" Command="{Binding ButtonParam2LeftCommand}">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE938;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
@@ -157,7 +209,7 @@
                 </ui:Button.Icon>
             </ui:Button>
         </Grid>
-        <Grid VerticalAlignment="Center" Margin="8 0 0 0" Width="330">
+        <Grid VerticalAlignment="Center" Margin="0 0 0 10" Width="330">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>

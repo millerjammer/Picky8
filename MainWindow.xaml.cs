@@ -48,7 +48,6 @@ namespace Picky8
         private SettingsView settingsView;
 
         /* Tabs */
-        private ImageTab imageTab;
         private ProjectTab projectTab;
         private MachineTab machineTab;
         private ToolsTab toolsTab;
@@ -56,7 +55,7 @@ namespace Picky8
         private CalibrationTab calTab;
         private MessageTab messageTab;
         private SettingsTab settingsTab;
-        private CamerasView camerasView;
+        private MultiCamView camerasView;
 
 
         private SecondaryWindow secondaryWindow;
@@ -89,7 +88,7 @@ namespace Picky8
             partsTab = new PartsTab();
             calTab = new CalibrationTab();
             messageTab = new MessageTab();
-            camerasView = new CamerasView();
+            camerasView = new MultiCamView();
             messageView = new MessageView();
 
             settingsView = new SettingsView(machine.Settings);
@@ -167,13 +166,7 @@ namespace Picky8
             
             // Create the secondary window
             secondaryWindow = new SecondaryWindow(this);
-
-            // Create an Image tabs
-            //imageTab = new ImageTab(cameraView.cameraVM);
-            //TabItem imageTabItem = new TabItem();
-            //imageTabItem.Header = "Imager";
-            //imageTabItem.Content = imageTab;
-            //secondaryWindow.AddTab(imageTabItem);
+                    
 
             // Add the tab to the secondary window's TabControl
             TabItem machineTabItem = new TabItem();

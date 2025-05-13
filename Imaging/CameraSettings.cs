@@ -22,6 +22,20 @@ namespace Picky8
             set { focus = value; SetCameraFocus(); OnPropertyChanged(nameof(Focus)); }
         }
 
+        private int brightness = 0;
+        public int Brightness
+        {
+            get { return brightness; }
+            set { brightness = value; SetCameraBrightness(); OnPropertyChanged(nameof(Brightness)); }
+        }
+
+        private int contrast = 5;
+        public int Contrast
+        {
+            get { return contrast; }
+            set { contrast = value; SetCameraContrast(); OnPropertyChanged(nameof(Contrast)); }
+        }
+
         private int binaryThreshold = 100;
         public int BinaryThreshold
         {
@@ -62,6 +76,26 @@ namespace Picky8
         {
             camera = _camera;
             SetCameraFocus();
+            SetCameraBrightness();
+            SetCameraContrast();
+        }
+
+        private void SetCameraBrightness()
+        {
+            if (camera == null || camera.Capture == null)
+                return;
+            int value = (int)camera.Capture.Get(VideoCaptureProperties.Brightness);
+            camera.Capture.Set(VideoCaptureProperties.Brightness, Brightness);
+            Debug.WriteLine("Brightness " + value + " -> " + Brightness);
+        }
+
+        private void SetCameraContrast()
+        {
+            if (camera == null || camera.Capture == null)
+                return;
+            int value = (int)camera.Capture.Get(VideoCaptureProperties.Contrast);
+            camera.Capture.Set(VideoCaptureProperties.Contrast, Contrast);
+            Debug.WriteLine("Contrast " + value + " -> " + Contrast);
         }
 
 
