@@ -28,6 +28,20 @@ namespace Picky8
             set { mmPerPixLower = value; OnPropertyChanged(nameof(MMPerPixLower)); }
         }
 
+        private Position3D toolTarget = new Position3D();
+        public Position3D ToolTarget
+        {
+            get { return toolTarget; }
+            set { toolTarget = value; OnPropertyChanged(nameof(ToolTarget)); }
+        }
+
+        private Position3D toolOffset = new Position3D();
+        public Position3D ToolOffset
+        {
+            get { return toolOffset; }
+            set { toolOffset = value; OnPropertyChanged(nameof(ToolOffset)); }
+        }
+
         /* Steps Per Unit */
         private double stepsPerUnitX;
         public double StepsPerUnitX
@@ -134,7 +148,7 @@ namespace Picky8
                 OnPropertyChanged(nameof(IsPreviewGridActive));
             }
         }
-
+             
 
         /*Calculated */
         public double DownCameraToItemX { get; set; }

@@ -121,6 +121,13 @@ namespace Picky8
             set { if(isIlluminatorActive == value) return; isIlluminatorActive = value; Messages.Add(GCommand.G_EnableIlluminator(value));  OnPropertyChanged(nameof(IsIlluminatorActive)); }
         }
 
+        private bool isCalIlluminatorActive = false;
+        public bool IsCalIlluminatorActive
+        {
+            get { return isCalIlluminatorActive; }
+            set { if (isCalIlluminatorActive == value) return; isCalIlluminatorActive = value; Messages.Add(GCommand.G_EnableCalIlluminator(value)); OnPropertyChanged(nameof(IsCalIlluminatorActive)); }
+        }
+
         private bool isUpIlluminatorActive = false;
         public bool IsUpIlluminatorActive
         {

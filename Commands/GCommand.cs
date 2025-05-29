@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.Text;
 using Picky8.Models;
+using Picky8.Commands;
 using static Picky8.Constants;
 using System.Reflection.PortableExecutable;
 using System.Windows.Documents;
@@ -66,10 +67,10 @@ namespace Picky8
             SetCameraCommand cmd = new SetCameraCommand(settings, camera);
             return cmd.GetMessage();
         }
-
-        public static MachineMessage SetToolCalibration(PickToolCalPosition calPos, CameraSettings camSettings)
+        
+        public static MachineMessage SetToolOffsetCalibration(PickToolModel tool, ToolsTabViewModel toolsTabVM)
         {
-            SetToolCalibrationCommand cmd = new SetToolCalibrationCommand(calPos, camSettings);
+            SetToolOffsetCalibrationCommand cmd = new SetToolOffsetCalibrationCommand(tool, toolsTabVM);
             return cmd.GetMessage();
         }
 
@@ -266,6 +267,21 @@ namespace Picky8
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B0\nM260 B178 S1\n"));
             else
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B0\nM260 B128 S1\n"));
+            return msg;
+        }
+
+        public static MachineMessage G_EnableCalIlluminator(bool enable)
+        {
+            /*--------------------------------------------------------------
+             * See Marlin commands for WRGB LED Control M150
+             * -------------------------------------------------------------*/
+
+            MachineMessage msg = new MachineMessage();
+
+            if (enable == true)
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W50 I0\nM150 W125 I1\nM150 W255 I2\n"));
+            else
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W0 S0\n"));
             return msg;
         }
 

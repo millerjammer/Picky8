@@ -19,10 +19,20 @@ namespace Picky8
         {
             machine = MachineModel.Instance;
         }
-                
+
         /*-----------------*/
-                       
-        
+
+        public ICommand SetToolTargetCommand { get { return new RelayCommand(SetToolTarget); } }
+        private void SetToolTarget()
+        {
+            machine.Cal.ToolTarget.X = machine.Current.X; machine.Cal.ToolTarget.Y = machine.Current.Y;
+        }
+
+        public ICommand GoToToolTargetCommand { get { return new RelayCommand(GoToToolTarget); } }
+        private void GoToToolTarget()
+        {
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolTarget.X, machine.Cal.ToolTarget.Y, 0, 0, 0));
+        }
 
         public ICommand SetStepOriginCommand { get { return new RelayCommand(SetStepOrigin); } }
         private void SetStepOrigin()

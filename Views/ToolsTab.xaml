@@ -27,6 +27,12 @@
                 <TextBlock Text="Return" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
+        <ToggleButton VerticalAlignment="Stretch" Width="80" Margin="5" IsChecked="{Binding IsPreviewToolTarget}">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF5EF;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Preview" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ToggleButton>
         <ui:Button VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" HorizontalAlignment="Center"/>

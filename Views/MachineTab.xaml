@@ -219,7 +219,20 @@
                 </ui:ToggleSwitch.OffContent>
             </ui:ToggleSwitch>
             <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="12 2 0 0" Text="" HorizontalAlignment="Center" Padding="0"/>
-
+        </Grid>
+        <!-- Toggle Controls Even More -->
+        <Grid VerticalAlignment="Top" Margin="0 5 0 0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ui:ToggleSwitch Grid.Row="0" Grid.Column="0" IsChecked="{Binding Machine.IsCalIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
+                <ui:ToggleSwitch.OnContent>
+                    <TextBlock Text="Cal Illuminator On" FontSize="13"/>
+                </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch.OffContent>
+                    <TextBlock Text="Cal Illuminator Off" FontSize="13"/>
+                </ui:ToggleSwitch.OffContent>
+            </ui:ToggleSwitch>
         </Grid>
         <ui:Button x:Name="newWindowButton" Click="ExportMachineViewButton_Click" VerticalAlignment="Stretch" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">

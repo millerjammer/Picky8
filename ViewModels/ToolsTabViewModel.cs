@@ -10,6 +10,7 @@ using System.Diagnostics;
 using Picky8.Models;
 using System.Reflection.PortableExecutable;
 using static Picky8.Models.PickToolModel;
+using System.Windows.Controls;
 
 
 
@@ -33,7 +34,12 @@ namespace Picky8
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-      
+        private bool isPreviewToolTarget = false;
+        public bool IsPreviewToolTarget
+        {
+            get { return isPreviewToolTarget; }
+            set { isPreviewToolTarget = value; if(value == true) Machine.SelectedPickTool?.CalibrateTool(this); OnPropertyChanged(nameof(IsPreviewToolTarget)); }
+        }
 
 
         public ICommand SetUpperToolTemplateCommand { get { return new RelayCommand(SetUpperToolTemplate); } }

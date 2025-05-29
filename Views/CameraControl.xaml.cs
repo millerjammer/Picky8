@@ -18,11 +18,11 @@ using Picky8.ViewModels;
 namespace Picky8.Views
 {
   
-    public partial class ImageTab : UserControl
+    public partial class CameraControl : UserControl
     {
         public CameraViewModel cameraVM;
 
-        public ImageTab(CameraViewModel vm)
+        public CameraControl(CameraViewModel vm)
         {
             InitializeComponent();
             cameraVM = vm;

@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Diagnostics;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
+using System.Windows;
 
 namespace Picky8.ViewModels
 {
@@ -28,6 +29,41 @@ namespace Picky8.ViewModels
         {
             get { return selectedImageProcessingItem; }
             set { selectedImageProcessingItem = value; OnPropertyChanged(nameof(SelectedImageProcessingItem)); } //Notify listeners
+        }
+
+        private Visibility showCircleP1Control = Visibility.Collapsed;
+        public Visibility ShowCircleP1Control
+        {
+            get { return showCircleP1Control; }
+            set { showCircleP1Control = value; OnPropertyChanged(nameof(ShowCircleP1Control)); }
+        }
+
+        private Visibility showCircleP2Control = Visibility.Collapsed;
+        public Visibility ShowCircleP2Control
+        {
+            get { return showCircleP2Control; }
+            set { showCircleP2Control = value; OnPropertyChanged(nameof(ShowCircleP2Control)); }
+        }
+
+        private Visibility showBrightnessControl = Visibility.Collapsed;
+        public Visibility ShowBrightnessControl
+        {
+            get { return showBrightnessControl; }
+            set { showBrightnessControl = value; OnPropertyChanged(nameof(ShowBrightnessControl)); }
+        }
+
+        private Visibility showContrastControl = Visibility.Collapsed;
+        public Visibility ShowContrastControl
+        {
+            get { return showContrastControl; }
+            set { showContrastControl = value; OnPropertyChanged(nameof(ShowContrastControl)); }
+        }
+
+        private Visibility showFocusControl = Visibility.Collapsed;
+        public Visibility ShowFocusControl
+        {
+            get { return showFocusControl; }
+            set { showFocusControl = value; OnPropertyChanged(nameof(ShowFocusControl)); }
         }
 
         public CameraViewModel(Image iFrame, CameraModel iCamera)
@@ -152,7 +188,35 @@ namespace Picky8.ViewModels
             if (camera.Settings.CircleDetectorP2 < 1)
                 camera.Settings.CircleDetectorP2 += 0.05;
         }
-                
+
+        public ICommand ButtonBrightnessLeftCommand { get { return new RelayCommand(ButtonBrightnessLeft); } }
+        private void ButtonBrightnessLeft()
+        {
+            if (camera.Settings.Brightness > -250)
+                camera.Settings.Brightness -= 5;
+        }
+
+        public ICommand ButtonBrightnessRightCommand { get { return new RelayCommand(ButtonBrightnessRight); } }
+        private void ButtonBrightnessRight()
+        {
+            if (camera.Settings.Brightness < 250)
+                camera.Settings.Brightness += 5;
+        }
+
+        public ICommand ButtonContrastLeftCommand { get { return new RelayCommand(ButtonContrastLeft); } }
+        private void ButtonContrastLeft()
+        {
+            if (camera.Settings.Contrast > 5)
+                camera.Settings.Contrast -= 5;
+        }
+
+        public ICommand ButtonContrastRightCommand { get { return new RelayCommand(ButtonContrastRight); } }
+        private void ButtonContrastRight()
+        {
+            if (camera.Settings.Contrast < 25)
+                camera.Settings.Contrast += 5;
+        }
+
         public ICommand SetCircleDetectorCommand { get { return new RelayCommand(SetCircleDetector); } }
         private void SetCircleDetector()
         {

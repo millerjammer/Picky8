@@ -29,7 +29,7 @@ namespace Picky8
             set { brightness = value; SetCameraBrightness(); OnPropertyChanged(nameof(Brightness)); }
         }
 
-        private int contrast = 5;
+        private int contrast = 15;
         public int Contrast
         {
             get { return contrast; }

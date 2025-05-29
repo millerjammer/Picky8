@@ -9,12 +9,15 @@ using System.Diagnostics;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Reflection.PortableExecutable;
+using System.Windows.Media.Media3D;
 
 
 namespace Picky8
 {
     public class PickToolCalPosition : INotifyPropertyChanged
     {
+
+        MachineModel machine = MachineModel.Instance;
 
         private Position3D tipPosition;  //In pixels and MM (for z only)
         public Position3D TipPosition
@@ -28,6 +31,13 @@ namespace Picky8
         {
             get { return tipOffsetMM; }
             set { tipOffsetMM = value; OnPropertyChanged(nameof(TipOffsetMM)); }
+        }
+
+        private CameraSettings imageSettings;
+        public CameraSettings ImageSettings
+        {
+            get { return imageSettings; }
+            set { imageSettings = value; OnPropertyChanged(nameof(ImageSettings)); }
         }
 
         [JsonIgnore]
@@ -48,6 +58,7 @@ namespace Picky8
 
         /* Tool ROI for template - captured at specific location */
         public OpenCvSharp.Rect toolROI { get; set; }
+        
 
         public PickToolCalPosition()
         {
@@ -55,14 +66,20 @@ namespace Picky8
             tipPosition = new Position3D();
         }
 
+        //Old, deprecated, TODO remove
         public void SaveToolTemplateImage()
         {
-            MachineModel machine = MachineModel.Instance;
             Cv2.ImWrite(ToolTemplateFileName, new Mat(machine.downCamera.ColorImage, toolROI));
             while (File.Open(ToolTemplateFileName, FileMode.Open, FileAccess.Read, FileShare.Read) == null) { }
         }
 
-        public void LoadToolTemplateImage()
+        public void SaveToolOffsetTemplateImage()
+        {
+            Cv2.ImWrite(ToolTemplateFileName, new Mat(machine.upCamera.ColorImage, toolROI));
+            FileUtils.WaitForFileReady(ToolTemplateFileName);
+        }
+
+        public void LoadToolOffsetTemplateImage()
         {
             try
             {
@@ -78,7 +95,62 @@ namespace Picky8
 
         }
 
-        public Position3D Set3DToolTipFromToolMat(Mat dialatedMat, double tipZ)
+        public Position3D SetTipOffsetForZ(Mat dialatedMat, double tipZ)
+        {
+            /* -----------------------------------------------------------------
+             * This function returns the position of the tool tip (in pixels)
+             * 
+             * -------------------------------------------------------------*/
+                        
+            // Restrict tip search to tool ROI
+            Mat mat = new Mat(dialatedMat, toolROI);
+            CircleSegment[] circles = Cv2.HoughCircles(
+                mat,
+                HoughModes.GradientAlt,
+                dp: 1,           // Inverse ratio of accumulator resolution
+                minDist: 10,     // Minimum distance between circle centers
+                param1: 100,     // Higher threshold for the Canny edge detector
+                param2: 0.65,      // Accumulator threshold for circle detection
+                minRadius: 10,    // Minimum circle radius (10px diameter → radius = 5px)
+                maxRadius: 120     // Maximum circle radius
+            );
+
+            // Calculate the center of the image
+            OpenCvSharp.Point centerOfMat = new OpenCvSharp.Point(mat.Width / 2, mat.Height / 2);
+
+            // Create a list of circles ordered by their distance to the center
+            List<(Position3D CircleCenter, double Distance, double Y)> circlesWithDistances = new List<(Position3D, double, double)>();
+            foreach (var circle in circles)
+            {
+                Position3D circleCenter = new Position3D { X = circle.Center.X, Y = circle.Center.Y, Radius = circle.Radius };
+                double distance = Math.Sqrt(Math.Pow(circleCenter.X - centerOfMat.X, 2) + Math.Pow(circleCenter.Y - centerOfMat.Y, 2));
+                circlesWithDistances.Add((circleCenter, distance, circle.Center.Y));
+            }
+
+            // Sort the circles by distance to the center
+            var sortedCircles = circlesWithDistances
+                .OrderByDescending(c => c.Y)
+                .Select(c => c.CircleCenter)
+                .ToList();
+
+            if (sortedCircles.Count > 0)
+            {
+                Debug.WriteLine("Circle R: " + sortedCircles[0].Radius);
+                TipPosition.X = sortedCircles[0].X; TipPosition.Y = sortedCircles[0].Y; TipPosition.Radius = sortedCircles[0].Radius; TipPosition.Z = tipZ;
+
+                Cv2.Rectangle(machine.upCamera.ColorImage, toolROI, new OpenCvSharp.Scalar(0, 255, 0), 2);
+                Cv2.Circle(machine.upCamera.ColorImage, new Point(TipPosition.X, TipPosition.Y), (int)TipPosition.Radius, Scalar.Green );
+
+                set3DToolTipFromCenterInMM();
+                return TipPosition;
+            }
+
+            return null;
+        }
+
+
+        //depreciated. old, TODO remove
+        public Position3D GetToolTipPosition(Mat dialatedMat, double tipZ)
         {
             /*-------------------------------------------------------------
              * This function returns the position of the tool tip (in pixels)

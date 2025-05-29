@@ -93,9 +93,7 @@ namespace Picky8
             MatchThresholdImage = new Mat();
 
             Settings = new CameraSettings();
-
-            //Capture = new CameraDSInit(2592, 1944, 15);
-
+            
             Capture = new VideoCapture(cameraIndex, VideoCaptureAPIs.DSHOW); // This is what AMCap uses - problems? verify AMCap works
 
             if (Capture.IsOpened())
@@ -103,7 +101,7 @@ namespace Picky8
                 Debug.WriteLine("Camera Opened Successfully.");
             }
             
-            // This is your warning - don't change the order of these settings if you next 5M resolution at 15fps us DShow API
+            // This is your warning - don't change the order of these settings if you need 5M resolution at 15fps us DShow API
             // Perhaps the key was setting MJPG last in the order
             Capture.Set(VideoCaptureProperties.FrameWidth, Constants.CAMERA_FRAME_WIDTH);
             Capture.Set(VideoCaptureProperties.FrameHeight, Constants.CAMERA_FRAME_HEIGHT);

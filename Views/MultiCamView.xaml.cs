@@ -22,14 +22,18 @@ namespace Picky8.Views
             InitializeComponent();
             MachineModel machine = MachineModel.Instance;
 
+            // Containers for up and down camera
             CameraView upCamView = new CameraView(machine.upCamera);
             CameraView downCamView = new CameraView(machine.downCamera);
 
             upCam.Content = upCamView;
             downCam.Content = downCamView;
 
-            upImageControl.Content = new ImageTab(upCamView.cameraVM);
-            downImageControl.Content = new ImageTab(downCamView.cameraVM);
+            downCamView.cameraVM.ShowFocusControl = Visibility.Visible;
+            upCamView.cameraVM.ShowContrastControl = Visibility.Visible;
+            upCamView.cameraVM.ShowBrightnessControl = Visibility.Visible;
+            upImageControl.Content = new CameraControl(upCamView.cameraVM);
+            downImageControl.Content = new CameraControl(downCamView.cameraVM);
 
         }
     }

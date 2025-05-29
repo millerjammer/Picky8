@@ -53,5 +53,37 @@ public static class FileUtils
             return string.IsNullOrEmpty(extension) ? hash : $"{hash}{extension}";
         }
     }
+
+
+    /// <summary>
+    /// Returns true if the file exists and is not locked by another process,
+    /// retrying up to 2 seconds.
+    /// </summary>
+    public static bool WaitForFileReady(string path, int timeoutMilliseconds = 2000, int checkIntervalMs = 100)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+
+        while (sw.ElapsedMilliseconds < timeoutMilliseconds)
+        {
+            if (!File.Exists(path))
+            {
+                Thread.Sleep(checkIntervalMs);
+                continue;
+            }
+
+            try
+            {
+                using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                    return true;
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(checkIntervalMs);
+            }
+        }
+
+        return false;
+    }
+
 }
 

@@ -6,6 +6,8 @@ using System.Linq;
 using System.Diagnostics;
 using System.Reflection.PortableExecutable;
 using System.Runtime.Serialization;
+using Newtonsoft.Json;
+using System.Drawing.Printing;
 
 namespace Picky8.Models
 {
@@ -68,15 +70,7 @@ namespace Picky8.Models
             get { return description; }
             set { description = value; OnPropertyChanged(nameof(Description)); }
         }
-        
-        /* This is the area where the tool is expect to be found */
-        private OpenCvSharp.Rect toolSearchROI;
-        public OpenCvSharp.Rect ToolSearchROI
-        {
-            get { return toolSearchROI; }
-            set { toolSearchROI = value; OnPropertyChanged(nameof(ToolSearchROI)); }
-        }
-
+      
         private Position3D toolStorage;
         public Position3D ToolStorage
         {
@@ -105,7 +99,14 @@ namespace Picky8.Models
             set { lowerCal = value; OnPropertyChanged(nameof(LowerCal)); }
         }
 
+        private PickToolCalPosition toolCal;
+        public PickToolCalPosition ToolCal
+        {
+            get { return toolCal; }
+            set { toolCal = value; OnPropertyChanged(nameof(ToolCal)); }
+        }
 
+      
         public PickToolModel(string name)
         {
             Description = name;
@@ -123,6 +124,10 @@ namespace Picky8.Models
                 UpperCal = new PickToolCalPosition();
                 LowerCal.ToolTemplateFileName = path + "\\toolTemplate-lower-" + UniqueID + ".png";
                 UpperCal.ToolTemplateFileName = path + "\\toolTemplate-upper-" + UniqueID + ".png";
+                
+                ToolCal = new PickToolCalPosition();
+                ToolCal.ToolTemplateFileName = path + "\\toolTemplate-" + UniqueID + ".png";
+                ToolCal.ImageSettings = machine.upCamera.Settings.Clone();
             }
             ToolStorage = new Position3D();
             state = TipStates.UNKNOWN;
@@ -143,10 +148,11 @@ namespace Picky8.Models
             LowerCal.toolROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
             UpperCal.toolROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
 
-            width *= 1.2;
-            height = Constants.CAMERA_FRAME_HEIGHT;
+            height = Constants.CAMERA_FRAME_HEIGHT/2;
+            width = Constants.CAMERA_FRAME_WIDTH/2;
             x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
-            ToolSearchROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
+            y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
+            ToolCal.toolROI = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
         }
 
         [OnDeserialized]
@@ -162,15 +168,9 @@ namespace Picky8.Models
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+                     
 
-        public void LoadImagery()
-        {
-            LowerCal.LoadToolTemplateImage();
-            UpperCal.LoadToolTemplateImage();
-        }
-             
-
-        public void CalibrateTool()
+        public void CalibrateTool(ToolsTabViewModel? previewVM = null)
         {
             /*--------------------------------------------------------------
              * Called by GUI to calibrate this tool.  Must have previously
@@ -182,27 +182,16 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            AreaDefinition deckArea = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME);
-            AreaDefinition calArea = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME);
-            
-            // Upper Cal
+                       
+            // Down Camera
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_SetPosition(calArea.Center.X + offset_to_head_x, calArea.Center.Y + offset_to_head_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_EnableUpIlluminator(true));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolTarget.X, machine.Cal.ToolTarget.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SetToolCalibration(UpperCal, calArea.ImageSettings.Clone() ));
-            
-            // Lower Cal
+            machine.Messages.Add(GCommand.SetToolOffsetCalibration(machine.SelectedPickTool, previewVM));
             machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_SetPosition(deckArea.Center.X + offset_to_head_x, deckArea.Center.Y + offset_to_head_y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SetToolCalibration(LowerCal, deckArea.ImageSettings.Clone() ));
-
-            // Raise Probe
-            machine.Messages.Add(GCommand.G_SetPosition(deckArea.Center.X, deckArea.Center.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
         }
               
