@@ -42,11 +42,18 @@ namespace Picky8
             set { toolUpCamOrigin = value; OnPropertyChanged(nameof(ToolUpCamOrigin)); }
         }
 
-        private Position3D toolTarget = new Position3D();
-        public Position3D ToolTarget
+        private Position3D camToTarget = new Position3D();
+        public Position3D CamToTarget
         {
-            get { return toolTarget; }
-            set { toolTarget = value; OnPropertyChanged(nameof(ToolTarget)); }
+            get { return camToTarget; }
+            set { camToTarget = value; OnPropertyChanged(nameof(CamToTarget)); }
+        }
+
+        private Position3D toolToTarget = new Position3D();
+        public Position3D ToolToTarget
+        {
+            get { return toolToTarget; }
+            set { toolToTarget = value; OnPropertyChanged(nameof(ToolToTarget)); }
         }
 
         private Position3D toolOffset = new Position3D();

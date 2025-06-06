@@ -105,8 +105,9 @@ namespace Picky8
         public static double QR_CODE_SIZE_MM = 12.0;
 
         public static double HEAD_RADIUS_MM = 5;
-        public static double CAMERA_TO_HEAD_OFFSET_Y_MM = 17;
-        public static double CAMERA_TO_HEAD_OFFSET_X_MM = 1;
+        // This offset was done manuall by aligning camera and tip at calibration pad and calculating delta
+        public static double CAMERA_TO_HEAD_OFFSET_Y_MM = 16.00;
+        public static double CAMERA_TO_HEAD_OFFSET_X_MM = 1.10;
 
         public static double DEFAULT_SKEW_X = 0;
         public static double DEFAULT_MM_PER_PIXEL = .0206;    //Assumes a FOV

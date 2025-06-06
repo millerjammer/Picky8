@@ -149,12 +149,7 @@ namespace Picky8
         {
             Machine.SelectedPickTool.State = PickToolModel.TipStates.UNKNOWN;
         }
-
-        public ICommand CalibrateToolCommand { get { return new RelayCommand(CalibrateToolTip); } }
-        private void CalibrateToolTip()
-        {
-            Machine.SelectedPickTool.CalibrateTool();
-        }
+               
 
         public ICommand AttachToolCommand { get { return new RelayCommand(AttachTool); } }
         private void AttachTool()

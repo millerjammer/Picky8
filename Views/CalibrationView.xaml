@@ -120,20 +120,31 @@
             <Label Grid.Row="12" Grid.Column="2" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
 
             <StackPanel Grid.Row="13" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="Surface Tool Target:" VerticalContentAlignment="Center" />
+                <Label Content="Down Camera-to-Surface Tool Target:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
-               ToolTip= "Align the down camera with the surface tool target and click Apply.  Stores position information only."
+               ToolTip= "Manually align the down camera with the surface tool target and click Apply.  Stores position information only."
                Cursor="Hand"/>
             </StackPanel>
-            <TextBox Grid.Row="13" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.ToolTarget.X, StringFormat={}{0:0.000}}"/>
-            <TextBox Grid.Row="13" Grid.Column="2" Margin="10 5 10 5" Text="{Binding machine.Cal.ToolTarget.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
-            <Button Grid.Row="13" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetToolTargetCommand}"/>
-            <Button Grid.Row="13" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToToolTargetCommand}"/>
-            
-            <StackPanel Grid.Row="15" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="Tool/Up Camera Alignment:" VerticalContentAlignment="Center" />
+            <TextBox Grid.Row="13" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.CamToTarget.X, StringFormat={}{0:0.000}}"/>
+            <TextBox Grid.Row="13" Grid.Column="2" Margin="10 5 10 5" Text="{Binding machine.Cal.CamToTarget.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Row="13" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetCamToTargetCommand}"/>
+            <Button Grid.Row="13" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToCamToTargetCommand}"/>
+
+            <StackPanel Grid.Row="14" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
+                <Label Content="Pick Tool-to-Surface Tool Target:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
-                           ToolTip= "With a tip installed and down on the calibration pad this ligns the tool tip to the center of the up camera image.  This generates a template and captures optical settings."
+                ToolTip= "Manually align the pick tool with the surface tool target and click Apply.  Stores position information only."
+                Cursor="Hand"/>
+            </StackPanel>
+            <TextBox Grid.Row="14" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.ToolToTarget.X, StringFormat={}{0:0.000}}"/>
+            <TextBox Grid.Row="14" Grid.Column="2" Margin="10 5 10 5" Text="{Binding machine.Cal.ToolToTarget.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Row="14" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetToolToTargetCommand}"/>
+            <Button Grid.Row="14" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToToolToTargetCommand}"/>
+
+            <StackPanel Grid.Row="15" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
+                <Label Content="Up Camera-to-Pick Tool Centered" VerticalContentAlignment="Center" />
+                <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
+                           ToolTip= "Use the same tip and set Tool-to-Surface and Camera-to-Surface settings.  Then, perform alignment calibration.  When tools are changes this alignment will serve as the origin.  When tool calibration is performed any delta will be applied as a Camera-to-Tool offset."
                            Cursor="Hand"/>
             </StackPanel>
             <TextBox Grid.Row="15" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.ToolUpCamOrigin.X, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>

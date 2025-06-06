@@ -26,16 +26,32 @@ namespace Picky8
 
         /*-----------------*/
 
-        public ICommand SetToolTargetCommand { get { return new RelayCommand(SetToolTarget); } }
-        private void SetToolTarget()
+        public ICommand SetCamToTargetCommand { get { return new RelayCommand(SetCamToTarget); } }
+        private void SetCamToTarget()
         {
-            machine.Cal.ToolTarget.X = machine.Current.X; machine.Cal.ToolTarget.Y = machine.Current.Y;
+            machine.Cal.CamToTarget.X = machine.Current.X; machine.Cal.CamToTarget.Y = machine.Current.Y;
         }
 
-        public ICommand GoToToolTargetCommand { get { return new RelayCommand(GoToToolTarget); } }
-        private void GoToToolTarget()
+        public ICommand GoToCamToTargetCommand { get { return new RelayCommand(GoToCamToTarget); } }
+        private void GoToCamToTarget()
         {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolTarget.X, machine.Cal.ToolTarget.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CamToTarget.X, machine.Cal.CamToTarget.Y, 0, 0, 0));
+        }
+
+        public ICommand SetToolToTargetCommand { get { return new RelayCommand(SetToolToTarget); } }
+        private void SetToolToTarget()
+        {
+            machine.Cal.ToolToTarget.X = machine.Current.X; machine.Cal.ToolToTarget.Y = machine.Current.Y; machine.Cal.ToolToTarget.Z = machine.Current.Z;
+        }
+
+        public ICommand GoToToolToTargetCommand { get { return new RelayCommand(GoToToolToTarget); } }
+        private void GoToToolToTarget()
+        {
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolToTarget.X, machine.Cal.ToolToTarget.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.Delay(2000));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
         }
 
         public ICommand SetStepOriginCommand { get { return new RelayCommand(SetStepOrigin); } }

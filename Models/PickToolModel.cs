@@ -189,7 +189,7 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
             machine.Messages.Add(GCommand.SetCamera(ToolCal.ImageSettings, machine.upCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolTarget.X, machine.Cal.ToolTarget.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());

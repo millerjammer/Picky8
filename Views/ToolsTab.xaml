@@ -33,11 +33,6 @@
                 <TextBlock Text="Preview" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ToggleButton>
-        <ui:Button VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
+        
     </StackPanel>
 </UserControl>

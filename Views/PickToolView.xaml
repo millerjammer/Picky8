@@ -69,16 +69,28 @@
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Length [mm]:" />
             <ui:TextBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" VerticalAlignment="Center" HorizontalAlignment="Stretch" Text="{Binding PickTool.Length, StringFormat={}{0:0.0}}"/>
 
-            <Label Grid.Row="4" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Offset [X,Y]:" />
+            <StackPanel Grid.Row="4" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
+                <Label Content="Tip Offset [X,Y]:" VerticalContentAlignment="Center" />
+                <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
+                ToolTip= "This is the fine offset from the calibrated system offset" 
+                Cursor="Hand"/>
+            </StackPanel>
             <ui:TextBox Grid.Row="4" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.TipOffsetMM.X, StringFormat={}{0:0.000mm}}" />
             <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.TipOffsetMM.Y, StringFormat={}{0:0.000mm}}"/>
 
-            <ToggleButton Grid.Row="4" Grid.Column="3" Padding="8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="4" VerticalAlignment="Stretch" IsChecked="{Binding PickTool.ToolCal.ApplyOffset}">
+            <ToggleButton Grid.Row="4" Grid.Column="3" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" IsChecked="{Binding PickTool.ToolCal.ApplyOffset}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8AB;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Offset to Tip" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                    <TextBlock Text="Tip/Cam" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                 </StackPanel>
             </ToggleButton>
+
+            <ui:Button Grid.Row="4" Grid.Column="5" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                </StackPanel>
+            </ui:Button>
 
             <Label Grid.Row="0" Grid.Column="7" Padding="2" Margin="5 5 5 5" VerticalAlignment="Center" Content="Template:" />
             <Border Grid.Row="1" Grid.Column="7" Grid.RowSpan="5" ClipToBounds="False" Margin="15 0 0 0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
