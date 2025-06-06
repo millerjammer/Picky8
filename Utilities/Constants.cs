@@ -1,5 +1,6 @@
 ﻿
 using DirectShowLib.BDA;
+using System.Diagnostics;
 
 namespace Picky8
 {
@@ -110,6 +111,10 @@ namespace Picky8
         public static double DEFAULT_SKEW_X = 0;
         public static double DEFAULT_MM_PER_PIXEL = .0206;    //Assumes a FOV
         public static double DEFAULT_BOARD_THICKNESS_MM = 1.6;
+
+        public static double DEFAULT_UPCAM_ORIGIN_X = 3.90;
+        public static double DEFAULT_UPCAM_ORIGIN_Y = 6.40;
+        public static double UPCAM_CAL_SQUARE_MM = 10.0;        // this is the x, y of the up cam cal box.
 
         /* Physical constants beyond where we can probe */
         public static double ZOFFSET_CAL_PAD_TO_FEEDER_TAPE = 11.4;  //Temp!!!! TODO replace with measurement and focus and all that

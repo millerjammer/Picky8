@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using System.Windows.Media;
+using OpenCvSharp;
 using Picky8.Models;
 
 namespace Picky8.ViewModels
@@ -21,7 +26,7 @@ namespace Picky8.ViewModels
             get { return pickTool; }
             set { pickTool = value; OnPropertyChanged(nameof(PickTool)); }
         }
-        
+
         public PickToolViewModel(PickToolModel pickTool)
         {
             this.PickTool = pickTool;
@@ -33,7 +38,7 @@ namespace Picky8.ViewModels
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-               
+
 
         public ICommand SetAsStorageLocationCommand { get { return new RelayCommand(SetAsStorageLocation); } }
         private void SetAsStorageLocation()
@@ -53,5 +58,28 @@ namespace Picky8.ViewModels
             machine.Messages.Add(GCommand.G_SetPosition(machine.SelectedPickTool.ToolStorage.X, machine.SelectedPickTool.ToolStorage.Y, 0, 0, 0));
         }
 
+        public ICommand CaptureToolTipTemplateCommand { get { return new RelayCommand(CaptureToolTipTemplate); } }
+        public void CaptureToolTipTemplate()
+        {
+            Mat mat = new Mat();
+            Mat tip_mat = new Mat();
+            Cv2.CopyTo(machine.upCamera.CaptureImage, mat);
+
+            // Use SelectROI to interactively select a region
+            try
+            {
+                OpenCvSharp.Rect roi = Cv2.SelectROI("Select ROI", mat);
+                // Capture the selected ROI
+                tip_mat = new Mat(machine.upCamera.ColorImage, roi);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Ouch - Memory Exception: " + ex.ToString());
+            }
+                        
+            Cv2.ImWrite(pickTool.ToolCal.ToolTemplateFileName, tip_mat);
+            pickTool.ToolCal.ToolTemplateImage = BitmapSource.Create(tip_mat.Width, tip_mat.Height, 96, 96, PixelFormats.Bgr24, null, tip_mat.Data, (int)(tip_mat.Step() * tip_mat.Height), (int)tip_mat.Step());
+            string msg = string.Format("Part Template Saved Successfully.\n{0}", pickTool.ToolCal.ToolTemplateFileName);
+        }
     }
 }

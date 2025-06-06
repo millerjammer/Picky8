@@ -38,7 +38,21 @@ namespace Picky8
         public bool IsPreviewToolTarget
         {
             get { return isPreviewToolTarget; }
-            set { isPreviewToolTarget = value; if(value == true) Machine.SelectedPickTool?.CalibrateTool(this); OnPropertyChanged(nameof(IsPreviewToolTarget)); }
+            set
+            {
+                isPreviewToolTarget = value;
+                if (value == true)
+                    Machine.SelectedPickTool?.CalibrateTool(this);
+                else
+                {
+                    PickToolModel selectedPickTool = Machine.SelectedPickTool;
+                    if (selectedPickTool?.ToolCal != null && Machine.upCamera.Settings != null)
+                    {
+                        selectedPickTool.ToolCal.ImageSettings = Machine.upCamera.Settings.Clone();
+                    }
+                }
+               OnPropertyChanged(nameof(IsPreviewToolTarget));
+            }
         }
 
 

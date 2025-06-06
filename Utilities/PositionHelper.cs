@@ -1,11 +1,15 @@
-﻿using System;
+﻿using MS.WindowsAPICodePack.Internal;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection.PortableExecutable;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace Picky8.Utilities
 {
@@ -20,7 +24,7 @@ namespace Picky8.Utilities
              * **************************************************************************/
 
             if (positions == null || positions.Count == 0)
-                throw new ArgumentException("positions list is empty.");
+                return null; // w ArgumentException("positions list is empty.");
 
             // Step 1: Identify the center position (the one closest to the average)
             var avgX = positions.Average(p => p.X);

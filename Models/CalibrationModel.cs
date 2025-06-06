@@ -28,6 +28,20 @@ namespace Picky8
             set { mmPerPixLower = value; OnPropertyChanged(nameof(MMPerPixLower)); }
         }
 
+        private Position3D mmPerPixUpCam = new Position3D(Constants.DEFAULT_MM_PER_PIXEL, Constants.DEFAULT_MM_PER_PIXEL);
+        public Position3D MMPerPixUpCam
+        {
+            get { return mmPerPixUpCam; }
+            set { mmPerPixUpCam = value; OnPropertyChanged(nameof(MMPerPixUpCam)); }
+        }
+        
+        private Position3D toolUpCamOrigin = new Position3D { X = Constants.DEFAULT_UPCAM_ORIGIN_X, Y = Constants.DEFAULT_UPCAM_ORIGIN_Y };
+        public Position3D ToolUpCamOrigin
+        {
+            get { return toolUpCamOrigin; }
+            set { toolUpCamOrigin = value; OnPropertyChanged(nameof(ToolUpCamOrigin)); }
+        }
+
         private Position3D toolTarget = new Position3D();
         public Position3D ToolTarget
         {
@@ -64,7 +78,6 @@ namespace Picky8
             set { stepsPerUnitZ = value; OnPropertyChanged(nameof(StepsPerUnitZ)); }
         }
 
-
         private double calculatedStepsPerUnitX;
         public double CalculatedStepsPerUnitX
         {
@@ -93,6 +106,18 @@ namespace Picky8
             set { skewX = value; OnPropertyChanged(nameof(SkewX)); }
         }
 
+        private string upCamTemplateFileName;
+        public string UpCamTemplateFileName
+        {
+            get { return upCamTemplateFileName; }
+            set { upCamTemplateFileName = value; OnPropertyChanged(nameof(UpCamTemplateFileName)); }
+        }
+
+        public CameraSettings upCamSettings { get; set; }
+
+        [JsonIgnore]
+        public Mat upCamTemplate;
+         
 
         [JsonIgnore]
         private bool isPreviewUpperTargetActive = false;

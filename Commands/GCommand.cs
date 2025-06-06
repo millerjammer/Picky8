@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Text;
 using Picky8.Models;
 using Picky8.Commands;
+using Picky8.ViewModels;
 using static Picky8.Constants;
 using System.Reflection.PortableExecutable;
 using System.Windows.Documents;
@@ -38,9 +39,9 @@ namespace Picky8
             return cmd.GetMessage();
         }
        
-        public static MachineMessage StepAlignToTemplate(Mat _tamplate, OpenCvSharp.Rect _roi, Position3D _result)
+        public static MachineMessage FindTemplate(CameraModel _cam, Mat _template, OpenCvSharp.Rect _roi, Position3D _result, ToolsTabViewModel? _toolsTabVM = null)
         {
-            StepAlignToTemplateCommand cmd = new StepAlignToTemplateCommand(_tamplate, _roi, _result);
+            FindTemplateCommand cmd = new FindTemplateCommand(_cam, _template, _roi, _result, _toolsTabVM);
             return cmd.GetMessage();
         }
 
@@ -68,9 +69,9 @@ namespace Picky8
             return cmd.GetMessage();
         }
         
-        public static MachineMessage SetToolOffsetCalibration(PickToolModel tool, ToolsTabViewModel toolsTabVM)
+        public static MachineMessage SetPositionFromPixelOffset(Position3D position, double scale = 1.0)
         {
-            SetToolOffsetCalibrationCommand cmd = new SetToolOffsetCalibrationCommand(tool, toolsTabVM);
+            SetPositionFromPixelOffsetCommand cmd = new SetPositionFromPixelOffsetCommand(position, scale);
             return cmd.GetMessage();
         }
 
@@ -86,9 +87,21 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage CalculateToolOffset(PickToolModel tool, Position3D pixOffset)
+        {
+            CalculateToolOffsetCommand cmd = new CalculateToolOffsetCommand(tool, pixOffset);
+            return cmd.GetMessage();
+        }
+
         public static MachineMessage CalculatePixelsPerMM(Position3D location, Position3D result)
         {
             CalculatePixelsPerMMCommand cmd = new CalculatePixelsPerMMCommand(location, result);
+            return cmd.GetMessage();
+        }
+
+        public static MachineMessage CalculateMMPerPix(Position3D center, double x_mm, Position3D x_pix, double y_mm, Position3D y_pix, Position3D dest)
+        {
+            CalculateMMPerPixCommand cmd = new CalculateMMPerPixCommand(center, x_mm, x_pix, y_mm, y_pix, dest);
             return cmd.GetMessage();
         }
 
@@ -217,7 +230,7 @@ namespace Picky8
             msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} Z{2} A{3} F{4}\n", x, y, z, a, machine.Settings.RateXY));
             return msg;
         }
-
+               
         public static MachineMessage G_ReportSettings()
         {
             MachineMessage msg = new MachineMessage();
@@ -299,17 +312,6 @@ namespace Picky8
             return msg;
         }
               
-
-        public static MachineMessage G_EnableUpIlluminator(bool enable)
-        {
-            MachineMessage msg = new MachineMessage();
-
-            if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P204 S255 T1\n"));
-            else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P204 S0 T1\n"));
-            return msg;
-        }
 
         public static MachineMessage G_EnablePump(bool enable)
         {

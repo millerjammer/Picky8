@@ -182,15 +182,20 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-                       
+            Mat template = Cv2.ImRead(ToolCal.ToolTemplateFileName, ImreadModes.Color);
+            Position3D toolPixPosition = new Position3D();
+
             // Down Camera
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_EnableUpIlluminator(true));
+            machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
+            machine.Messages.Add(GCommand.SetCamera(ToolCal.ImageSettings, machine.upCamera));
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolTarget.X, machine.Cal.ToolTarget.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SetToolOffsetCalibration(machine.SelectedPickTool, previewVM));
+            machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, ToolCal.toolROI, toolPixPosition, previewVM));
+            if(previewVM == null)
+                machine.Messages.Add(GCommand.CalculateToolOffset(this, toolPixPosition));
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
         }

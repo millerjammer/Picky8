@@ -1,0 +1,73 @@
+﻿using OpenCvSharp;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Diagnostics;
+using static Picky8.MachineMessage;
+
+namespace Picky8
+{
+    public class FindTemplateCommand : MessageRelayCommand
+    /*---------------------------------------------------------------
+     * This function returns the pixel location of a template in the
+     * full camera frame referenced from the upper left corner. The
+     * result is placed in result and is in pixels.  ROI is the search 
+     * space. This will NOT set the camera settings before running.
+     * -------------------------------------------------------------*/
+    {
+        public MachineModel machine;
+        public CameraModel cameraToUse;
+        public MachineMessage msg;
+        public Position3D result;
+        public Mat template;
+        private ToolsTabViewModel? toolsTabVM;
+        OpenCvSharp.Rect roi;
+       
+
+        public FindTemplateCommand(CameraModel cam, Mat _template, OpenCvSharp.Rect _roi, Position3D _result, ToolsTabViewModel? _toolsTabVM = null)
+        {
+            machine = MachineModel.Instance;
+            cameraToUse = cam;
+            template = _template;
+            roi = _roi;
+            result = _result;
+            toolsTabVM = _toolsTabVM;
+        }
+
+        public MachineMessage GetMessage()
+        {
+            msg = new MachineMessage();
+            msg.messageCommand = this;
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Find Template\n");
+            return msg;
+        }
+
+        public bool PreMessageCommand(MachineMessage msg)
+        {
+            cameraToUse.RequestTemplateSearch(template, roi);
+            return true;
+        }
+
+        public bool PostMessageCommand(MachineMessage msg)
+        {
+            if (cameraToUse.IsTemplateSearchActive() == false)
+            {
+                List<Position3D> matches = cameraToUse.GetTemplateMatches();
+                
+                result.X = matches.ElementAt(0).X + (template.Width / 2);
+                result.Y = matches.ElementAt(0).Y + (template.Height / 2);
+                result.Z = matches.ElementAt(0).Z;
+                Cv2.DrawMarker(machine.upCamera.ColorImage, new OpenCvSharp.Point(result.X, result.Y), Scalar.Black, OpenCvSharp.MarkerTypes.Diamond, 50, 1);
+
+                if (toolsTabVM?.IsPreviewToolTarget == true)
+                {
+                    cameraToUse.RequestTemplateSearch(template, roi);
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+    }
+}

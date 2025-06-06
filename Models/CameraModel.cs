@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using Picky8.Models;
+using System.Text.RegularExpressions;
 
 
 namespace Picky8
@@ -231,6 +232,7 @@ namespace Picky8
 
             SearchTemplate = template;
             searchTemplateROI = roi;
+            searchTemplateResults.Clear();
             searchTemplateRequest = true;
 
         }
@@ -242,7 +244,7 @@ namespace Picky8
              * Private function for things based on a Template
              * Returns false if no matches found. Result in pixel, referenced to full frame
              * Returns true if matches found.  List of Position3D is created.
-             * x, y, in pixels measured from the 0,0 of the camera frame to center of match
+             * x, y, in pixels measured from the 0,0 of the full camera frame to center of match
              * circle. Width and height match the template dimensions.  If you want an 
              * offset you'll need to subtract half the frame.
              *****************************************************************************/
@@ -269,9 +271,8 @@ namespace Picky8
             /* Show Results - search area only */
             res_32f.ConvertTo(MatchImage, MatType.CV_8U, 255.0);
             int size = ((template.Cols + template.Rows) / 4) * 2 + 1; //force size to be odd
-            CameraSettings set = machine.downCamera.Settings;
             mImage = new Mat();
-            Cv2.AdaptiveThreshold(MatchImage, mImage, 255, AdaptiveThresholdTypes.MeanC, ThresholdTypes.Binary, size, set.TemplateThreshold);
+            Cv2.AdaptiveThreshold(MatchImage, mImage, 255, AdaptiveThresholdTypes.MeanC, ThresholdTypes.Binary, size, Settings.TemplateThreshold);
 
             // Perform morphology - reducing image size seems to be the best followed by .Open
             Mat kernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(10, 10)); // rectangular kernel
@@ -284,8 +285,8 @@ namespace Picky8
                 HoughModes.GradientAlt,
                 dp: 1,           // Inverse ratio of accumulator resolution
                 minDist: 30,     // Minimum distance between circle centers
-                param1: set.CircleDetectorP1,     // Higher threshold for the Canny edge detector
-                param2: set.CircleDetectorP2,      // Accumulator threshold for circle detection
+                param1: Settings.CircleDetectorP1,     // Higher threshold for the Canny edge detector
+                param2: Settings.CircleDetectorP2,      // Accumulator threshold for circle detection
                 minRadius: 5,    // Minimum circle radius (10px diameter → radius = 5px)
                 maxRadius: 100     // Maximum circle radius
             );
@@ -293,6 +294,7 @@ namespace Picky8
             // Create a list of circles referenced to the search area 
             foreach (var circle in circles)
             {
+                // Reference to the full frame
                 x = circle.Center.X + search_roi.X; y = circle.Center.Y + search_roi.Y;
                 search_result.Add(new Position3D(x, y, 0, template.Width, template.Height));
             }
@@ -342,8 +344,7 @@ namespace Picky8
                 {
                     if (FindTemplateInImage(SearchTemplate, searchTemplateROI, searchTemplateResults))
                     {
-                        if (!machine.Cal.IsPreviewLowerTargetActive && !machine.Cal.IsPreviewUpperTargetActive && !machine.Cal.IsPreviewGridActive)
-                            searchTemplateRequest = false;
+                        searchTemplateRequest = false;
                         foreach (Position3D pos in searchTemplateResults)
                         {
                             Cv2.Rectangle(ColorImage, pos.GetRect(), new OpenCvSharp.Scalar(0, 255, 0), 2);

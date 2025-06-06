@@ -1,4 +1,8 @@
-﻿using System.ComponentModel;
+﻿using MS.WindowsAPICodePack.Internal;
+using OpenCvSharp;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -45,7 +49,20 @@ namespace Picky8
         {
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.StepPad.X, machine.Cal.Target.StepPad.Y, 0, 0, 0));
         }
-                             
+
+        public ICommand SetToolCameraAlignmentCommand { get { return new RelayCommand(SetToolCameraAlignment); } }
+        private void SetToolCameraAlignment()
+        {
+            SetToolCameraOffset();
+        }
+
+        public ICommand GoToToolCameraAlignmentCommand { get { return new RelayCommand(GoToToolCameraAlignment); } }
+        private void GoToToolCameraAlignment()
+        {
+            machine.upCamera.Settings = machine.Cal.upCamSettings.Clone();
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y, 0, 0, 0));
+        }
+
 
         public ICommand CalibrateUpperMMPerPixCommand { get { return new RelayCommand(CalibrateUpperMMPerPix); } }
         private void CalibrateUpperMMPerPix()
@@ -79,6 +96,70 @@ namespace Picky8
             machine.Cal.Target.CalibrateMMPerStep();
         }
 
+        public ICommand TestUpCamMMPerPixCommand { get { return new RelayCommand(TestUpCamMMPerPix); } }
+        private void TestUpCamMMPerPix()
+        {
+        }
+
+        public ICommand CalibrateUpCamMMPerPixCommand { get { return new RelayCommand(CalibrateUpCamMMPerPix); } }
+        private void CalibrateUpCamMMPerPix()
+        {
+            int iterations = 5; // Number of iterations for template alignment
+            Position3D center = new Position3D();
+            Position3D offset_x = new Position3D();
+            Position3D offset_y = new Position3D();
+            double mm_x = (Constants.UPCAM_CAL_SQUARE_MM / 3);
+            double mm_y = (Constants.UPCAM_CAL_SQUARE_MM / 3);
+
+            // Load Template
+            Mat template = Cv2.ImRead(machine.Cal.UpCamTemplateFileName, ImreadModes.Color);
+
+            // Search Area 
+            int width = (int)(Constants.CAMERA_FRAME_WIDTH / 2);
+            int height = (int)(Constants.CAMERA_FRAME_HEIGHT / 2);
+            int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
+            int y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
+            OpenCvSharp.Rect search_roi = new OpenCvSharp.Rect(x, y, width, height);
+
+            //Initial Position, Lights on, Probe down
+            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
+            machine.Messages.Add(GCommand.SetCamera(machine.Cal.upCamSettings, machine.upCamera));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            
+            //Center on center of Template Location
+            for (int i = 0; i < iterations; i++)
+            {
+                machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+                machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, center));
+                machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.SetPositionFromPixelOffset(center, 0.85));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+            }
+            // Get Y Offset 
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
+            machine.Messages.Add(GCommand.G_SetPosition(mm_x,0 , 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_y));
+            machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            // Get X Offset
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
+            machine.Messages.Add(GCommand.G_SetPosition(-mm_x, -mm_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_x));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.CalculateMMPerPix(center, mm_x, offset_x, mm_y, offset_y, machine.Cal.MMPerPixUpCam));
+        }
+
         public ICommand TestMMPerStepCommand { get { return new RelayCommand(TestMMPerStep); } }
         private void TestMMPerStep()
         {
@@ -110,6 +191,31 @@ namespace Picky8
             machine.Cal.IsPreviewLowerTargetActive = false;
             machine.Cal.IsPreviewUpperTargetActive = false;
             machine.Cal.IsPreviewGridActive = false;
+        }
+
+        private void SetToolCameraOffset()
+        {
+            // Save position
+            machine.Cal.ToolUpCamOrigin = new Position3D { X = machine.Current.X, Y = machine.Current.Y, Z = machine.Current.Z };
+            // Save upCamera settings
+            machine.Cal.upCamSettings = machine.upCamera.Settings.Clone();
+            // Save template
+            int width = (Constants.CAMERA_FRAME_WIDTH / 6);
+            int height = (Constants.CAMERA_FRAME_HEIGHT / 6);
+            int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
+            int y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
+
+            OpenCvSharp.Rect roi = new OpenCvSharp.Rect(x, y, width, height);
+
+            // Write Part template to file
+            DateTime now = DateTime.Now;
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath); // Ensures the folder exists
+
+            machine.Cal.UpCamTemplateFileName = appDataPath + "\\calTemplate-" + now.ToString("MMddHHmmss") + ".png";
+            Cv2.ImWrite(machine.Cal.UpCamTemplateFileName, new Mat(machine.upCamera.ColorImage, roi));
+            while (File.Open(machine.Cal.UpCamTemplateFileName, FileMode.Open, FileAccess.Read, FileShare.Read) == null) { }
+            Debug.WriteLine("Set Cal Target Template: " + machine.Cal.UpCamTemplateFileName);
         }
     }
 }

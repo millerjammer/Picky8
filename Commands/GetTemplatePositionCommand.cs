@@ -23,7 +23,7 @@ namespace Picky8
         public int Yoff;
         public Mat template;
                 
-        public GetTemplatePositionCommand(Mat _template, Position3D _roi, int xoff, int yoff)
+        public GetTemplatePositionCommand(Mat _template, Position3D _roi, int xoff = 0, int yoff = 0)
         {
             machine = MachineModel.Instance;
             cameraToUse = machine.downCamera;

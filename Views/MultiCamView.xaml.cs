@@ -34,7 +34,6 @@ namespace Picky8.Views
             upCamView.cameraVM.ShowBrightnessControl = Visibility.Visible;
             upImageControl.Content = new CameraControl(upCamView.cameraVM);
             downImageControl.Content = new CameraControl(downCamView.cameraVM);
-
         }
     }
 }
