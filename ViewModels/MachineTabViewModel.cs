@@ -131,7 +131,7 @@ namespace Picky8
         public ICommand ButtonUpLightCommand { get { return new RelayCommand(ButtonUpLight); } }
         private void ButtonUpLight()
         {
-            if (machine.IsUpIlluminatorActive == true)
+            if (machine.IsCalIlluminatorActive == true)
                 machine.Messages.Add(GCommand.G_EnableCalIlluminator(false));
             else
                 machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));

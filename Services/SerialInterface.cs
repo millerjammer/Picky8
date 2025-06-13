@@ -203,7 +203,7 @@ namespace Picky8
                                 msg.state = MachineMessage.MessageState.Complete;
                                 machine.RxMessageCount++;
                             }
-                            // Parse Illuminator Status
+                            // Parse Down Illuminator Status
                             else if (msg.cmdString.StartsWith("M260"))
                             {
                                 string pattern = @"B(\d{1,3})";     // Find first B0 (device) then capture the value
@@ -212,12 +212,32 @@ namespace Picky8
                                 if (matches[1].Value == "B0" && matches[2].Value == "B128")
                                 {
                                     Debug.WriteLine("down illuminator off");
-                                    //App.Current.Dispatcher.Invoke(() => { machine.IsIlluminatorActive = false; });
+                                    machine.backIlluminatorActive(false);
                                 }
                                 else if (matches[1].Value == "B0" && matches[2].Value == "B178")
                                 {
                                     Debug.WriteLine("down illuminator on");
-                                    //App.Current.Dispatcher.Invoke(() => { machine.IsIlluminatorActive = true; });
+                                    machine.backIlluminatorActive(true);
+                                }
+                                // Ack all I2C messages
+                                msg.state = MachineMessage.MessageState.Complete;
+                                machine.RxMessageCount++;
+                            }
+                            // Parse Up Illuminator Status
+                            else if (msg.cmdString.StartsWith("M150"))
+                            {
+                                string pattern = @"S\d";
+                                Regex regex = new Regex(pattern);
+                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                                if (matches.Count > 0)
+                                {
+                                    Debug.WriteLine("up/cal illuminator off");
+                                    machine.backCalIlluminatorActive(false);
+                                }
+                                else
+                                {
+                                    Debug.WriteLine("up/cal illuminator on");
+                                    machine.backCalIlluminatorActive(true);
                                 }
                                 // Ack all I2C messages
                                 msg.state = MachineMessage.MessageState.Complete;
@@ -234,10 +254,12 @@ namespace Picky8
                                 if (matches[0].Value == "0" && matches[1].Value == "0")
                                 {
                                     Debug.WriteLine("vent off");
+                                    machine.backValveActive(false);
                                 }
                                 else if (matches[0].Value == "0" && matches[1].Value == "255")
                                 {
                                     Debug.WriteLine("vent on");
+                                    machine.backValveActive(true);
                                 }
                             }
                             // Parse Servo Status
@@ -251,12 +273,12 @@ namespace Picky8
                                 if (matches[0].Value == "0" && matches[1].Value == "68")
                                 {
                                     Debug.WriteLine("tools open");
-                                    //App.Current.Dispatcher.Invoke(() => { machine.IsToolStorageOpen = true; });
+                                    machine.backToolStorageOpen(true);
                                 }
                                 else if (matches[0].Value == "0" && matches[1].Value == "9")
                                 {
                                     Debug.WriteLine("tools closed");
-                                    //App.Current.Dispatcher.Invoke(() => { machine.IsToolStorageOpen = false; });
+                                    machine.backToolStorageOpen(false);
                                 }
                             }
                             // Parse Pin Set State Command
@@ -272,12 +294,12 @@ namespace Picky8
                                     if (matches[1].Value == "0")
                                     {
                                         Debug.WriteLine("valve off");
-                                        //App.Current.Dispatcher.Invoke(() => { machine.IsValveActive = false; });
+                                        machine.backValveActive(false);
                                     }
                                     else
                                     {
                                         Debug.WriteLine("valve on");
-                                       //App.Current.Dispatcher.Invoke(() => { machine.IsValveActive = true; });
+                                        machine.backValveActive(true);
                                     }
                                 }
                                 else if (matches[0].Value == "207")
@@ -285,25 +307,12 @@ namespace Picky8
                                     if (matches[1].Value == "0")
                                     {
                                         Debug.WriteLine("pump off");
-                                        //App.Current.Dispatcher.Invoke(() => { machine.IsPumpActive = false; });
+                                        machine.backPumpActive(false);
                                     }
                                     else
                                     {
                                         Debug.WriteLine("pump on");
-                                        //App.Current.Dispatcher.Invoke(() => { machine.IsPumpActive = true; });
-                                    }
-                                }
-                                else if (matches[0].Value == "204")
-                                {
-                                    if (matches[1].Value == "0")
-                                    {
-                                        machine.IsUpIlluminatorActive = false;
-                                        Debug.WriteLine("up illuminator off");
-                                    }
-                                    else
-                                    {
-                                        machine.IsUpIlluminatorActive = true;
-                                        Debug.WriteLine("up illuminator on");
+                                        machine.backPumpActive(true);
                                     }
                                 }
                             }

@@ -114,27 +114,32 @@ namespace Picky8
         }
 
         /* Hardware Components */
+        public void backIlluminatorActive(bool value)
+        {
+            if (isIlluminatorActive != value) { isIlluminatorActive = value; OnPropertyChanged(nameof(IsIlluminatorActive)); }
+        }
         private bool isIlluminatorActive = false;
         public bool IsIlluminatorActive
         {
             get { return isIlluminatorActive; }
-            set { if(isIlluminatorActive == value) return; isIlluminatorActive = value; Messages.Add(GCommand.G_EnableIlluminator(value));  OnPropertyChanged(nameof(IsIlluminatorActive)); }
+            set { if (isIlluminatorActive != value) { isIlluminatorActive = value; Messages.Add(GCommand.G_EnableIlluminator(value)); OnPropertyChanged(nameof(IsIlluminatorActive)); } }
         }
 
+        public void backCalIlluminatorActive(bool value)
+        {
+            if (isCalIlluminatorActive != value) { isCalIlluminatorActive = value; OnPropertyChanged(nameof(IsCalIlluminatorActive)); } 
+        } 
         private bool isCalIlluminatorActive = false;
         public bool IsCalIlluminatorActive
         {
             get { return isCalIlluminatorActive; }
-            set { if (isCalIlluminatorActive == value) return; isCalIlluminatorActive = value; Messages.Add(GCommand.G_EnableCalIlluminator(value)); OnPropertyChanged(nameof(IsCalIlluminatorActive)); }
+            set { if (isCalIlluminatorActive != value) { isCalIlluminatorActive = value; Messages.Add(GCommand.G_EnableCalIlluminator(value)); OnPropertyChanged(nameof(IsCalIlluminatorActive)); } }
         }
 
-        private bool isUpIlluminatorActive = false;
-        public bool IsUpIlluminatorActive
+        public void backPumpActive(bool value)
         {
-            get { return isUpIlluminatorActive; }
-            set { isUpIlluminatorActive = value; OnPropertyChanged(nameof(IsUpIlluminatorActive)); }
+            if (isPumpActive != value) { isPumpActive = value; OnPropertyChanged(nameof(IsPumpActive)); }
         }
-
         private bool isPumpActive = false;
         public bool IsPumpActive
         {
@@ -142,6 +147,10 @@ namespace Picky8
             set { if (isPumpActive == value) return; isPumpActive = value; Messages.Add(GCommand.G_EnablePump(value)); OnPropertyChanged(nameof(IsPumpActive)); }
         }
 
+        public void backValveActive(bool value)
+        {
+            if (isValveActive != value) { isValveActive = value; OnPropertyChanged(nameof(IsValveActive)); }
+        }
         private bool isValveActive = false;
         public bool IsValveActive
         {
@@ -149,19 +158,17 @@ namespace Picky8
             set { if (isValveActive == value) return; isValveActive = value; Messages.Add(GCommand.G_EnableValve(value)); OnPropertyChanged(nameof(IsValveActive)); }
         }
 
+        public void backToolStorageOpen(bool value)
+        {
+            if (isToolStorageOpen != value) { isToolStorageOpen = value; OnPropertyChanged(nameof(IsToolStorageOpen)); }
+        }
         private bool isToolStorageOpen = false;
         public bool IsToolStorageOpen
         {
             get { return isToolStorageOpen; }
             set { if (isToolStorageOpen == value) return; isToolStorageOpen = value; Messages.Add(GCommand.G_OpenToolStorage(value)); OnPropertyChanged(nameof(IsToolStorageOpen)); }
         }
-
-        private bool isCameraCalibrated = false;
-        public bool IsCameraCalibrated
-        {
-            get { return isCameraCalibrated; }
-            set { isCameraCalibrated = value; OnPropertyChanged(nameof(IsCameraCalibrated)); }
-        }
+           
 
         private int rxMessageCount = 0;
         public int RxMessageCount
@@ -217,7 +224,7 @@ namespace Picky8
                     {   
                         if(CurrentArea != area)
                         { 
-                            Debug.WriteLine($"Entered Area: {area.Name}");
+                            Debug.WriteLine($" Entered Area: {area.Name}");
                             CurrentArea = area;
                         }
                         if (area.ImageSettings != null) { 

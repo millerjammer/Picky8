@@ -290,9 +290,10 @@ namespace Picky8
              * -------------------------------------------------------------*/
 
             MachineMessage msg = new MachineMessage();
+            MachineModel machine = MachineModel.Instance;
 
             if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W50 I0\nM150 W125 I1\nM150 W255 I2\n"));
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W{0} I0\nM150 W{1} I1\nM150 W{2} I2\n", machine.Settings.LED0, machine.Settings.LED1, machine.Settings.LED2));
             else
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W0 S0\n"));
             return msg;

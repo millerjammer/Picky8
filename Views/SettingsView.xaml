@@ -28,15 +28,17 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="300"/>
                     <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="120"/>
-                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="70"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Row="1" Grid.ColumnSpan="8" Background="#444444" />
-                <Label Grid.Row="1" Grid.Column="0" Content="FeedRate" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
+                <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#444444" />
+                <Label Grid.Row="1" Grid.Column="0" Content="FeedRate" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
                 <Label Grid.Row="1" Grid.Column="1" Content="[mm/min]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="UltraBold"/>
 
                 <Label Grid.Row="2" Grid.Column="0" Content="XY Movement" Margin="10" VerticalContentAlignment="Center"/>
@@ -50,6 +52,17 @@
 
                 <Label Grid.Row="5" Grid.Column="0" Content="Feeder Drive" Margin="10" VerticalContentAlignment="Center"/>
                 <TextBox Grid.Row="5" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.FeederRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+                
+                <Border Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="4" Background="#444444" />
+                <Label Grid.Row="1" Grid.Column="3" Content="Cal Illuminator" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
+                
+                <Label Grid.Row="2" Grid.Column="3" Content="LED Index/Value:" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="4" Margin="5" IsReadOnly="False" Text="{Binding Settings.LED0, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox Grid.Row="2" Grid.Column="5" Margin="5" IsReadOnly="False" Text="{Binding Settings.LED1, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox Grid.Row="2" Grid.Column="6" Margin="5" IsReadOnly="False" Text="{Binding Settings.LED2, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
+              
 
                 <Border Grid.Row="6" Grid.ColumnSpan="8" Background="#444444" />
                 <Label Grid.Row="6" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>

@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows;
 using System.Diagnostics;
+using Picky8.Models;
 
 
 
@@ -58,13 +59,56 @@ namespace Picky8
             set { gCodeCommand = value; OnPropertyChanged(nameof(GCodeCommand)); }
         }
 
+        private int led0;
+        public int LED0
+        {
+            get { return led0; }
+            set { led0 = setLED(value); setLEDoutput(); OnPropertyChanged(nameof(LED0)); }
+        }
+
+        private int led1;
+        public int LED1
+        {
+            get { return led1; }
+            set { led1 = setLED(value); setLEDoutput(); OnPropertyChanged(nameof(LED1)); }
+        }
+
+        private int led2;
+        public int LED2
+        {
+            get { return led2; }
+            set { led2 = setLED(value); setLEDoutput(); OnPropertyChanged(nameof(LED2)); }
+        }
+
+        private bool deserial_complete = false;
+
         public SettingsModel()
         {
         }
 
+        private int setLED(int value)
+        {
+            if (value < 0) return 0;
+            if (value > 255) return 255;
+            return value;
+        }
+
+        private void setLEDoutput()
+        {
+            if (deserial_complete == false)
+                return;
+            MachineModel machine = MachineModel.Instance;
+            if (machine.IsCalIlluminatorActive)
+            {
+                machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
+            }
+        }
+
+
         [OnDeserialized]
         private void OnDeserialized(StreamingContext context)
         {
+            deserial_complete = true;
             if (Areas == null)
                 SetDefaultAreas();
         }

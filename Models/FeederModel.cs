@@ -176,15 +176,21 @@ namespace Picky8.Models
              * Pick next part.  Does not check for correct tip or calibration.
              * --------------------------------------------------------*/
 
-            AdvanceTape();
-            machine.Messages.Add(GCommand.G_EnablePump(true));
-            machine.Messages.Add(GCommand.G_EnableValve(false));
+            if ((machine.AttachedTool.Description != PickTool.Description) || (machine.AttachedTool == null))
+            {
+                Debug.WriteLine("Error: The Attached Tip doesn't match the Assigned Tip");
+                return;
+            }
+
+            //AdvanceTape();
+            //machine.Messages.Add(GCommand.G_EnablePump(true));
+            // machine.Messages.Add(GCommand.G_EnableValve(false));
             machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z + Constants.PICK_TERMINAL_TRAVEL, 100));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            TapeCapacity--;
+            //TapeCapacity--;
             machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
         }
 
@@ -258,7 +264,7 @@ namespace Picky8.Models
                 return;
             Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
             Position3D offset_mm = machine.AttachedTool.GetToolTipOffsetAtZ(calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE);
-            NextPartPickLocation.X = NextPartOpticalLocation.X - offset_mm.X;
+            NextPartPickLocation.X = NextPartOpticalLocation.X + offset_mm.X;
             NextPartPickLocation.Y = NextPartOpticalLocation.Y + offset_mm.Y;
             NextPartPickLocation.Z = calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.AttachedTool.Length;
         }

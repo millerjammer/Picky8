@@ -210,22 +210,10 @@ namespace Picky8.Models
              * is a MANUAL offset in y equal to tip radius / 2
              * --------------------------------------------------*/
 
-            double zUpper = UpperCal.TipOffsetMM.Z;
-            double zLower = LowerCal.TipOffsetMM.Z;
-            if (zUpper == zLower)
-                throw new ArgumentException("zUpper and zLower must be different values.");
-
-            // Calculate the scaling factor based on similar triangles
-            double scaleFactor = (z - zLower) / (zUpper - zLower);
-
-            // Interpolate the X and Y positions
-            double rad = LowerCal.TipOffsetMM.Radius + (scaleFactor * (UpperCal.TipOffsetMM.Radius - LowerCal.TipOffsetMM.Radius));
-            double iX = LowerCal.TipOffsetMM.X + (scaleFactor * (UpperCal.TipOffsetMM.X - LowerCal.TipOffsetMM.X));
-            double iY = LowerCal.TipOffsetMM.Y + (scaleFactor * (UpperCal.TipOffsetMM.Y - LowerCal.TipOffsetMM.Y)) + (rad / 4);
-
-            Position3D pos = new Position3D(iX, iY, z, 0);
-            pos.Radius = rad;
-            return (pos);
+            // Add the offset of tool calibration and the machine offset
+            double x_offset = (machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X) - toolCal.TipOffsetMM.X;
+            double y_offset = (machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y) - toolCal.TipOffsetMM.Y;
+            return new Position3D(x_offset, y_offset);
         }
     }
 }
