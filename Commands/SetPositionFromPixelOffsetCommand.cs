@@ -31,7 +31,7 @@ namespace Picky8.Commands
         {
             msg = new MachineMessage();
             msg.messageCommand = this;
-            msg.cmd = Encoding.ASCII.GetBytes("G0 Position Command Pending\n");
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Position Command Pending\n");
             return msg;
         }
 

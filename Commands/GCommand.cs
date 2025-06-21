@@ -75,6 +75,12 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage SetPosition(Position3D position)
+        {
+            SetPositionCommand cmd = new SetPositionCommand(position);
+            return cmd.GetMessage();
+        }
+
         public static MachineMessage SetToolState(PickToolModel _tool, PickToolModel.TipStates _state)
         {
             SetToolStateCommand cmd = new SetToolStateCommand(_tool, _state);
@@ -86,13 +92,7 @@ namespace Picky8
             CalculateMachineStepsPerMMCommand cmd = new CalculateMachineStepsPerMMCommand();
             return cmd.GetMessage();
         }
-
-        public static MachineMessage CalculateToolOffset(PickToolModel tool, Position3D pixOffset)
-        {
-            CalculateToolOffsetCommand cmd = new CalculateToolOffsetCommand(tool, pixOffset);
-            return cmd.GetMessage();
-        }
-
+        
         public static MachineMessage CalculatePixelsPerMM(Position3D location, Position3D result)
         {
             CalculatePixelsPerMMCommand cmd = new CalculatePixelsPerMMCommand(location, result);
@@ -318,6 +318,7 @@ namespace Picky8
         {
             MachineMessage msg = new MachineMessage();
 
+            // Pump is on Pin 2.7 which is a PWM channel 0 - off, 255 - on
             if (enable == true)
                 msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P207 S255 T1\n"));
             else
@@ -329,17 +330,39 @@ namespace Picky8
 
         public static MachineMessage G_EnableValve(bool enable)
         {
-            MachineMessage msg = new MachineMessage();
+            /*---------------------------------------
+             * This function is used to enable or 
+             * diable the solenoids that set Vacuum
+             * or Vent. Uses F0 and HE1 pin 2.4 and 2.7
+             * Uses Fan GCode and Set Pin GCode. Uses
+             * PWM.  Enabled mode depends on switch state
+             *---------------------------------------*/
 
-            //Uses FAN0 Connection - M42 command won't work? TODO
-            if (enable == true)
-                //msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P203 S255 T1\n"));
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S255\n"));
-            else
-                //msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P203 S0 T1\n"));
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\n"));
+            MachineMessage msg = new MachineMessage();
             MachineModel machine = MachineModel.Instance;
-            machine.IsValveActive = enable;
+            if (enable == true)
+                if (machine.IsValveVacuumActive == true)
+                    // Suck Config
+                    msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S255\nM42 I1 P204 S255 T1\n"));
+                else
+                    // Blow Config
+                    msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+            else
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+            return msg;
+        }
+
+        public static MachineMessage G_EnableVacuum(bool enable)
+        {
+            MachineMessage msg = new MachineMessage();
+            MachineModel machine = MachineModel.Instance;           
+            if (enable == true)
+                // Suck
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S255\nM42 I1 P204 S255 T1\n"));
+            else
+                // Blow
+                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+            machine.IsValveVacuumActive = enable;
             return msg;
         }
 

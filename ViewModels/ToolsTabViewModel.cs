@@ -42,7 +42,7 @@ namespace Picky8
             {
                 isPreviewToolTarget = value;
                 if (value == true)
-                    Machine.SelectedPickTool?.CalibrateTool(this);
+                    Machine.SelectedPickTool?.PreviewCalibrateTool(this);
                 else
                 {
                     PickToolModel selectedPickTool = Machine.SelectedPickTool;
@@ -53,21 +53,6 @@ namespace Picky8
                 }
                OnPropertyChanged(nameof(IsPreviewToolTarget));
             }
-        }
-
-
-        public ICommand SetUpperToolTemplateCommand { get { return new RelayCommand(SetUpperToolTemplate); } }
-        public void SetUpperToolTemplate()
-        {
-            //selectedPickTool.SaveCalPosition(selectedPickTool.UpperCal);
-            //selectedPickTool.UpperCal.LoadToolTemplateImage();
-        }
-
-        public ICommand SetLowerToolTemplateCommand { get { return new RelayCommand(SetLowerToolTemplate); } }
-        public void SetLowerToolTemplate()
-        {
-            //selectedPickTool.SaveCalPosition(selectedPickTool.LowerCal);
-            //selectedPickTool.LowerCal.LoadToolTemplateImage();
         }
 
         public ICommand RemoveToolCommand => new RelayCommand(RemoveTool);

@@ -185,12 +185,12 @@
                     <TextBlock Text="Vacuum Off" FontSize="13"/>
                 </ui:ToggleSwitch.OffContent>
             </ui:ToggleSwitch>
-                <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" IsChecked="{Binding Machine.IsValveActive, Mode=TwoWay}" Margin="5" Padding="0">
+                <ui:ToggleSwitch Grid.Row="1" Grid.Column="0" IsEnabled="{Binding Machine.IsPumpActive}" IsChecked="{Binding Machine.IsValveVacuumActive, Mode=TwoWay}" Margin="5" Padding="0">
                 <ui:ToggleSwitch.OnContent>
-                    <TextBlock Text="Vent Open" FontSize="13"/>
+                    <TextBlock Text="Vacuum" FontSize="13"/>
                 </ui:ToggleSwitch.OnContent>
                 <ui:ToggleSwitch.OffContent>
-                    <TextBlock Text="Vent Closed" FontSize="13"/>
+                    <TextBlock Text="Vent" FontSize="13"/>
                 </ui:ToggleSwitch.OffContent>
             </ui:ToggleSwitch>
             <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding Machine.CurrentP, StringFormat={}{0:0.000 kPa}}" Margin="0 0 0 0" HorizontalAlignment="Center"/>

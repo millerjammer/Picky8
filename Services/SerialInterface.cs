@@ -93,7 +93,6 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_SetAutoPositionReporting(true));
                 machine.Messages.Add(GCommand.G_EnableIlluminator(true));
                 machine.Messages.Add(GCommand.G_EnablePump(false));
-                machine.Messages.Add(GCommand.G_EnableValve(false));
                 machine.Messages.Add(GCommand.G_OpenToolStorage(false));
                 machine.Messages.Add(GCommand.G_GetStepsPerUnit());
                 machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
@@ -465,7 +464,8 @@ namespace Picky8
             // Define a regular expression pattern for extracting doubles
 
             bool isInMotion = false;
-            string pattern = @"(?<=:)([-+]?[0-9]*\.?[0-9]+)";
+            //string pattern = @"(?<=:)([-+]?[0-9]*\.?[0-9]+)";
+            string pattern = @"(?<=:)([-+]?\d+(?:\.\d+)?)";
             double x, y, z, a, b, p;
             Regex regex = new Regex(pattern);
 

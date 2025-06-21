@@ -136,25 +136,7 @@ namespace Picky8
             else
                 machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
         }
-
-        public ICommand ButtonPumpCommand { get { return new RelayCommand(ButtonPump); } }
-        private void ButtonPump()
-        {
-            if (machine.IsPumpActive == true)
-                machine.Messages.Add(GCommand.G_EnablePump(false));
-            else
-                machine.Messages.Add(GCommand.G_EnablePump(true));
-        }
-
-        public ICommand ButtonValveCommand { get { return new RelayCommand(ButtonValve); } }
-        private void ButtonValve()
-        {
-            if (machine.IsValveActive == true)
-                machine.Messages.Add(GCommand.G_EnableValve(false));
-            else
-                machine.Messages.Add(GCommand.G_EnableValve(true));
-        }
-
+        
         public ICommand ButtonOpenToolCommand { get { return new RelayCommand(ButtonTool); } }
         private void ButtonTool()
         {

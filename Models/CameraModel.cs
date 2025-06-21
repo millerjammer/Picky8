@@ -78,10 +78,15 @@ namespace Picky8
         public Mat selectedViewMat { get; set; }
         public VideoCapture Capture { get; set; }
 
-        private readonly BackgroundWorker bkgWorker;
+        private BackgroundWorker bkgWorker;
 
         public CameraModel(int cameraIndex, MachineModel mm)
         {
+            /*---------------------------------------
+             * Starts the Camera but does not perform
+             * image processing until you issue StartWorker();
+             * --------------------------------------*/
+
             machine = mm;
             CaptureImage = new Mat();
             ColorImage = new Mat();
@@ -124,12 +129,44 @@ namespace Picky8
             matchResultImage = new Mat();
 
             Debug.WriteLine("Camera Model Loaded: " + cameraIndex);
-            bkgWorker = new BackgroundWorker { WorkerSupportsCancellation = true };
-            bkgWorker.DoWork += Worker_DoWork;
-            bkgWorker.RunWorkerAsync();
         }
 
-                                           
+        public void StartWorker()
+            /*---------------------------------------
+             * Start Image Processing
+             * 
+             * -------------------------------------*/
+        {
+            if (bkgWorker == null)
+            {
+                bkgWorker = new BackgroundWorker { WorkerSupportsCancellation = true };
+                bkgWorker.DoWork += Worker_DoWork;
+            }
+
+            if (!bkgWorker.IsBusy)
+            {
+                bkgWorker.RunWorkerAsync();
+            }
+        }
+
+        public void StopWorker()
+        {
+            /*---------------------------------------
+             * Stop Image Processing
+             * 
+             * -------------------------------------*/
+            if (bkgWorker != null && bkgWorker.WorkerSupportsCancellation)
+            {
+                bkgWorker.CancelAsync();
+            }
+        }
+
+        public bool IsWorkerRunning()
+        {
+            return bkgWorker != null && bkgWorker.IsBusy;
+        }
+
+
 
         public void CancelAllRequests()
         {
@@ -406,6 +443,11 @@ namespace Picky8
                     }
                 });
                 Cv2.WaitKey(1);
+            }
+
+            if (worker.CancellationPending)
+            {
+                e.Cancel = true;
             }
         }
     }

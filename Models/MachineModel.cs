@@ -149,13 +149,13 @@ namespace Picky8
 
         public void backValveActive(bool value)
         {
-            if (isValveActive != value) { isValveActive = value; OnPropertyChanged(nameof(IsValveActive)); }
+            if (isValveVacuumActive != value) { isValveVacuumActive = value; OnPropertyChanged(nameof(IsValveVacuumActive)); }
         }
-        private bool isValveActive = false;
-        public bool IsValveActive
+        private bool isValveVacuumActive = false;
+        public bool IsValveVacuumActive
         {
-            get { return isValveActive; }
-            set { if (isValveActive == value) return; isValveActive = value; Messages.Add(GCommand.G_EnableValve(value)); OnPropertyChanged(nameof(IsValveActive)); }
+            get { return isValveVacuumActive; }
+            set { if (isValveVacuumActive == value) return; isValveVacuumActive = value; Messages.Add(GCommand.G_EnableVacuum(value)); OnPropertyChanged(nameof(IsValveVacuumActive)); }
         }
 
         public void backToolStorageOpen(bool value)
@@ -221,19 +221,20 @@ namespace Picky8
                     });
 
                     if (polygonPoints != null && PolygonHelper.Contains(polygonPoints, testPoint))
-                    {   
-                        if(CurrentArea != area)
-                        { 
+                    {
+                        if (CurrentArea != area)
+                        {
                             Debug.WriteLine($" Entered Area: {area.Name}");
+                            // Set Imager Settings
+                            downCamera.Settings = area.ImageSettings.Clone();
+                            // Toggle the image processing if we're in rhe right area
+                            if (area.Name == Constants.AREA_UPPER_CAL_NAME)
+                                upCamera.StartWorker();
+                            else
+                                upCamera.StopWorker();
                             CurrentArea = area;
+                            return;
                         }
-                        if (area.ImageSettings != null) { 
-                            if (downCamera.Settings != area.ImageSettings) // Only update if it's a new area
-                            {
-                                downCamera.Settings = area.ImageSettings;
-                            }
-                        }
-                        return;
                     }
                 }
             }
@@ -264,8 +265,9 @@ namespace Picky8
                                              
             
             downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
+            downCamera.StartWorker();
             upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
-
+            // Let the Area Manager Start/Stop this Camera
 
             appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
             Directory.CreateDirectory(appDataPath);

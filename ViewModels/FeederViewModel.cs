@@ -62,7 +62,7 @@ namespace Picky8.ViewModels
             MachineModel machine = MachineModel.Instance;
 
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_EnableValve(false));
+            machine.Messages.Add(GCommand.G_EnablePump(false));
             machine.Messages.Add(GCommand.G_SetPosition(Feeder.NextPartPickLocation.X, Feeder.NextPartPickLocation.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(Feeder.NextPartPickLocation.Z, machine.Settings.ProbeRate));
         }

@@ -17,7 +17,8 @@
                                              CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
                                              AutomationProperties.Name="AddAllToFeeder" />
             <MenuItem Header="Pick and Place" Command="{Binding DataContext.PickPlaceComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
-            <MenuItem Header="Go To Placement" Command="{Binding DataContext.GoToPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
+            <MenuItem Header="Align Placement" Command="{Binding DataContext.AlignPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AlignComponent" />
+            <MenuItem Header="Place Component" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.GoToPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
         </ContextMenu>
     </UserControl.Resources>
     <Grid>

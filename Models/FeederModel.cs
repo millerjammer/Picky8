@@ -174,6 +174,11 @@ namespace Picky8.Models
         {
             /*----------------------------------------------------------
              * Pick next part.  Does not check for correct tip or calibration.
+             * NOTE: Based on experimentation this will move the head to the
+             * next pick location then it will do this again - the reason for
+             * this is accuracy the camera may not be perfectly aligned so pick
+             * in the same orientation as the calibration is performed.  TODO
+             * if the calibration changes this might need to change.
              * --------------------------------------------------------*/
 
             if ((machine.AttachedTool.Description != PickTool.Description) || (machine.AttachedTool == null))
@@ -185,7 +190,10 @@ namespace Picky8.Models
             //AdvanceTape();
             //machine.Messages.Add(GCommand.G_EnablePump(true));
             // machine.Messages.Add(GCommand.G_EnableValve(false));
-            machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0)); // Course
+            machine.Messages.Add(GCommand.Delay(1500));
+            machine.Messages.Add(GCommand.SetPosition(NextPartPickLocation)); // Fine 
+            machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z + Constants.PICK_TERMINAL_TRAVEL, 100));
@@ -263,7 +271,7 @@ namespace Picky8.Models
             if (machine.AttachedTool == null)
                 return;
             Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
-            Position3D offset_mm = machine.AttachedTool.GetToolTipOffsetAtZ(calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE);
+            Position3D offset_mm = machine.AttachedTool.GetToolTipOffsetAtR(0);
             NextPartPickLocation.X = NextPartOpticalLocation.X + offset_mm.X;
             NextPartPickLocation.Y = NextPartOpticalLocation.Y + offset_mm.Y;
             NextPartPickLocation.Z = calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.AttachedTool.Length;

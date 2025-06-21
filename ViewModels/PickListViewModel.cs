@@ -77,6 +77,17 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand AlignPlacementCommand => new RelayCommand(AlignPlacement);
+        public void AlignPlacement(object part)
+        {
+            if (project != null && part is PartModel partToPlace)
+            {
+                double x = project.Board.Origin.X + (partToPlace.Placement.X * Constants.MIL_TO_MM);
+                double y = project.Board.Origin.Y + (partToPlace.Placement.Y * Constants.MIL_TO_MM);
+                machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            }
+        }
+
         public ICommand GoToPlacementCommand => new RelayCommand(GoToPlacement);
         public void GoToPlacement(object part)
         {

@@ -157,13 +157,13 @@ namespace Picky8.Models
             double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
             double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
             // Get the tool offset for this part and apply
-            var offset = AssignedFeeder.PickTool.GetToolTipOffsetAtZ(z);
-            x -= offset.X;
+            var offset = AssignedFeeder.PickTool.GetToolTipOffsetAtR(Placement.Rotation);
+            x += offset.X;
             y += offset.Y;
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, Placement.Rotation, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_EnableValve(true));
+            machine.Messages.Add(GCommand.G_EnableVacuum(false));
             machine.Messages.Add(GCommand.G_EnablePump(false));
             machine.Messages.Add(GCommand.Delay(200));
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
