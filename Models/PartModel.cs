@@ -147,7 +147,7 @@ namespace Picky8.Models
         {
             /*----------------------------------------------------------
              * This is where the action happens, this function places the 
-             * part.  Requires a part on the tip. Vacuume on, valve false
+             * part.  Requires a part on the tip. Vacuume on, valve vacuum
              * --------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;

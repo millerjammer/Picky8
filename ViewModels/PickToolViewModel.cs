@@ -57,12 +57,7 @@ namespace Picky8.ViewModels
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_SetPosition(machine.SelectedPickTool.ToolStorage.X, machine.SelectedPickTool.ToolStorage.Y, 0, 0, 0));
         }
-
-        public ICommand CalibrateToolCommand { get { return new RelayCommand(CalibrateToolTip); } }
-        private void CalibrateToolTip()
-        {
-            machine.SelectedPickTool.CalibrateTool();
-        }
+               
 
         public ICommand CaptureToolTipTemplateCommand { get { return new RelayCommand(CaptureToolTipTemplate); } }
         public void CaptureToolTipTemplate()

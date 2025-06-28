@@ -15,7 +15,15 @@
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF8AA;" FontSize="20" HorizontalAlignment="Center"/>
                 <TextBlock Text="Add Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
+        </ui:Button> 
+        
+        <ui:Button Command="{Binding ImportPickAndPlaceCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
         </ui:Button>
+        
         <ui:Button VerticalAlignment="Stretch" Command="{Binding AutoPopulateCommand}" IsEnabled="{Binding IsCassetteSelected}" Opacity="{Binding IsCassetteSelectedOpacity}" Width="80" Margin="5">
             <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEE6F;" FontSize="20" HorizontalAlignment="Center"/>
@@ -34,20 +42,44 @@
                 <TextBlock Text="Go To Cassette" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-        
-        <ui:Button Command="{Binding ImportPickAndPlaceCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA52;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Import Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
 
-        <ui:Button Command="{Binding PickAndPlaceCommand}" VerticalAlignment="Stretch" Width="80" Margin="5">
-            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="20" HorizontalAlignment="Center"/>
-                <TextBlock Text="Pick and Place"  Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-            </StackPanel>
-        </ui:Button>
 
+        <Border BorderThickness="1" Margin="5" BorderBrush="Gray" CornerRadius="5" Padding="3">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <ui:Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Margin="5" Command="{Binding PickAndPlaceCommand}" VerticalAlignment="Stretch" Width="140">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="20" VerticalAlignment="Center"/>
+                        <TextBlock Text="Pick and Place Selected" TextWrapping="Wrap" Width="80" Style="{StaticResource ModernTextBlock}"  FontSize="12"/>
+                    </StackPanel>
+                </ui:Button>
+
+                <ui:ToggleSwitch Grid.Row="0" Grid.Column="1" IsChecked="{Binding Machine.IsCalIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
+                    <ui:ToggleSwitch.OnContent>
+                        <TextBlock Text="Vacuum Enabled" FontSize="13"/>
+                    </ui:ToggleSwitch.OnContent>
+                    <ui:ToggleSwitch.OffContent>
+                        <TextBlock Text="Preview (No Vac)" FontSize="13"/>
+                    </ui:ToggleSwitch.OffContent>
+                </ui:ToggleSwitch>
+
+                <ui:ToggleSwitch Grid.Row="1" Grid.Column="1" IsChecked="{Binding Machine.IsCalIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
+                    <ui:ToggleSwitch.OnContent>
+                        <TextBlock Text="Advance Enabled" FontSize="13"/>
+                    </ui:ToggleSwitch.OnContent>
+                    <ui:ToggleSwitch.OffContent>
+                        <TextBlock Text="Preview (No Adv)" FontSize="13"/>
+                    </ui:ToggleSwitch.OffContent>
+                </ui:ToggleSwitch>
+            </Grid>
+        </Border>
     </StackPanel>
 </UserControl>

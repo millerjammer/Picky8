@@ -387,6 +387,7 @@ namespace Picky8
                 machine.Messages.Add(GCommand.Delay(500));
                 machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, roi, result));
                 machine.Messages.Add(GCommand.SetPositionFromPixelOffset(result, 0.85));
+                machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
         }

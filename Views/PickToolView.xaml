@@ -25,7 +25,6 @@
                 <ColumnDefinition Width="50"/>
                 <ColumnDefinition Width="50"/>
                 <ColumnDefinition Width="50"/>
-                <ColumnDefinition Width="350"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -33,7 +32,8 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="300"/>
             </Grid.RowDefinitions>
             <!-- Editable Fields -->
 
@@ -69,31 +69,30 @@
             <Label Grid.Row="3" Grid.Column="0" Padding="2" Margin="4" VerticalAlignment="Center" Content="Tip Length [mm]:" />
             <ui:TextBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="1" Padding="4" Margin="4" VerticalAlignment="Center" HorizontalAlignment="Stretch" Text="{Binding PickTool.Length, StringFormat={}{0:0.0}}"/>
 
-            <StackPanel Grid.Row="4" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
+            <StackPanel Grid.Row="4" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="4">
                 <Label Content="Tip Offset [X,Y]:" VerticalContentAlignment="Center" />
-                <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
+                <TextBlock Text="🛈" Foreground="Goldenrod"  FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                 ToolTip= "This is the fine offset from the calibrated system offset" 
                 Cursor="Hand"/>
             </StackPanel>
-            <ui:TextBox Grid.Row="4" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.TipOffsetMM.X, StringFormat={}{0:0.000mm}}" />
-            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.TipOffsetMM.Y, StringFormat={}{0:0.000mm}}"/>
+            <ui:TextBox Grid.Row="4" Grid.Column="1" Padding="4" Margin="4" MinWidth="50" IsReadOnly="True" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.CalCircle.X, StringFormat={}{0:0.000px}}" />
+            <ui:TextBox Grid.Row="4" Grid.Column="2" Padding="4" Margin="4" MinWidth="50" IsReadOnly="True" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Text="{Binding PickTool.ToolCal.CalCircle.Y, StringFormat={}{0:0.000px}}"/>
+           
 
-            <ToggleButton Grid.Row="4" Grid.Column="3" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" IsChecked="{Binding PickTool.ToolCal.ApplyOffset}">
+            <ui:Button Grid.Row="4" Grid.Column="3" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="4" VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8AB;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Tip/Cam" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
-                </StackPanel>
-            </ToggleButton>
-
-            <ui:Button Grid.Row="4" Grid.Column="5" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xF272;" FontSize="20" Margin="0 0 10 0"/>
-                    <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FF;" FontSize="20" Margin="0 0 10 0"/>
+                    <TextBlock Text="Preview/Set Imagery" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
                 </StackPanel>
             </ui:Button>
 
-            <Label Grid.Row="0" Grid.Column="7" Padding="2" Margin="5 5 5 5" VerticalAlignment="Center" Content="Template:" />
-            <Border Grid.Row="1" Grid.Column="7" Grid.RowSpan="5" ClipToBounds="False" Margin="15 0 0 0" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#333333" >
+            <Label Grid.Row="5" Grid.Column="0" Padding="2" Margin="5 5 5 5" VerticalAlignment="Center" Content="Last Calibration:" />
+            <Border Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="4" ClipToBounds="False" Margin="15" VerticalAlignment="Stretch" HorizontalAlignment="Left" Background="#333333" >
+                <Image ClipToBounds="False" Source="{Binding PickTool.ToolCal.ToolCalImage}"/>
+            </Border>
+
+            <Label Grid.Row="5" Grid.Column="1" Padding="2" Margin="5 5 5 5" VerticalAlignment="Center" Content="Template:" />
+            <Border Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" ClipToBounds="False" Margin="15" VerticalAlignment="Stretch" HorizontalAlignment="Left" Background="#333333" >
                 <Image ClipToBounds="False" Source="{Binding PickTool.ToolCal.ToolTemplateImage}"/>
             </Border>
         </Grid>

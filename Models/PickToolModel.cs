@@ -44,7 +44,7 @@ namespace Picky8.Models
             get { return state; }
             set {
                 state = value;
-                if (state == TipStates.READY)
+                if (state == TipStates.READY || state == TipStates.LOADED)
                     machine.AttachedTool = this;
                 else if (state == TipStates.UNKNOWN || state == TipStates.STORED)
                     machine.AttachedTool = null;
@@ -93,7 +93,6 @@ namespace Picky8.Models
             set { toolCal = value; OnPropertyChanged(nameof(ToolCal)); }
         }
 
-      
         public PickToolModel(string name)
         {
             Description = name;
@@ -114,9 +113,6 @@ namespace Picky8.Models
                 new TipStyle("18GA <Large>", 3.5),
             };
             SelectedTip = TipList.FirstOrDefault();
-                     
-
-            
         }
 
         [OnDeserialized]
@@ -202,9 +198,11 @@ namespace Picky8.Models
                 machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
+            machine.Messages.Add(GCommand.SnapshotToolCalibration(this));
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.G_SetRotation(0));
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
+            machine.Messages.Add(GCommand.G_EnableCalIlluminator(false));
         }
               
 
@@ -230,20 +228,20 @@ namespace Picky8.Models
             else
             {
                 // No exact match — fall back to circle fit
-                var fit = CircleFitter.FitCircle(ToolCal.TipPoints, outlierThreshold: 5.0); // adjust threshold as needed
+                var fit = CircleFitter.FitCircle(ToolCal.TipPoints, outlierThreshold: 5.0); ; // adjust threshold as needed
+                ToolCal.CalCircle.X = fit.CenterX; ToolCal.CalCircle.Y = fit.CenterY; ToolCal.CalCircle.Radius = fit.Radius;
                 (double tipPixX, double tipPixY) = fit.GetPointAtAngleDeg(rotationDeg);
 
                 tipOffset_mm_x = machine.Cal.MMPerPixUpCam.X * (tipPixX - (Constants.CAMERA_FRAME_WIDTH / 2.0));
                 tipOffset_mm_y = machine.Cal.MMPerPixUpCam.Y * (tipPixY - (Constants.CAMERA_FRAME_HEIGHT / 2.0));
             }
 
-            // Add the Camera-To-Tip offset in mm
-            double x_offset = (machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X) + tipOffset_mm_x;
-            double y_offset = (machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y) + tipOffset_mm_y;
+            // Add the DownCam-To-Tip offset in mm and the tipOffset
+            // Apply offset in mm to downward persepective, x, y swapped!
+            double x_offset = (machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X) + tipOffset_mm_y;
+            double y_offset = (machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y) - tipOffset_mm_x;
 
-            ////Debug.WriteLine("Tip Cal Circle Center [pix]: " + fit.CenterX + ", " + fit.CenterY + " r: " + fit.Radius);
-            //Debug.WriteLine("Offset @ Angle [pix]: " + tipPixX + ", " + tipPixY);
-            //Debug.WriteLine("Tip Offset [mm]: " + tipOffset_mm_x + ", " + tipOffset_mm_y);
+            Debug.WriteLine("Tip Circle Offset @" + rotationDeg + " : " + tipOffset_mm_x + "," + tipOffset_mm_y);
 
             return new Position3D { X = x_offset, Y = y_offset, Angle = rotationDeg };
         }

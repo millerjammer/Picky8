@@ -115,12 +115,32 @@ namespace Picky8
         public ICommand TestUpCamMMPerPixCommand { get { return new RelayCommand(TestUpCamMMPerPix); } }
         private void TestUpCamMMPerPix()
         {
+            //Initial Position, Lights on, Camera over target
+            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
+            machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
+            machine.Messages.Add(GCommand.SetCamera(machine.Cal.upCamSettings, machine.upCamera));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CamToTarget.X, machine.Cal.CamToTarget.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+
+            machine.Messages.Add(GCommand.Delay(2000));
+
+            double x = machine.Cal.CamToTarget.X;
+            double y = machine.Cal.CamToTarget.Y;
+            // Get the tool offset for this part and apply
+            var offset = machine.AttachedTool.GetToolTipOffsetAtR(0);
+            x += offset.X;
+            y += offset.Y;
+            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.Delay(2000));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+
         }
 
         public ICommand CalibrateUpCamMMPerPixCommand { get { return new RelayCommand(CalibrateUpCamMMPerPix); } }
         private void CalibrateUpCamMMPerPix()
         {
-            int iterations = 5; // Number of iterations for template alignment
+            int iterations = 3; // Number of iterations for template alignment
             Position3D center = new Position3D();
             Position3D offset_x = new Position3D();
             Position3D offset_y = new Position3D();
@@ -147,11 +167,12 @@ namespace Picky8
             //Center on center of Template Location
             for (int i = 0; i < iterations; i++)
             {
-                machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+                machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, center));
                 machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.SetPositionFromPixelOffset(center, 0.85));
+                machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
             // Get Y Offset 
@@ -159,7 +180,7 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_SetPosition(mm_x,0 , 0, 0, 0));
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_y));
             machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
@@ -169,7 +190,7 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_SetPosition(-mm_x, -mm_y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(machine.Cal.ToolUpCamOrigin.Z));
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_x));
             machine.Messages.Add(GCommand.G_SetZPosition(0));

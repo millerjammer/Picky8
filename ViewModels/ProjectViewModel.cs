@@ -277,6 +277,7 @@ namespace Picky8.ViewModels
                 CurrentView = new PickToolView(pickToolModel);
                 machine.SelectedPickTool = pickToolModel;
                 machine.SelectedPickTool.ToolCal.LoadToolOffsetTemplateImage();
+                machine.SelectedPickTool.ToolCal.LoadToolCalImage();
             }
             else if (SelectedItem is CassetteModel cassetteModel)
             {

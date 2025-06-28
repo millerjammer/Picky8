@@ -105,14 +105,19 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
-
         public static MachineMessage GetZProbe(Position3D z_pos_to_update, double z_offset = 0)            
         {
             GetZProbeCommand cmd = new GetZProbeCommand(z_pos_to_update, z_offset);
             return cmd.GetMessage();
         }
-                
-       
+
+        public static MachineMessage SnapshotToolCalibration(PickToolModel tool)
+        {
+            SnapshotToolCalibrationCommand cmd = new SnapshotToolCalibrationCommand(tool);
+            return cmd.GetMessage();
+        }
+
+
         /***********************************************************
         * 
         *  MOTION CONTROL COMMANDS

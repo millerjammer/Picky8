@@ -16,10 +16,10 @@
             <MenuItem Header="Create Feeder" Command="{Binding DataContext.AddToFeederCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
                                              CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
                                              AutomationProperties.Name="AddAllToFeeder" />
-            <MenuItem Header="Pick and Place" Command="{Binding DataContext.PickPlaceComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
             <MenuItem Header="Align Placement" Command="{Binding DataContext.AlignPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AlignComponent" />
             <MenuItem Header="Place Component" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.GoToPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
-        </ContextMenu>
+            <MenuItem Header="Pick and Place" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.PickPlaceComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
+            </ContextMenu>
     </UserControl.Resources>
     <Grid>
         <Grid Grid.Column="2">
@@ -74,7 +74,7 @@
                     </DataGridTemplateColumn>
                     <DataGridTemplateColumn IsReadOnly="False" Width="100">
                         <DataGridTemplateColumn.Header>
-                            <TextBlock Text="Queued"
+                            <TextBlock Text="Selected"
                                        TextWrapping="Wrap"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center"

@@ -226,7 +226,8 @@ namespace Picky8
                         {
                             Debug.WriteLine($" Entered Area: {area.Name}");
                             // Set Imager Settings
-                            downCamera.Settings = area.ImageSettings.Clone();
+                            if(area.ImageSettings != null)
+                                downCamera.Settings = area.ImageSettings.Clone();
                             // Toggle the image processing if we're in rhe right area
                             if (area.Name == Constants.AREA_UPPER_CAL_NAME)
                                 upCamera.StartWorker();

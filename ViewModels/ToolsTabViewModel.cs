@@ -96,22 +96,7 @@ namespace Picky8
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             Machine.Messages.Add(GCommand.G_SetPosition(Machine.SelectedPickTool.ToolStorage.X, Machine.SelectedPickTool.ToolStorage.Y, 0, 0, 0));
         }
-        
-        public ICommand GoToUpperCalPadCommand { get { return new RelayCommand(GoToUpperCalPad); } }
-        private void GoToUpperCalPad()
-        {
-            Position3D calPad = Machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
-            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            Machine.Messages.Add(GCommand.G_SetPosition(calPad.X, calPad.Y, 0, 0, 0));
-        }
-
-        public ICommand GoToLowerCalPadCommand { get { return new RelayCommand(GoToLowerCalPad); } }
-        private void GoToLowerCalPad()
-        {
-            Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            Position3D pos = Machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME).Center;
-            Machine.Messages.Add(GCommand.G_SetPosition(pos.X, pos.Y, 0, 0, 0));
-        }
+             
 
         public ICommand ProbePadCommand { get { return new RelayCommand(ProbePad); } }
         private void ProbePad()
@@ -134,7 +119,12 @@ namespace Picky8
         {
             Machine.SelectedPickTool.State = PickToolModel.TipStates.UNKNOWN;
         }
-               
+
+        public ICommand CalibrateCommand { get { return new RelayCommand(CalibrateTool); } }
+        private void CalibrateTool()
+        {
+            Machine.AttachedTool.CalibrateTool();
+        }
 
         public ICommand AttachToolCommand { get { return new RelayCommand(AttachTool); } }
         private void AttachTool()

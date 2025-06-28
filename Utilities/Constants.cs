@@ -115,6 +115,7 @@ namespace Picky8
 
         public static double DEFAULT_UPCAM_ORIGIN_X = 3.90;
         public static double DEFAULT_UPCAM_ORIGIN_Y = 6.40;
+        public static double DEFAULT_UPCAM_MM_PER_PIXEL = 0.011;
         public static double UPCAM_CAL_SQUARE_MM = 10.0;        // this is the x, y of the up cam cal box.
 
         /* Physical constants beyond where we can probe */

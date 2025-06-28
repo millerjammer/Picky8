@@ -9,10 +9,12 @@ namespace Picky8.Commands
 {
     public class SetPositionFromPixelOffsetCommand : MessageRelayCommand
     /*---------------------------------------------------------------
-     * This function returns the pixel location of a template in the
-     * full camera frame referenced from the upper left corner. The
-     * result is placed in result and is in pixels.  ROI is the search 
-     * space. This will NOT set the camera settings before running.
+     * Given a PIXEL position in a FULL FRAME this will estimate the
+     * x,y in MM and update the following command with the current 
+     * position plus the pixel offset.  The pixel position is relative
+     * to the upper left corner of the camera frame. Must follow with 
+     * a Position Command like:
+     * machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
      * -------------------------------------------------------------*/
     {
         public MachineModel machine = MachineModel.Instance;
@@ -31,21 +33,26 @@ namespace Picky8.Commands
         {
             msg = new MachineMessage();
             msg.messageCommand = this;
-            msg.cmd = Encoding.ASCII.GetBytes("J102 Position Command Pending\n");
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Set Position from Pixel Offset\n");
             return msg;
         }
 
         public bool PreMessageCommand(MachineMessage msg)
         {
-            var scale = MachineModel.Instance.Cal.GetScaleMMPerPixAtZ(Position.Z);
-            msg.target.x = (Position.X + (Constants.CAMERA_FRAME_WIDTH / 2)) * scale.xScale;
-            msg.target.y = (Position.Y + (Constants.CAMERA_FRAME_HEIGHT / 2)) * scale.yScale;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", msg.target.x, msg.target.y));
             return true;
         }
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
+            // Convert pixels to mm looking up.
+            double offset_x_mm = ((Position.X - (Constants.CAMERA_FRAME_WIDTH / 2)) * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL);
+            double offset_y_mm = ((Position.Y - (Constants.CAMERA_FRAME_HEIGHT / 2)) * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL);
+            Debug.WriteLine("Pix-to-mm Offset: " + offset_x_mm + "," + offset_y_mm);
+            // Apply offset in mm to downward persepective, x, y swapped!
+            nxt.target.x = machine.Current.X + offset_y_mm;
+            nxt.target.y = machine.Current.Y - offset_x_mm;
+            nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y));
             return true;
         }
     }

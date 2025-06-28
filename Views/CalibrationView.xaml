@@ -159,12 +159,7 @@
             <TextBlock Grid.Row="16" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpCam.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="16" Grid.Column="5" Content="Calibrate" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding CalibrateUpCamMMPerPixCommand}"/>
             <Button Grid.Row="16" Grid.Column="6" Content="Test" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding TestUpCamMMPerPixCommand}"/>
-
-            <Border Grid.Row="19" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="19" Grid.Column="0" Content="Other" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
-
-            <Label Grid.Row="20" Grid.Column="0" Content="X Skew [unknown]" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
-            <TextBox Grid.Row="20" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding machine.Cal.SkewX, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
-        </Grid>
+  
+            </Grid>
     </ScrollViewer>
 </UserControl>

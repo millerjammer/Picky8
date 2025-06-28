@@ -215,7 +215,7 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding machine.AttachedTool.Description, StringFormat=Attached Tool: {0}}" HorizontalAlignment="Left" TextAlignment="Left"/>
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding machine.CurrentArea.Name, StringFormat=Region: {0}}" HorizontalAlignment="Left" TextAlignment="Left" VerticalAlignment="Center" Margin="10 5 4 3"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding machine.CurrentArea.Name, StringFormat=Region: {0}}" HorizontalAlignment="Left" TextAlignment="Left" VerticalAlignment="Center" Margin="0 5 4 3"/>
            
         </Grid>
     </StackPanel>

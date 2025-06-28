@@ -10,6 +10,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Reflection.PortableExecutable;
 using System.Windows.Media.Media3D;
+using Picky8.Utilities;
+using System.Windows.Controls;
 
 
 namespace Picky8
@@ -48,15 +50,36 @@ namespace Picky8
             get { return toolTemplateFileName; }
             set { toolTemplateFileName = value; OnPropertyChanged(nameof(ToolTemplateFileName)); }
         }
-               
+
+        [JsonIgnore]
+        private BitmapSource toolCalImage;
+        [JsonIgnore]
+        public BitmapSource ToolCalImage
+        {
+            get { return toolCalImage; }
+            set { toolCalImage = value; OnPropertyChanged(nameof(ToolCalImage)); OnPropertyChanged(nameof(CalCircle)); }
+        }
+
+        private string toolCalFileName;
+        public string ToolCalFileName
+        {
+            get { return toolCalFileName; }
+            set { toolCalFileName = value; OnPropertyChanged(nameof(ToolCalFileName)); }
+        }
+
+        private Position3D calCircle = new Position3D();
+        public Position3D CalCircle
+        {
+            get { return calCircle; }
+            set { calCircle = value; OnPropertyChanged(nameof(CalCircle)); }
+        }
 
         /* Tool ROI for template - captured at specific location */
         public OpenCvSharp.Rect toolROI { get; set; }
         
         public PickToolCalPosition()
         {
-        }
-                         
+        }                 
 
         public void LoadToolOffsetTemplateImage()
         {
@@ -71,7 +94,21 @@ namespace Picky8
             }
 
         }
-              
+
+        public void LoadToolCalImage()
+        {
+            try
+            {
+                Mat img = Cv2.ImRead(ToolCalFileName, ImreadModes.Color);
+                ToolCalImage = BitmapSource.Create(img.Width, img.Height, 96, 96, PixelFormats.Bgr24, null, img.Data, (int)(img.Step() * img.Height), (int)img.Step());
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("No Tool Cal to load. " + ex.ToString());
+            }
+
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string e)
         {
