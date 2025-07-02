@@ -62,22 +62,22 @@
                     </StackPanel>
                 </ui:Button>
 
-                <ui:ToggleSwitch Grid.Row="0" Grid.Column="1" IsChecked="{Binding Machine.IsCalIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
-                    <ui:ToggleSwitch.OnContent>
-                        <TextBlock Text="Vacuum Enabled" FontSize="13"/>
-                    </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch Grid.Row="0" Grid.Column="1" IsChecked="{Binding Machine.IsPreviewNoVac, Mode=TwoWay}" Margin="5" Padding="0">
                     <ui:ToggleSwitch.OffContent>
-                        <TextBlock Text="Preview (No Vac)" FontSize="13"/>
+                        <TextBlock Text="Vacuum Enabled" FontSize="13"/>
                     </ui:ToggleSwitch.OffContent>
+                    <ui:ToggleSwitch.OnContent>
+                        <TextBlock Text="Preview (No Vac)" FontSize="13"/>
+                    </ui:ToggleSwitch.OnContent>
                 </ui:ToggleSwitch>
 
-                <ui:ToggleSwitch Grid.Row="1" Grid.Column="1" IsChecked="{Binding Machine.IsCalIlluminatorActive, Mode=TwoWay}" Margin="5" Padding="0">
-                    <ui:ToggleSwitch.OnContent>
-                        <TextBlock Text="Advance Enabled" FontSize="13"/>
-                    </ui:ToggleSwitch.OnContent>
+                <ui:ToggleSwitch Grid.Row="1" Grid.Column="1" IsChecked="{Binding Machine.IsPreviewNoAdv, Mode=TwoWay}" Margin="5" Padding="0">
                     <ui:ToggleSwitch.OffContent>
-                        <TextBlock Text="Preview (No Adv)" FontSize="13"/>
+                        <TextBlock Text="Advance Enabled" FontSize="13"/>
                     </ui:ToggleSwitch.OffContent>
+                    <ui:ToggleSwitch.OnContent>
+                        <TextBlock Text="Preview (No Adv)" FontSize="13"/>
+                    </ui:ToggleSwitch.OnContent>
                 </ui:ToggleSwitch>
             </Grid>
         </Border>

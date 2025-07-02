@@ -40,7 +40,7 @@ namespace Picky8.Models
         private double thickness;
         public double Thickness
         {
-            get { return thickness; }
+            get { return thickness;}
             set { thickness = value; OnPropertyChanged(nameof(Thickness)); }
         }
         
@@ -152,8 +152,9 @@ namespace Picky8.Models
 
             MachineModel machine = MachineModel.Instance;
             // Correct for board orgin & off to pick tip
-            var area = machine.Settings.GetArea(Constants.AREA_DECK_PAD_NAME);
-            double z = area.Center.Z - project.Board.Thickness;
+            double partThickness = AssignedFeeder.Part.Thickness;
+            double z = machine.Cal.Target.LowerPad.Z - AssignedFeeder.PickTool.Length - project.Board.Thickness - partThickness;
+            Debug.WriteLine("Placing: Z: " + z + " Tool Length: " + AssignedFeeder.PickTool.Length + " Board Thickness: " + project.Board.Thickness + " Part " + partThickness);
             double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
             double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
             // Get the tool offset for this part and apply
@@ -163,8 +164,12 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, Placement.Rotation, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_EnableVacuum(false));
-            machine.Messages.Add(GCommand.G_EnablePump(false));
+            if (machine.IsPreviewNoVac == false)
+            {
+                machine.Messages.Add(GCommand.G_EnableVacuum(false));
+                machine.Messages.Add(GCommand.Delay(50));
+                machine.Messages.Add(GCommand.G_EnablePump(false));
+            }
             machine.Messages.Add(GCommand.Delay(200));
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
         }

@@ -175,13 +175,15 @@ namespace Picky8.ViewModels
         {
             // offset if no head because the 'head' then is big
             double y_offset = Machine.AttachedTool == null ? Constants.HEAD_RADIUS_MM : 0;
-            if (SelectedArea.Name == Constants.AREA_UPPER_CAL_NAME || SelectedArea.Name == Constants.AREA_DECK_PAD_NAME)
+            if (SelectedArea.Name == Constants.AREA_UPPER_CAL_NAME)
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Bounds.X, SelectedArea.Bounds.Y, 0, 0, 0));
+            else if (SelectedArea.Name == Constants.AREA_DECK_PAD_NAME)
                 Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM + y_offset, 0, 0, 0));
             else
                 Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            Machine.Messages.Add(GCommand.GetZProbe(SelectedArea.Center, Machine?.AttachedTool.Length ?? 0));
+            Machine.Messages.Add(GCommand.GetZProbe(SelectedArea.Center));
             Machine.Messages.Add(GCommand.G_SetZPosition(0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y, 0, 0, 0));

@@ -31,8 +31,13 @@ namespace Picky8
         public static double OPTICAL_GRID_Y_MM = 10;
         public static double OPTICAL_GRID_RADIUS_MM = 1.5;
 
-        public static double STEP_DEFAULT_X_MM = 88.2;
-        public static double STEP_DEFAULT_Y_MM = 40.4;
+        public static double UPPER_PAD_DEFAULT_X_MM = 5.6;
+        public static double UPPER_PAD_DEFAULT_Y_MM = 32.6;
+        public static double UPPER_LOWER_PAD_Z_MM = 10.0;
+
+        public static double LOWER_PAD_DEFAULT_X_MM = 5.6;
+        public static double LOWER_PAD_DEFAULT_Y_MM = 52.6;
+
         public static double STEP_SPACING_X_MM = 13;
         public static double STEP_SPACING_Y_MM = 0;
         public static double STEP_SPACING_Z_MM = 5;
@@ -68,11 +73,18 @@ namespace Picky8
             set { gridOrigin = value; OnPropertyChanged(nameof(GridOrigin)); }
         }
 
-        private Position3D stepPad = new Position3D(STEP_DEFAULT_X_MM, STEP_DEFAULT_Y_MM);
-        public Position3D StepPad
+        private Position3D upperPad = new Position3D(UPPER_PAD_DEFAULT_X_MM, UPPER_PAD_DEFAULT_Y_MM);
+        public Position3D UpperPad
         {
-            get { return stepPad; }
-            set { stepPad = value; OnPropertyChanged(nameof(StepPad)); }
+            get { return upperPad; }
+            set { upperPad = value; OnPropertyChanged(nameof(UpperPad)); }
+        }
+
+        private Position3D lowerPad = new Position3D(LOWER_PAD_DEFAULT_X_MM, LOWER_PAD_DEFAULT_Y_MM);
+        public Position3D LowerPad
+        {
+            get { return lowerPad; }
+            set { lowerPad = value; OnPropertyChanged(nameof(LowerPad)); }
         }
 
         private Position3D grid00 { get; set; }
@@ -332,18 +344,8 @@ namespace Picky8
 
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_GetStepsPerUnit());
-            // Start with Z Calibration
-            for(int i = 0;i < STEP_COUNT; i++)
-            {
-                y_offset = machine.Cal.Target.StepPad.Y + (i * STEP_SPACING_Y_MM) + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-                machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.StepPad.X - (i * STEP_SPACING_X_MM), (int)y_offset, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-                machine.Messages.Add(GCommand.Delay(500));
-                machine.Messages.Add(GCommand.GetZProbe(zStepActual.ElementAt(i)));
-                machine.Messages.Add(GCommand.G_SetZPosition(0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-            }
+            ///FIXME: This is a hack to get the steps per unit, but it should be done in the GCommand.GetStepsPerUnit()
+            return;
             machine.Messages.Add(GCommand.SetCamera(gridSettings, machine.downCamera));
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
             // For the x = 0, y = 0 position
@@ -449,20 +451,14 @@ namespace Picky8
             GridOrigin.X = grid00.X;
             GridOrigin.Y = grid00.Y;
 
-            double z_true_dist_mm = (3 * CalTargetModel.STEP_SPACING_Z_MM);
-            double z_delta_mm = (zStepActual.ElementAt(3).Z - zStepActual.ElementAt(0).Z);
-            Debug.WriteLine("Z Delta: " + z_true_dist_mm + " - " + z_delta_mm + " ");
-
             double xf = (x_actual_mm / x_true_dist_mm);
             double yf = (y_actual_mm / y_true_dist_mm);
-            double zf = 0;// (z_delta_mm / z_true_dist_mm);
             machine.Cal.CalculatedStepsPerUnitX = machine.Cal.StepsPerUnitX * xf;
             machine.Cal.CalculatedStepsPerUnitY = machine.Cal.StepsPerUnitY * yf;
-            machine.Cal.CalculatedStepsPerUnitZ = machine.Cal.StepsPerUnitZ * zf;
-
-            Debug.WriteLine("Actual ----> " + x_true_dist_mm + "," + y_true_dist_mm + "," + z_true_dist_mm);
-            Debug.WriteLine("Delta -----> " + x_actual_mm + "," + y_actual_mm + "," + z_delta_mm);
-            Debug.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY + zf + " " + machine.Cal.CalculatedStepsPerUnitZ);
+            
+            Debug.WriteLine("Actual ----> " + x_true_dist_mm + "," + y_true_dist_mm);
+            Debug.WriteLine("Delta -----> " + x_actual_mm + "," + y_actual_mm);
+            Debug.WriteLine("Fraction --> " + xf + " " + machine.Cal.CalculatedStepsPerUnitX + " " + yf + " " + machine.Cal.CalculatedStepsPerUnitY);
             Debug.WriteLine("00 " + grid00.ToString());
             Debug.WriteLine("11 " + grid11.ToString());
 

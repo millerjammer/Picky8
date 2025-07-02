@@ -162,13 +162,28 @@ namespace Picky8
         {
             if (isToolStorageOpen != value) { isToolStorageOpen = value; OnPropertyChanged(nameof(IsToolStorageOpen)); }
         }
+        
         private bool isToolStorageOpen = false;
         public bool IsToolStorageOpen
         {
             get { return isToolStorageOpen; }
             set { if (isToolStorageOpen == value) return; isToolStorageOpen = value; Messages.Add(GCommand.G_OpenToolStorage(value)); OnPropertyChanged(nameof(IsToolStorageOpen)); }
         }
-           
+
+        private bool isPreviewNoVac = false;
+        public bool IsPreviewNoVac
+        {
+            get { return isPreviewNoVac; }
+            set { isPreviewNoVac = value; OnPropertyChanged(nameof(IsPreviewNoVac)); }
+        }
+
+        private bool isPreviewNoAdv = false;
+        public bool IsPreviewNoAdv
+        {
+            get { return isPreviewNoAdv; }
+            set { isPreviewNoAdv = value; OnPropertyChanged(nameof(IsPreviewNoAdv)); }
+        }
+
 
         private int rxMessageCount = 0;
         public int RxMessageCount

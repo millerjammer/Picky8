@@ -114,6 +114,21 @@ namespace Picky8.ViewModels
             ProjectModel project = ProjectModel.Instance;
             project.ImportPickNPlace();
         }
+
+        public ICommand PickAndPlaceCommand { get { return new RelayCommand(PickPlace); } }
+        private void PickPlace()
+        {
+            Debug.WriteLine("pick and place");
+            foreach (PartModel part in Project.PickList)
+            {
+                if (part.IsQueued)
+                {
+                    Machine.Messages.Add(GCommand.G_SetPosition(part.AssignedFeeder.Origin.X, part.AssignedFeeder.Origin.Y, 0, 0, 0));
+                    part.AssignedFeeder.PickPart();
+                    part.PlacePart();
+                }
+            }
+        }
     }   
 }
 

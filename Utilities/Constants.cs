@@ -37,7 +37,6 @@ namespace Picky8
         public static double TOOL_LENGTH_MM = 28.575;
 
         /* Feeder */
-        public static double TAPE_DISTANCE_TO_TIME_MULTIPLIER = 50;
         public static int FEEDER_MAX_PER_CASSETTE = 28;
         public static double PICK_TERMINAL_TRAVEL = 3.0;
         public static double FEEDER_DEFAULT_WIDTH_MM = 12.5;
@@ -99,7 +98,7 @@ namespace Picky8
         public static string AREA_UNKNOWN = "Unknown"; // Default area name for unrecognized areas
 
         /* Physical Constants */
-        public static double ZPROBE_LIMIT = 53.0;
+        public static double ZPROBE_LIMIT = 52.0;
         public static double TRAVEL_LIMIT_X_MM = 284.00;
         public static double TRAVEL_LIMIT_Y_MM = 248.00;
         public static double QR_CODE_SIZE_MM = 12.0;
@@ -119,7 +118,7 @@ namespace Picky8
         public static double UPCAM_CAL_SQUARE_MM = 10.0;        // this is the x, y of the up cam cal box.
 
         /* Physical constants beyond where we can probe */
-        public static double ZOFFSET_CAL_PAD_TO_FEEDER_TAPE = 11.4;  //Temp!!!! TODO replace with measurement and focus and all that
+        public static double ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM = 3;  //Temp!!!! TODO replace with measurement and focus and all that
 
         /* Serial Port */
         public static int MAX_BUFFER_SIZE = 4096;

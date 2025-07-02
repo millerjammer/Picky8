@@ -9,6 +9,7 @@ using System.Runtime.Serialization;
 using Picky8.Utilities;
 using Newtonsoft.Json;
 using System.Drawing.Printing;
+using static Picky8.MachineMessage;
 
 namespace Picky8.Models
 {
@@ -92,7 +93,7 @@ namespace Picky8.Models
             get { return toolCal; }
             set { toolCal = value; OnPropertyChanged(nameof(ToolCal)); }
         }
-
+        
         public PickToolModel(string name)
         {
             Description = name;
@@ -186,6 +187,7 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.SetCamera(ToolCal.ImageSettings, machine.upCamera));
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y, 0, 0, 0));
 
+            // Get position at 4 points to get calibration circle and imagery
             foreach (Position3D pos in toolCal.TipPoints)
             {
                 machine.Messages.Add(GCommand.G_SetRotation(pos.Angle));
@@ -198,9 +200,19 @@ namespace Picky8.Models
                 machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
-            machine.Messages.Add(GCommand.SnapshotToolCalibration(this));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.G_SetRotation(0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.SnapshotToolCalibration(this));
+
+            // Get Length
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.CalculateToolLength(this, machine.Cal.Target.UpperPad));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+
+            // Finish
             machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
             machine.Messages.Add(GCommand.G_EnableCalIlluminator(false));
         }
@@ -240,9 +252,7 @@ namespace Picky8.Models
             // Apply offset in mm to downward persepective, x, y swapped!
             double x_offset = (machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X) + tipOffset_mm_y;
             double y_offset = (machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y) - tipOffset_mm_x;
-
-            Debug.WriteLine("Tip Circle Offset @" + rotationDeg + " : " + tipOffset_mm_x + "," + tipOffset_mm_y);
-
+            
             return new Position3D { X = x_offset, Y = y_offset, Angle = rotationDeg };
         }
     }

@@ -11,6 +11,9 @@ using System.Windows;
 using System.Xml.Linq;
 using System.Runtime.Serialization;
 using Picky8.Utilities;
+using DirectShowLib;
+using System.Drawing;
+using System.Text.Json.Serialization;
 
 
 namespace Picky8.Models
@@ -125,11 +128,14 @@ namespace Picky8.Models
         public StateFactory State
         {
             get { return getCurrentFeederState(); }
-        } 
+        }
+
+        [JsonIgnore]
+        private static List<Position3D> _opticalSamples = new List<Position3D>();
 
         public FeederModel()
         {
-            part = new PartModel();
+           part = new PartModel();
         }
 
         public FeederModel(PartModel _part)
@@ -187,26 +193,35 @@ namespace Picky8.Models
                 return;
             }
 
-            //AdvanceTape();
-            //machine.Messages.Add(GCommand.G_EnablePump(true));
-            // machine.Messages.Add(GCommand.G_EnableValve(false));
-            machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0)); // Course
-            machine.Messages.Add(GCommand.Delay(1500));
-            machine.Messages.Add(GCommand.SetPosition(NextPartPickLocation)); // Fine 
+            double z_probe = machine.Cal.Target.LowerPad.Z + Constants.ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM - machine.AttachedTool.Length;
+
+            if (machine.IsPreviewNoAdv == false)
+            {
+                AdvanceTape();
+                TapeCapacity--;
+            }
+            if (machine.IsPreviewNoVac == false)
+            {
+                machine.Messages.Add(GCommand.G_EnablePump(true));
+                machine.Messages.Add(GCommand.G_EnableVacuum(true));
+            }
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.SetNextPickPosition(this));
             machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z, machine.Settings.ProbeRate));
+            machine.Messages.Add(GCommand.G_ProbeZ(z_probe - Constants.PICK_TERMINAL_TRAVEL, machine.Settings.ProbeRate));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(NextPartPickLocation.Z + Constants.PICK_TERMINAL_TRAVEL, 100));
+            machine.Messages.Add(GCommand.G_ProbeZ(z_probe, 100));
             machine.Messages.Add(GCommand.G_FinishMoves());
-            //TapeCapacity--;
-            machine.Messages.Add(GCommand.G_SetPosition(NextPartPickLocation.X, NextPartPickLocation.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.Delay(100));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
         }
 
         public void AdvanceTape()
         {
             /*----------------------------------------------------------
-             * Advance the Tape and Get Location of next Pick. Goes to
-             * the front of the zone for straight approach.
+             * Advance the Tape. Goes to the front of the zone for 
+             * straight approach. Returns to Feeder Origin
              * --------------------------------------------------------*/
 
             AreaDefinition area = machine.Settings.GetArea(Constants.AREA_FEEDER_DRIVE_NAME);
@@ -216,24 +231,9 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, area.Bounds.Y + area.Bounds.Height, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             // Advance Tape
-            machine.Messages.Add(GCommand.G_DriveTapeAdvance((int)TapeInterval * 10));
-            machine.Messages.Add(GCommand.Delay(2000));
-            // Go To Feeder Origin, Select Feeder and Aquire Next Pick
-            foreach (var cassette in project.Cassettes)
-            {
-                foreach(var feeder in cassette.Feeders)
-                {
-                    if(feeder.Name == Name)
-                    {
-                        machine.SelectedCassette = cassette;
-                        cassette.SelectedFeeder = this;
-                    }
-                }
-            }
-    
+            machine.Messages.Add(GCommand.DriveTapeAdvance(this));
+            // Return to head of this feeder
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.Delay(1000));
         }
 
         public Position3D GetPickROI()
@@ -257,26 +257,86 @@ namespace Picky8.Models
 
         private void updatePartPickLocation()
         {
-            /*-----------------------------------------------------------
-             * When the optical pick location is updated this routine will
-             * update the Part Pick Location based on the current PicK Tool
-             * and only fires when the optical location changes. TODO:
-             * notify when Part Pick Tool isn't what's installed.  The offset
-             * in Y that's applied is based on the fact that the tip is 
-             * represented as a circle at is actually offset by it's radius
-             * to the actual tip.
-             * ---------------------------------------------------------*/
-
             MachineModel machine = MachineModel.Instance;
             if (machine.AttachedTool == null)
                 return;
-            Position3D calPad = machine.Settings.GetArea(Constants.AREA_UPPER_CAL_NAME).Center;
+
             Position3D offset_mm = machine.AttachedTool.GetToolTipOffsetAtR(0);
-            NextPartPickLocation.X = NextPartOpticalLocation.X + offset_mm.X;
-            NextPartPickLocation.Y = NextPartOpticalLocation.Y + offset_mm.Y;
-            NextPartPickLocation.Z = calPad.Z + Constants.ZOFFSET_CAL_PAD_TO_FEEDER_TAPE - machine.AttachedTool.Length;
+            double correctedX = NextPartOpticalLocation.X + offset_mm.X;
+            double correctedY = NextPartOpticalLocation.Y + offset_mm.Y;
+
+            if (NextPartPickLocation.Quality == 0)
+            {
+                _opticalSamples.Add(new Position3D(correctedX, correctedY));
+
+                if (_opticalSamples.Count < 10)
+                    return; // wait until we have 20 samples
+
+                // Group samples into Y-based clusters
+                double yThreshold = TapeInterval / 2.0;
+                List<List<Position3D>> clusters = new List<List<Position3D>>();
+
+                foreach (var sample in _opticalSamples.OrderBy(p => p.Y))
+                {
+                    bool added = false;
+                    foreach (var cluster in clusters)
+                    {
+                        if (Math.Abs(cluster[0].Y - sample.Y) <= yThreshold)
+                        {
+                            cluster.Add(sample);
+                            added = true;
+                            break;
+                        }
+                    }
+                    if (!added)
+                        clusters.Add(new List<Position3D> { sample });
+                }
+
+                // Pick the cluster with the smallest average Y value
+                var bestCluster = clusters
+                    .OrderBy(c => c.Average(p => p.Y))
+                    .FirstOrDefault();
+
+                if (bestCluster != null && bestCluster.Count > 3)
+                {
+                    double avgX = bestCluster.Average(p => p.X);
+                    double avgY = bestCluster.Average(p => p.Y);
+
+                    // Standard deviation for quality scoring
+                    double stdDevX = Math.Sqrt(bestCluster.Average(p => Math.Pow(p.X - avgX, 2)));
+                    double stdDevY = Math.Sqrt(bestCluster.Average(p => Math.Pow(p.Y - avgY, 2)));
+                    double maxStdDev = Math.Max(stdDevX, stdDevY);
+
+                    // Map standard deviation to quality: lower is better
+                    // Assume 0.01 mm = perfect quality (100), 1.0 mm = lowest acceptable (1)
+                    double scaled = 100 - (maxStdDev / 0.01); // tweak divisor for sensitivity
+                    int quality = (int)Math.Clamp(scaled, 1, 100);
+
+                    NextPartPickLocation.X = avgX;
+                    NextPartPickLocation.Y = avgY;
+                    NextPartPickLocation.Quality = quality;
+
+                    foreach (Position3D pos in bestCluster)
+                    {
+                        Debug.WriteLine("Optical Sample: " + pos.ToString());
+                    }
+                    Debug.WriteLine("Optical Pick Averaged Result: " + NextPartPickLocation.ToString());
+                    if(NextPartPickLocation.Quality < 75)
+                    {
+                        Debug.WriteLine("Quality [" + NextPartPickLocation.Quality + "] Not Sufficient, Re-trying");
+                        NextPartPickLocation.Quality = 0;
+                    }
+                }
+                else
+                {
+                    Debug.WriteLine("No valid cluster found.");
+                    NextPartPickLocation.Quality = 0;
+                }
+
+                _opticalSamples.Clear();
+            }
         }
-               
+
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string e)

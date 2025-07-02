@@ -105,14 +105,7 @@ namespace Picky8
             get { return calculatedStepsPerUnitZ; }
             set { calculatedStepsPerUnitZ = value; OnPropertyChanged(nameof(CalculatedStepsPerUnitZ)); }
         }
-               
-        private double skewX = Constants.DEFAULT_SKEW_X;
-        public double SkewX
-        {
-            get { return skewX; }
-            set { skewX = value; OnPropertyChanged(nameof(SkewX)); }
-        }
-
+       
         private string upCamTemplateFileName;
         public string UpCamTemplateFileName
         {

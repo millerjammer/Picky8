@@ -54,16 +54,28 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_SetZPosition(0));
         }
 
-        public ICommand SetStepOriginCommand { get { return new RelayCommand(SetStepOrigin); } }
-        private void SetStepOrigin()
+        public ICommand SetUpperZTargetCommand { get { return new RelayCommand(SetUpperZTarget); } }
+        private void SetUpperZTarget()
         {
-            machine.Cal.Target.StepPad.X = machine.Current.X; machine.Cal.Target.StepPad.Y = machine.Current.Y;
+            machine.Cal.Target.UpperPad.X = machine.Current.X; machine.Cal.Target.UpperPad.Y = machine.Current.Y;
         }
 
-        public ICommand GoToStepOriginCommand { get { return new RelayCommand(GoToStepOrigin); } }
-        private void GoToStepOrigin()
+        public ICommand GoToUpperZTargetCommand { get { return new RelayCommand(GoToUpperZTarget); } }
+        private void GoToUpperZTarget()
         {
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.StepPad.X, machine.Cal.Target.StepPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
+        }
+
+        public ICommand SetLowerZTargetCommand { get { return new RelayCommand(SetLowerZTarget); } }
+        private void SetLowerZTarget()
+        {
+            machine.Cal.Target.LowerPad.X = machine.Current.X; machine.Cal.Target.LowerPad.Y = machine.Current.Y;
+        }
+
+        public ICommand GoToLowerZTargetCommand { get { return new RelayCommand(GoToLowerZTarget); } }
+        private void GoToLowerZTarget()
+        {
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.LowerPad.X, machine.Cal.Target.LowerPad.Y, 0, 0, 0));
         }
 
         public ICommand SetToolCameraAlignmentCommand { get { return new RelayCommand(SetToolCameraAlignment); } }
@@ -221,6 +233,28 @@ namespace Picky8
             machine.Messages.Add(GCommand.Delay(500));
             // Back to Start
             machine.Messages.Add(GCommand.G_SetPosition(grid.X, grid.Y, 0, 0, 0));
+        }
+
+        public ICommand CalibrateZProbeCommand { get { return new RelayCommand(CalibrateZProbe); } }
+        private void CalibrateZProbe()
+        {
+            machine.Messages.Add(GCommand.G_GetStepsPerUnit());
+            // Upper
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.Delay(500));
+            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.Target.UpperPad));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            // Lower
+            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.LowerPad.X, machine.Cal.Target.LowerPad.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.Delay(500));
+            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.Target.LowerPad));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            // Update
+            machine.Messages.Add(GCommand.CalculateZStepsPerMM());
         }
 
         private void resetPreviewToggles()

@@ -327,6 +327,15 @@ namespace Picky8
                                 msg.state = MachineMessage.MessageState.Complete;
                                 machine.RxMessageCount++;
                             }
+                            else if (msg.cmdString.StartsWith("J102*"))
+                            {
+                                //Custom G-code - process PostMessage
+                                if (msg.messageCommand.PostMessageCommand(msg) == true)
+                                {
+                                    msg.state = MachineMessage.MessageState.Complete;
+                                    machine.RxMessageCount++;
+                                }
+                            }
                             else
                             {
                                 //Some message we don't care about, mark it complete
@@ -341,10 +350,6 @@ namespace Picky8
                             {
                                 msg.state = MachineMessage.MessageState.Complete;
                                 machine.RxMessageCount++;
-                            }
-                            if (msg.cmd[4] == '*')
-                            {
-                                machine.Settings.Response += Encoding.UTF8.GetString(serial_buffer, 0, Array.IndexOf(serial_buffer, (byte)'\n') + 1);
                             }
                         }
                         //Message ("M503") output comes before OK ends with ok
@@ -464,7 +469,6 @@ namespace Picky8
             // Define a regular expression pattern for extracting doubles
 
             bool isInMotion = false;
-            //string pattern = @"(?<=:)([-+]?[0-9]*\.?[0-9]+)";
             string pattern = @"(?<=:)([-+]?\d+(?:\.\d+)?)";
             double x, y, z, a, b, p;
             Regex regex = new Regex(pattern);
@@ -481,6 +485,7 @@ namespace Picky8
                 p = (double.Parse(matches[4].Value) / 65535) * Constants.PRESSURE_SENSOR_RANGE_MAX;
             }catch (Exception e)
             {
+                Debug.WriteLine("This Buffer: " + Encoding.UTF8.GetString(serial_buffer));
                 Debug.WriteLine("Parse Exception: " + e.ToString());
                 return true;
             }

@@ -129,7 +129,7 @@ namespace Picky8
                 
         public override string ToString()
         {
-            return string.Format("X:{0} Y:{1} Z:{2} Angle: {3} Rot: {4} Rad: {5} W: {6} H: {7}", X, Y, Z, Angle, Rotation, Radius, Width, Height);
+            return string.Format("X:{0} Y:{1} Z:{2} Angle: {3} Rot: {4} Rad: {5} W: {6} H: {7} Q:{8}", X, Y, Z, Angle, Rotation, Radius, Width, Height, Quality);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

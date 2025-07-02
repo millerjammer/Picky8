@@ -1,16 +1,10 @@
 ﻿using OpenCvSharp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Diagnostics;
-using System.Reflection.PortableExecutable;
-using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using Picky8.Models;
 using System.IO;
-using static Picky8.MachineMessage;
 
 namespace Picky8.Commands
 {
@@ -49,7 +43,7 @@ namespace Picky8.Commands
             double x = (Constants.CAMERA_FRAME_WIDTH - width) / 2;
             double y = (Constants.CAMERA_FRAME_HEIGHT - height) / 2;
             OpenCvSharp.Rect roi = new OpenCvSharp.Rect((int)x, (int)y, (int)width, (int)height);
-
+                        
             // Setup File Name
             DateTime now = DateTime.Now;
             string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);

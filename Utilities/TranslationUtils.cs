@@ -24,11 +24,9 @@ public static class TranslationUtils
         
         double x_center_pix = pos_pix.X + (pos_pix.Width / 2);
         double x_mm_offset = (x_center_pix - (Constants.CAMERA_FRAME_WIDTH / 2)) * scale.xScale;
-        
-        double x_skew = Math.Sqrt(Math.Pow(x_mm_offset,2) + Math.Pow(y_mm_offset, 2)) * machine.Cal.SkewX;  // Like 0.02? Works Units: ? 
-        
+                       
         double y_mm_global = machine.Current.Y + y_mm_offset;
-        double x_mm_global = machine.Current.X - x_mm_offset + x_skew;
+        double x_mm_global = machine.Current.X - x_mm_offset;
 
         return new Position3D(x_mm_global, y_mm_global, z, 0);
     }

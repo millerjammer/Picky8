@@ -92,7 +92,13 @@ namespace Picky8
             CalculateMachineStepsPerMMCommand cmd = new CalculateMachineStepsPerMMCommand();
             return cmd.GetMessage();
         }
-        
+
+        public static MachineMessage CalculateZStepsPerMM()
+        {
+            CalculateZStepsPerMMCommand cmd = new CalculateZStepsPerMMCommand();
+            return cmd.GetMessage();
+        }
+
         public static MachineMessage CalculatePixelsPerMM(Position3D location, Position3D result)
         {
             CalculatePixelsPerMMCommand cmd = new CalculatePixelsPerMMCommand(location, result);
@@ -111,11 +117,30 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage CalculateToolLength(PickToolModel tool, Position3D refLoc)
+        {
+            CalculateToolLengthCommand cmd = new CalculateToolLengthCommand(tool, refLoc);
+            return cmd.GetMessage();
+        }
+
         public static MachineMessage SnapshotToolCalibration(PickToolModel tool)
         {
             SnapshotToolCalibrationCommand cmd = new SnapshotToolCalibrationCommand(tool);
             return cmd.GetMessage();
         }
+
+        public static MachineMessage DriveTapeAdvance(FeederModel feeder)
+        {
+            DriveTapeAdvanceCommand cmd = new DriveTapeAdvanceCommand(feeder);
+            return cmd.GetMessage();
+        }
+
+        public static MachineMessage SetNextPickPosition(FeederModel feeder)
+        {
+            SetNextPickPositionCommand cmd = new SetNextPickPositionCommand(feeder);
+            return cmd.GetMessage();
+        }
+
 
 
         /***********************************************************
@@ -316,8 +341,7 @@ namespace Picky8
             MachineMessage msg = new MachineMessage();
             msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B1\nM260 B{0} S1\n", (duration + 128) ));
             return msg;
-        }
-              
+        }              
 
         public static MachineMessage G_EnablePump(bool enable)
         {

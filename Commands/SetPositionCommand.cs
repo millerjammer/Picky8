@@ -29,7 +29,6 @@ namespace Picky8.Commands
             msg = new MachineMessage();
             msg.messageCommand = this;
             msg.cmd = Encoding.ASCII.GetBytes("J102 Set Next Position Command\n");
-            Debug.WriteLine("Initial: " + Position.ToString());
             return msg;
         }
 
