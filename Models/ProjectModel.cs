@@ -12,6 +12,7 @@ using static Picky8.Models.PickToolModel;
 using Picky8.Utilities;
 using System.Security.Cryptography;
 using OpenCvSharp.Dnn;
+using System.Collections;
 
 
 namespace Picky8.Models
@@ -78,6 +79,13 @@ namespace Picky8.Models
             set { pickList = value; OnPropertyChanged(nameof(PickList)); }
         }
 
+        private ObservableCollection<LogEntryModel> logList = new ObservableCollection<LogEntryModel>();
+        public ObservableCollection<LogEntryModel> LogList
+        {
+            get { return logList; }
+            set { logList = value; OnPropertyChanged(nameof(LogList)); }
+        }
+
         private BoardModel board = new BoardModel();
         public BoardModel Board
         {
@@ -119,11 +127,42 @@ namespace Picky8.Models
                 Text = $"Pick List: {PickListFileName}",
                 State = StateFactory.CreateNotReady()
             });
+            projectStatus.Add(new ProjectStatusItem
+            {
+                Text = $"Log List: {Board.Name}",
+                State = StateFactory.CreateReady()
+            });
 
             PickList.CollectionChanged += PickList_CollectionChanged;
         }
 
-       
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext context)
+        /*--------------------------------------------------
+         * Added features to a project?  Update older projects
+         * here!
+         * ------------------------------------------------*/
+        {
+            if(projectStatus.Count == 2)
+            {
+                Debug.WriteLine("Adding Log to Older Project!");
+                projectStatus.Add(new ProjectStatusItem
+                {
+                    Text = $"Log List: {Board.Name}",
+                    State = StateFactory.CreateReady()
+                });
+            }
+
+            // Log List is always ready
+            ProjectStatus.ElementAt(2).State = StateFactory.CreateReady();
+
+            // Reload Images
+            foreach (var entry in LogList)
+            {
+                entry.LoadImage(); 
+            }
+        }
+
 
         private void PickList_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
@@ -154,13 +193,14 @@ namespace Picky8.Models
                 ProjectStatus.ElementAt(1).State = Board.GetBoardPlacementStatus(PickList);
             }
         }
-        
+
         public void CloseProject()
         {
             this.Name = null;
             this.Path = null;
             this.PickListFileName = "none";
             this.PickList.Clear();
+            this.LogList.Clear();
             this.Tools.Clear();
             this.Cassettes.Clear();
             this.ProjectStatus.Clear();

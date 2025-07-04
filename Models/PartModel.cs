@@ -154,24 +154,27 @@ namespace Picky8.Models
             // Correct for board orgin & off to pick tip
             double partThickness = AssignedFeeder.Part.Thickness;
             double z = machine.Cal.Target.LowerPad.Z - AssignedFeeder.PickTool.Length - project.Board.Thickness - partThickness;
-            Debug.WriteLine("Placing: Z: " + z + " Tool Length: " + AssignedFeeder.PickTool.Length + " Board Thickness: " + project.Board.Thickness + " Part " + partThickness);
-            double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
-            double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
+
             // Get the tool offset for this part and apply
-            var offset = AssignedFeeder.PickTool.GetToolTipOffsetAtR(Placement.Rotation);
-            x += offset.X;
-            y += offset.Y;
-            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, Placement.Rotation, 0));
-            machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
+            machine.Messages.Add(GCommand.SetNextPlacePosition(this));
+            machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
             if (machine.IsPreviewNoVac == false)
             {
                 machine.Messages.Add(GCommand.G_EnableVacuum(false));
-                machine.Messages.Add(GCommand.Delay(50));
+                machine.Messages.Add(GCommand.Delay(100));
                 machine.Messages.Add(GCommand.G_EnablePump(false));
             }
-            machine.Messages.Add(GCommand.Delay(200));
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            // This is for logging
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
+            double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.LogSnapshot(Description, machine.downCamera));
+            
         }
 
         public void LoadTemplateImage()

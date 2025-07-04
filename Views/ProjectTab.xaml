@@ -27,8 +27,20 @@
                 <TextBlock Text="Save Project" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
-       
-      
+        <ui:Button Command="{Binding ProjectDeleteLogCommand}" VerticalAlignment="Stretch" Width="80" Margin="85 5 5 5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Delete Log" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+        <ui:Button Command="{Binding ProjectExportLogCommand}" VerticalAlignment="Stretch" Width="80" Margin="5 5 5 5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEDE1;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Export Log" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
+
+
     </StackPanel>
 
 </UserControl>

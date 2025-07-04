@@ -16,6 +16,10 @@
                 <ResourceDictionary Source="Resources/AppBarButtonStyles.xaml"/>
                 <ResourceDictionary Source="Resources/ButtonStyles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            
+            <!-- Override title bar (app bar) background -->
+            <SolidColorBrush x:Key="UiControlAppBarBackgroundBrush" Color="#222222"/>
+
         </ResourceDictionary>
      </Application.Resources>
 </Application>

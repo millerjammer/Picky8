@@ -3,22 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
-using System.Linq;
-using System.Reflection.PortableExecutable;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Media3D;
 using Picky8.Models;
 using System.Diagnostics;
 using Newtonsoft.Json;
 using System.Windows.Controls;
-using System.Collections.Specialized;
 using Picky8.Views;
 using Picky8.Dialogs;
-using System.Windows.Media;
 
 
 namespace Picky8.ViewModels
@@ -74,6 +66,13 @@ namespace Picky8.ViewModels
             set { pickListView = value; OnPropertyChanged(nameof(PickListView)); }
         }
 
+        private LogListView logListView;
+        public LogListView LogListView
+        {
+            get { return logListView; }
+            set { logListView = value; OnPropertyChanged(nameof(LogListView)); }
+        }
+
         private BoardView boardView;
         public BoardView BoardView
         {
@@ -110,6 +109,7 @@ namespace Picky8.ViewModels
               
             // Create Views
             PickListView = new PickListView(this);
+            LogListView = new LogListView(this);
             boardView = new BoardView();
 
             // Create Categories
@@ -265,10 +265,13 @@ namespace Picky8.ViewModels
 
             if (SelectedItem is ProjectStatusItem item)
             {
+                
                 if (project.ProjectStatus.IndexOf(item) == 0)
-                    CurrentView = new BoardView();
+                    CurrentView = BoardView;// new BoardView();
                 else if (project.ProjectStatus.IndexOf(item) == 1)
-                    CurrentView = pickListView;// new PickListView(this);
+                    CurrentView = PickListView;// new PickListView(this);
+                else if (project.ProjectStatus.IndexOf(item) == 2)
+                    CurrentView = LogListView;
             }
            
             else if (SelectedItem is PickToolModel pickToolModel)

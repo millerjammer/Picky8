@@ -7,7 +7,7 @@ using TransformGroup = System.Windows.Media.TransformGroup;
 using ScaleTransform = System.Windows.Media.ScaleTransform;
 using Point = System.Windows.Point;
 using Picky8.ViewModels;
-using System.Windows.Media.Imaging;
+using System.Windows.Media;
 
 
 /* https://stackoverflow.com/questions/62573753/pan-and-zoom-but-contain-image-inside-parent-container  */
@@ -40,17 +40,32 @@ namespace Picky8
 
         public CameraView(CameraModel cam)
         {
-        /************************************************************
-         * This class add manipulation of an image; scrolling, etc
-         * You can have multiples of this for multiple cameras
-         * 
-         * Pass in the Image where you want your image displayed.
-         * 
-         *************************************************************/
+            /************************************************************
+             * This class add manipulation of an image; scrolling, etc
+             * You can have multiples of this for multiple cameras
+             * Use this for video 
+             *************************************************************/
 
             this.InitializeComponent();
             cameraVM = new CameraViewModel(FrameImage, cam);
             this.DataContext = cameraVM;
+            initControl();
+        }
+        
+        public CameraView(ImageSource image)
+        {
+            /************************************************************
+             * This class add manipulation of an image; scrolling, etc
+             * You can have multiples of this for multiple cameras
+             * Use this for stills 
+             *************************************************************/
+
+            this.InitializeComponent();
+            FrameImage.Source = image;
+            initControl();
+        }
+
+        private void initControl() { 
         
             group = new System.Windows.Media.TransformGroup();
             xform = new System.Windows.Media.ScaleTransform();
@@ -70,8 +85,7 @@ namespace Picky8
             PreviewMouseRightButtonDown += delegate { Reset(); };
 
         }
-
-
+        
         private void Image_MouseUp(object sender, MouseButtonEventArgs e)
         {
             FrameImage.ReleaseMouseCapture();

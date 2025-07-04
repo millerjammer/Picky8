@@ -17,7 +17,7 @@ namespace Picky8.Views
     public partial class ProjectView : UserControl
     {
         public ProjectViewModel projectVM { get; set; }
-        public PickListView pickListView { get; set; }
+        //public PickListView pickListView { get; set; }
   
         
         public ProjectView()

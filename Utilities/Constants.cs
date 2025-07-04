@@ -118,7 +118,7 @@ namespace Picky8
         public static double UPCAM_CAL_SQUARE_MM = 10.0;        // this is the x, y of the up cam cal box.
 
         /* Physical constants beyond where we can probe */
-        public static double ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM = 3;  //Temp!!!! TODO replace with measurement and focus and all that
+        public static double ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM = 4;  //Temp!!!! TODO replace with measurement and focus and all that
 
         /* Serial Port */
         public static int MAX_BUFFER_SIZE = 4096;
@@ -135,6 +135,7 @@ namespace Picky8
         public static string BOARD_FILE_NAME = "board.json";
         public static string TOOL_FILE_NAME = "tool.json";
         public static string SETTINGS_FILE_NAME = "settings.json";
+        public static string PROJECT_LOG_FOLDER_NAME = "Logs";
 
         public static string FEEDER_TEMPLATE_FILE_EXTENTION = ".png";
         public static string FEEDER_FILE_EXTENTION = ".fdr";

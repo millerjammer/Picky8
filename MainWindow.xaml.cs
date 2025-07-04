@@ -133,7 +133,7 @@ namespace Picky8
 
         private void Close_Click(object sender, RoutedEventArgs e)
         {
-            secondaryWindow.Close();
+            secondaryWindow?.Close();
             Close();
         }
 

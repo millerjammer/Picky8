@@ -33,7 +33,8 @@ namespace Picky8.Views
 
         public SecondaryWindow(MainWindow parent)
         {
-            mainWindow = parent;
+            if(parent != null)
+                mainWindow = parent;
             InitializeComponent();
             Loaded += MainWindow_Loaded;
         }
@@ -63,7 +64,10 @@ namespace Picky8.Views
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             SecondaryLiveView.Children.Clear();
-            mainWindow.CloseSecondaryWindow();
+            if (mainWindow == null)
+                this.Close();
+            else
+                mainWindow.CloseSecondaryWindow();
         }
 
         public void AddTab(TabItem tabItem)

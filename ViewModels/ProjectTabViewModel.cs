@@ -116,6 +116,26 @@ namespace Picky8
                 dialog.Show();
             }
         }
+        public ICommand ProjectDeleteLogCommand { get { return new RelayCommand(ProjectDeleteLog); } }
+        private void ProjectDeleteLog()
+        {
+            ProjectModel project = ProjectModel.Instance;
+            foreach (LogEntryModel entry in project.LogList)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(entry.ImageFileName ) && File.Exists(entry.ImageFileName))
+                    {
+                        File.Delete(entry.ImageFileName);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to delete {entry.ImageFileName}: {ex.Message}");
+                }
+            }
+            project.LogList.Clear();
+        }
         public ICommand ProjectSaveCommand { get { return new RelayCommand(ProjectSave); } }
         private void ProjectSave()
         {

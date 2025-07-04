@@ -42,7 +42,7 @@
                 </Border>
 
                 <!-- Content -->
-                <TextBlock Text="Live" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
+            <TextBlock x:Name="SecondaryWindowTitle" Text="Live" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
             </Grid>
             <TabControl Grid.Row="1" x:Name="SecondaryTabControl">
                 <!-- Tabs will be added here dynamically -->

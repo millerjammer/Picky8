@@ -193,20 +193,19 @@ namespace Picky8.Models
                 return;
             }
 
-            double z_probe = machine.Cal.Target.LowerPad.Z + Constants.ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM - machine.AttachedTool.Length;
+            double z_probe = machine.Cal.Target.LowerPad.Z + Constants.ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM + 1 - machine.AttachedTool.Length;
 
             if (machine.IsPreviewNoAdv == false)
             {
                 AdvanceTape();
                 TapeCapacity--;
             }
+            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
             if (machine.IsPreviewNoVac == false)
             {
                 machine.Messages.Add(GCommand.G_EnablePump(true));
                 machine.Messages.Add(GCommand.G_EnableVacuum(true));
             }
-            machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.SetNextPickPosition(this));
             machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(z_probe - Constants.PICK_TERMINAL_TRAVEL, machine.Settings.ProbeRate));

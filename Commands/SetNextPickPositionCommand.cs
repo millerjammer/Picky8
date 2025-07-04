@@ -18,6 +18,8 @@ namespace Picky8.Commands
     {
         public MachineMessage msg;
         public FeederModel feeder;
+        MachineModel machine = MachineModel.Instance;
+        ProjectModel project = ProjectModel.Instance;
 
         public SetNextPickPositionCommand(FeederModel _feeder)
         {
@@ -34,17 +36,22 @@ namespace Picky8.Commands
 
         public bool PreMessageCommand(MachineMessage msg)
         {
-            // Get position of next part 
+            // Make sure feeder is selected
+            machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feeder));
+            machine.SelectedCassette.SelectedFeeder = feeder; 
+            // Get position of next part
             feeder.NextPartPickLocation.Quality = 0;
             return true;
         }
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            // Make sure feeder is selected
+            machine.SelectedCassette = project.Cassettes.FirstOrDefault(c => c.Feeders.Contains(feeder));
+            machine.SelectedCassette.SelectedFeeder = feeder;
             if (feeder.NextPartPickLocation.Quality == 0)
                 return false;
            
-            MachineModel machine = MachineModel.Instance;
             MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
             nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", feeder.NextPartPickLocation.X, feeder.NextPartPickLocation.Y));
             return true;

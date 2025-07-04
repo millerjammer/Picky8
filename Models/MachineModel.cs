@@ -64,11 +64,11 @@ namespace Picky8
             set { selectedPickTool = value; OnPropertyChanged(nameof(SelectedPickTool)); }
         }
                        
-        private PartModel _selectedPickListPart;
-        public PartModel selectedPickListPart
+        private PartModel selectedPickListPart;
+        public PartModel SelectedPickListPart
         {
-            get { return _selectedPickListPart; }
-            set { _selectedPickListPart = value; OnPropertyChanged(nameof(selectedPickListPart)); }
+            get { return selectedPickListPart; }
+            set { selectedPickListPart = value; OnPropertyChanged(nameof(SelectedPickListPart)); }
         }
         
         /* Cassettes that are installed */

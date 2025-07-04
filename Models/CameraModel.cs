@@ -428,7 +428,7 @@ namespace Picky8
 
                 /* Draw default cursor */
                 OpenCvSharp.Cv2.DrawMarker(ColorImage, new OpenCvSharp.Point(ColorImage.Cols / 2, ColorImage.Rows / 2), new OpenCvSharp.Scalar(0, 0, 255), OpenCvSharp.MarkerTypes.Cross, 100, 1);
-                App.Current.Dispatcher.Invoke(() =>
+                App.Current?.Dispatcher?.Invoke(() =>
                 {
                     try
                     {
