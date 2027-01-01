@@ -108,7 +108,7 @@ namespace Picky8.Models
 
         public string StatusTip
         {
-            get { return GetStatusTip(); }
+            get { return string.IsNullOrWhiteSpace(GetStatusTip()) ? "Status unavailable" : GetStatusTip(); }
         }
 
         private string GetStatusTip()
