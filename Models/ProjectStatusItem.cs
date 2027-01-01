@@ -28,7 +28,7 @@ namespace Picky8.Models
         private string statusTip = "";
         public string StatusTip
         {
-            get { return statusTip; }
+            get { return string.IsNullOrWhiteSpace(statusTip) ? "Status unavailable" : statusTip; }
             set { statusTip = value; OnPropertyChanged(nameof(StatusTip)); }
         }
 
