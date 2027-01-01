@@ -116,6 +116,61 @@ namespace Picky8
                 dialog.Show();
             }
         }
+        public ICommand ProjectExportLogCommand { get { return new RelayCommand(ProjectExportLog); } }
+        private void ProjectExportLog()
+        {
+            ProjectModel project = ProjectModel.Instance;
+            var dialog = new ConfirmationDialog();
+            try
+            {
+                if (project.LogList == null || project.LogList.Count == 0)
+                    throw new InvalidOperationException("The project log is empty.");
+
+                string exportRoot = string.IsNullOrWhiteSpace(project.Path)
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Constants.APPLICATION_FOLDER_NAME, Constants.PROJECT_LOG_FOLDER_NAME)
+                    : Path.Combine(project.Path, Constants.PROJECT_LOG_FOLDER_NAME);
+                string exportFolder = Path.Combine(exportRoot, "Export-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                Directory.CreateDirectory(exportFolder);
+
+                var lines = new List<string> { "Description,ImageFile" };
+                int index = 0;
+                foreach (LogEntryModel entry in project.LogList)
+                {
+                    index++;
+                    string exportedImage = "";
+                    if (!string.IsNullOrEmpty(entry.ImageFileName) && File.Exists(entry.ImageFileName))
+                    {
+                        exportedImage = string.Format("{0:000}-{1}", index, Path.GetFileName(entry.ImageFileName));
+                        File.Copy(entry.ImageFileName, Path.Combine(exportFolder, exportedImage), true);
+                    }
+                    string description = (entry.Description ?? "").Replace("\"", "\"\"");
+                    lines.Add(string.Format("\"{0}\",\"{1}\"", description, exportedImage));
+                }
+                File.WriteAllLines(Path.Combine(exportFolder, "log.csv"), lines);
+
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Success",
+                    BodyMessage = string.Format("Project Log Exported\r{0}", exportFolder),
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+            }
+            catch (Exception ex)
+            {
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Couldn't Export Log",
+                    BodyMessage = ex.Message,
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+            }
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            dialog.Show();
+        }
+
         public ICommand ProjectDeleteLogCommand { get { return new RelayCommand(ProjectDeleteLog); } }
         private void ProjectDeleteLog()
         {

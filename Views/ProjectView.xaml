@@ -16,28 +16,27 @@
         <util:IsZeroConverter x:Key="IsZeroConverter"/>
 
         <ContextMenu x:Key="FeederContextMenu">
-            <!-- Find Command in Same Data Context As User Control -->
+            <!-- Context menus are not in the visual tree, so commands come from a proxy. -->
             <MenuItem Header="Feeder Options" IsEnabled="False" FontWeight="Bold"/>
-            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Feeder" />
-            <MenuItem Header="Export" Command="{Binding DataContext.ExportFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Feeder" />
-            <MenuItem Header="Reassign" Command="{Binding DataContext.ReassignFeederCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Reassign Feeder" />
+            <MenuItem Header="Remove" Command="{Binding Data.RemoveFeederCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Remove Feeder" />
+            <MenuItem Header="Export" Command="{Binding Data.ExportFeederCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Export Feeder" />
+            <MenuItem Header="Reassign" Command="{Binding Data.ReassignFeederCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Reassign Feeder" />
         </ContextMenu>
 
         <ContextMenu x:Key="CassetteContextMenu">
             <MenuItem Header="Cassette Options" IsEnabled="False" FontWeight="Bold"/>
 
-            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" IsEnabled="{Binding Feeders.Count, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
-            <MenuItem Header="Export" Command="{Binding DataContext.ExportCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Cassette" />
-            <MenuItem Header="Rename" Command="{Binding DataContext.RenameCassetteCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Cassette" />
+            <MenuItem Header="Remove" Command="{Binding Data.RemoveCassetteCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" IsEnabled="{Binding PlacementTarget.DataContext.Feeders.Count, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource IsZeroConverter}}" AutomationProperties.Name="Remove Cassette" />
+            <MenuItem Header="Export" Command="{Binding Data.ExportCassetteCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Export Cassette" />
+            <MenuItem Header="Rename" Command="{Binding Data.RenameCassetteCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Rename Cassette" />
         </ContextMenu>
 
         <ContextMenu x:Key="ToolContextMenu">
-            <!-- Find Command in Same Data Context As User Control -->
             <MenuItem Header="Tool Options" IsEnabled="False" FontWeight="Bold"/>
 
-            <MenuItem Header="Remove" Command="{Binding DataContext.RemoveToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Remove Tool" />
-            <MenuItem Header="Export" Command="{Binding DataContext.ExportToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Export Tool" />
-            <MenuItem Header="Rename" Command="{Binding DataContext.RenameToolCommand, RelativeSource={RelativeSource AncestorType=TreeView}}" CommandParameter="{Binding}" AutomationProperties.Name="Rename Tool" />
+            <MenuItem Header="Remove" Command="{Binding Data.RemoveToolCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Remove Tool" />
+            <MenuItem Header="Export" Command="{Binding Data.ExportToolCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Export Tool" />
+            <MenuItem Header="Rename" Command="{Binding Data.RenameToolCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Rename Tool" />
         </ContextMenu>
 
     </UserControl.Resources>
@@ -55,8 +54,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}">
+                    <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}">
                     <TreeView.Resources>
+                        <util:BindingProxy x:Key="ProjectCommandProxy" Data="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         <!-- Cassette Category Display -->
                         <HierarchicalDataTemplate DataType="{x:Type vm:CassetteCategory}" ItemsSource="{Binding Items}">
                             <StackPanel>
