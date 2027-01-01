@@ -146,9 +146,7 @@ namespace Picky8.Models
         public Position3D GetPlaceCameraPosition()
         {
             /* Board origin is the camera pose over the PCB origin mark. */
-            return new Position3D(
-                project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM),
-                project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM));
+            return project.Board.MapPartToMachine(Placement.X, Placement.Y);
         }
         
         public void PlacePart()

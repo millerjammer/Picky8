@@ -251,7 +251,10 @@ namespace Picky8.Models
                 : "Project: " + ProjectFileName;
 
             if (!string.IsNullOrWhiteSpace(PickListFileName) && PickListFileName != "none")
-                return projectText + "  |  Pick & Place: " + PickListFileName;
+                projectText += "  |  Pick & Place: " + PickListFileName;
+
+            if (Board != null && Board.AlignmentPoints != null && Board.AlignmentPoints.Count > 0)
+                projectText += "  |  " + Board.AlignmentSummary;
 
             return projectText;
         }
