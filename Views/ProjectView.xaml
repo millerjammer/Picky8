@@ -14,6 +14,8 @@
     <UserControl.Resources>
         <!-- Hierarchical Templates for different collections -->
         <util:IsZeroConverter x:Key="IsZeroConverter"/>
+        <!-- Must be declared before the context menus that reference it. -->
+        <util:BindingProxy x:Key="ProjectCommandProxy" />
 
         <ContextMenu x:Key="FeederContextMenu">
             <!-- Context menus are not in the visual tree, so commands come from a proxy. -->
@@ -56,7 +58,6 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <TreeView x:Name="treeView" SelectedItemChanged="TreeViewItem_Changed" ItemsSource="{Binding Projects}">
                     <TreeView.Resources>
-                        <util:BindingProxy x:Key="ProjectCommandProxy" Data="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         <!-- Cassette Category Display -->
                         <HierarchicalDataTemplate DataType="{x:Type vm:CassetteCategory}" ItemsSource="{Binding Items}">
                             <StackPanel>
