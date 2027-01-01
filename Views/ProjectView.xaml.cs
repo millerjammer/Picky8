@@ -18,6 +18,7 @@ namespace Picky8.Views
     public partial class ProjectView : UserControl
     {
         public ProjectViewModel projectVM { get; set; }
+        private bool updatingSelection;
         //public PickListView pickListView { get; set; }
   
         
@@ -55,6 +56,12 @@ namespace Picky8.Views
             * item.
             * ---------------------------------------------*/
 
+            if (updatingSelection)
+                return;
+
+            updatingSelection = true;
+            try
+            {
             if (DataContext is ProjectViewModel viewModel)
             {
                 viewModel.SelectedItem = e.NewValue; // ✅ Correct usage
@@ -94,6 +101,11 @@ namespace Picky8.Views
                     // Invalidate the visual to trigger re-evaluation of bindings
                     menu.InvalidateVisual();
                 }
+            }
+            }
+            finally
+            {
+                updatingSelection = false;
             }
         }
     }

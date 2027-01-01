@@ -62,6 +62,8 @@ namespace Picky8.Models
 
         public void LoadImage()
         {
+            if (image != null)
+                return;
             if (string.IsNullOrEmpty(_imageFileName) || !File.Exists(_imageFileName))
                 return;
 

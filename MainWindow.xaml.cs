@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Diagnostics;
 using Picky8.Models;
 using Picky8.ViewModels;
+using Picky8.Utilities;
 using Picky8.Views;
 using Picky8;
 using System.Windows.Interop;
@@ -82,6 +83,7 @@ namespace Picky8
         {
             InitializeComponent();
             this.DataContext = this;
+            UiThreadWatchdog.Start();
             ApplyAssemblyVersionTitle();
                         
             /* Start the serial port and machine */

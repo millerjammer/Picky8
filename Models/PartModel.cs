@@ -54,8 +54,14 @@ namespace Picky8.Models
         private bool isQueued = false;
         public bool IsQueued
         {
-            get { return isQueued; }
-            set { isQueued = value; OnPropertyChanged(nameof(IsQueued)); }
+            get { return isQueued && IsAssigned; }
+            set
+            {
+                if (isQueued == value)
+                    return;
+                isQueued = value;
+                OnPropertyChanged(nameof(IsQueued));
+            }
         }
 
         public FeederModel AssignedFeeder
@@ -102,8 +108,6 @@ namespace Picky8.Models
                         }
                     }
                 }
-                // If Part is unassigned it cannot be queued
-                IsQueued = false;
                 return false;
             }
         }
