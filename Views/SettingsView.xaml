@@ -73,7 +73,7 @@
                 <Label Grid.Row="1" Grid.Column="8" Content="Devices" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
 
                 <Label Grid.Row="2" Grid.Column="8" Content="Serial Port" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
-                <ComboBox Grid.Row="2" Grid.Column="9" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding AvailableSerialPorts}" SelectedItem="{Binding SelectedSerialPort, Mode=TwoWay}"/>
+                <ComboBox Grid.Row="2" Grid.Column="9" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding AvailableSerialPorts}" DisplayMemberPath="DisplayName" SelectedValuePath="PortName" SelectedValue="{Binding SelectedSerialPort, Mode=TwoWay}"/>
                 <Button Grid.Row="2" Grid.Column="11" Margin="5" Content="Refresh" Command="{Binding RefreshDevicesCommand}"/>
 
                 <Label Grid.Row="3" Grid.Column="8" Content="Baud" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
