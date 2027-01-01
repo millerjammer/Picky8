@@ -14,6 +14,9 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
@@ -27,12 +30,12 @@
             <Label Grid.Row="1" Grid.Column="0" Content="Origin  [X,Y] mm" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="1" Grid.Column="1" Margin="5 5 5 5" MinWidth="100" Text="{Binding project.Board.Origin.X, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
             <TextBox Grid.Row="1" Grid.Column="2" Margin="5 5 5 5" MinWidth="100" Text="{Binding project.Board.Origin.Y, Mode=TwoWay, StringFormat={}{0:0.0}}"/>
-            <ui:Button Grid.Row="1" Grid.Column="3" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToBoardOriginCommand}">
+            <ui:Button Grid.Row="1" Grid.Column="3" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding GoToBoardOriginCommand}" ToolTip="Move the camera to the board origin.">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                 </ui:Button.Icon>
             </ui:Button>
-            <ui:Button Grid.Row="1" Grid.Column="4" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetAsBoardOriginCommand}">
+            <ui:Button Grid.Row="1" Grid.Column="4" Margin="5" Width="50" Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Command="{Binding SetAsBoardOriginCommand}" ToolTip="Mark the current camera position as the board origin and clear alignment marks.">
                 <ui:Button.Icon>
                     <ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
                 </ui:Button.Icon>
@@ -44,9 +47,36 @@
             <Button Grid.Row="2" Grid.Column="4" Margin="5" Content="Stop" Command="{Binding StopPlacementTourCommand}" ToolTip="Stop the placement tour."/>
             <Label Grid.Row="3" Grid.Column="0" Content="Alignment" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
             <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5" VerticalAlignment="Center" Foreground="White" Text="{Binding project.Board.AlignmentSummary}"/>
-            <Button Grid.Row="3" Grid.Column="4" Margin="5" Content="Clear Align" Command="{Binding ClearBoardAlignmentCommand}" ToolTip="Clear captured alignment points and use the board origin only."/>
+            <Button Grid.Row="3" Grid.Column="4" Margin="5" Content="Clear Align" Command="{Binding ClearBoardAlignmentCommand}" ToolTip="Clear captured alignment marks and use the board origin only."/>
 
-            <Grid Grid.Row="4" Grid.ColumnSpan="5" Margin="0 20 0 0" Name="MainGrid" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#111111">
+            <Label Grid.Row="4" Grid.Column="0" Content="Align 1" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
+            <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding project.PickList}" DisplayMemberPath="AlignmentLabel" SelectedValuePath="Designator" SelectedValue="{Binding project.Board.Align1Designator, Mode=TwoWay}" ToolTip="Component used as alignment point 1."/>
+            <ui:Button Grid.Row="4" Grid.Column="3" Margin="5" Width="50" Padding="0" Command="{Binding GoToAlign1Command}" ToolTip="Move the camera to the predicted location of alignment point 1.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="4" Grid.Column="4" Margin="5" Width="50" Padding="0" Command="{Binding MarkAlign1Command}" ToolTip="Mark the current camera position as the actual location of alignment point 1.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+
+            <Label Grid.Row="5" Grid.Column="0" Content="Align 2" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
+            <ComboBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding project.PickList}" DisplayMemberPath="AlignmentLabel" SelectedValuePath="Designator" SelectedValue="{Binding project.Board.Align2Designator, Mode=TwoWay}" ToolTip="Component used as alignment point 2."/>
+            <ui:Button Grid.Row="5" Grid.Column="3" Margin="5" Width="50" Padding="0" Command="{Binding GoToAlign2Command}" ToolTip="Move the camera to the predicted location of alignment point 2.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="5" Grid.Column="4" Margin="5" Width="50" Padding="0" Command="{Binding MarkAlign2Command}" ToolTip="Mark the current camera position as the actual location of alignment point 2.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+
+            <Label Grid.Row="6" Grid.Column="0" Content="Align 3" Margin="18 5 5 5" VerticalContentAlignment="Center"/>
+            <ComboBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding project.PickList}" DisplayMemberPath="AlignmentLabel" SelectedValuePath="Designator" SelectedValue="{Binding project.Board.Align3Designator, Mode=TwoWay}" ToolTip="Component used as alignment point 3."/>
+            <ui:Button Grid.Row="6" Grid.Column="3" Margin="5" Width="50" Padding="0" Command="{Binding GoToAlign3Command}" ToolTip="Move the camera to the predicted location of alignment point 3.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xEA4F;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+            <ui:Button Grid.Row="6" Grid.Column="4" Margin="5" Width="50" Padding="0" Command="{Binding MarkAlign3Command}" ToolTip="Mark the current camera position as the actual location of alignment point 3.">
+                <ui:Button.Icon><ui:FontIcon Glyph="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="16"/></ui:Button.Icon>
+            </ui:Button>
+
+            <Grid Grid.Row="7" Grid.ColumnSpan="5" Margin="0 20 0 0" Name="MainGrid" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="#111111">
             </Grid>
         </Grid>
     </Grid>

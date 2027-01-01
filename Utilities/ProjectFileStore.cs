@@ -56,6 +56,8 @@ namespace Picky8.Utilities
             project.EnsureLoadedCollections();
             project.RepairProjectStatus();
             project.RebindPickTools();
+            project.Board?.MigrateAlignmentPoints();
+            project.Board?.PreselectAlignmentParts(project.PickList);
             project.Board?.RecomputeAlignment();
 
             string? folder = Path.GetDirectoryName(fullPath);

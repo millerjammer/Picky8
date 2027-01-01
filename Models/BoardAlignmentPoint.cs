@@ -7,5 +7,7 @@ namespace Picky8.Models
         public double PartY { get; set; }
         public double MachineX { get; set; }
         public double MachineY { get; set; }
+        public bool IsMarked { get; set; }
+        public double ResidualMm { get; set; }
     }
 }

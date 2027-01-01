@@ -88,6 +88,43 @@ namespace Picky8
             project.Board.ClearAlignment();
         }
 
+        public ICommand GoToAlign1Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align1Designator)); } }
+        public ICommand GoToAlign2Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align2Designator)); } }
+        public ICommand GoToAlign3Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align3Designator)); } }
+        public ICommand MarkAlign1Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align1Designator)); } }
+        public ICommand MarkAlign2Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align2Designator)); } }
+        public ICommand MarkAlign3Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align3Designator)); } }
+
+        private void GoToAlign(string designator)
+        {
+            PartModel? part = project.Board.FindAlignPart(project.PickList, designator);
+            if (part == null)
+            {
+                Debug.WriteLine("Align go to blocked: no component selected.");
+                return;
+            }
+            if (!machine.IsHomed)
+            {
+                Debug.WriteLine("Align go to blocked: machine is not homed.");
+                return;
+            }
+
+            Position3D camera = part.GetPlaceCameraPosition();
+            machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
+        }
+
+        private void MarkAlign(string designator)
+        {
+            PartModel? part = project.Board.FindAlignPart(project.PickList, designator);
+            if (part == null)
+            {
+                Debug.WriteLine("Align mark blocked: no component selected.");
+                return;
+            }
+
+            project.Board.MarkAlignment(part.Designator, part.Placement.X, part.Placement.Y, machine.Current.X, machine.Current.Y);
+        }
+
         public ICommand OnBoardPlayPauseCommand { get { return new RelayCommand(OnBoardPlayPause); } }
         private void OnBoardPlayPause()
         {

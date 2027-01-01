@@ -118,6 +118,16 @@ namespace Picky8.Models
         public string Layer { get; set; }
         public string Footprint { get; set; }
 
+        [JsonIgnore]
+        public string AlignmentLabel
+        {
+            get
+            {
+                string value = !string.IsNullOrWhiteSpace(Comment) ? Comment : Description;
+                return string.IsNullOrWhiteSpace(value) ? Designator : Designator + "  " + value;
+            }
+        }
+
         [JsonIgnore]        
         public Mat tMat { get; set; }
 

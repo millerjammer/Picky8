@@ -379,6 +379,7 @@ namespace Picky8.Models
                     }
                 }
                 OnPropertyChanged(nameof(PickListFileName));
+                Board.PreselectAlignmentParts(PickList);
                 return;
             }
         }
