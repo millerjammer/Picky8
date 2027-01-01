@@ -3,6 +3,7 @@ using Newtonsoft.Json;
 using Picky8.Dialogs;
 using Picky8;
 using Picky8.Models;
+using Picky8.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -406,11 +407,7 @@ namespace Picky8.ViewModels
 
         private void WriteSettingsFile()
         {
-            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
-            Directory.CreateDirectory(appDataPath);
-            string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
-            File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, new JsonSerializerSettings
-                { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
+            SettingsFile.Save(Settings);
         }
 
         public ICommand SaveSettingsCommand { get { return new RelayCommand(SaveSettings); } }

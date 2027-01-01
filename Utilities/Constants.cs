@@ -142,6 +142,7 @@ namespace Picky8
         public static string TOOL_FILE_NAME = "tool.json";
         public static string TOOL_FILE_EXT = ".tool";
         public static string SETTINGS_FILE_NAME = "settings.json";
+        public static string LAST_PROJECT_FILE_NAME = "last-project.txt";
         public static string PROJECT_LOG_FOLDER_NAME = "Logs";
 
         public static string FEEDER_TEMPLATE_FILE_EXTENTION = ".png";

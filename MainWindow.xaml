@@ -9,7 +9,8 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     mc:Ignorable="d"
     Height="1000" Width="1700" ResizeMode="CanResize"
-    WindowStyle="ToolWindow" WindowStartupLocation="CenterScreen" Background="Transparent">
+    WindowStyle="ToolWindow" WindowStartupLocation="CenterScreen" Background="Transparent"
+    Loaded="MainWindow_Loaded">
 
     <!-- Custom WindowChrome -->
     <WindowChrome.WindowChrome>

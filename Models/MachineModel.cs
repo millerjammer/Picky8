@@ -277,7 +277,7 @@ namespace Picky8
                 {
                     JsonSerializer serializer = new JsonSerializer();
                     Settings = ((SettingsModel)serializer.Deserialize(file, typeof(SettingsModel)));
-                    Debug.WriteLine("Loaded Settings...");
+                    Debug.WriteLine("Loaded Settings from " + appDataPath + "\\" + Constants.SETTINGS_FILE_NAME + " LastProjectFile=" + (Settings.LastProjectFile ?? "(null)"));
                     //Settings.SetDefaultAreas();
                 }
             }
