@@ -140,6 +140,7 @@ namespace Picky8
         public static string CALIBRATION_FILE_NAME = "cal.json";
         public static string BOARD_FILE_NAME = "board.json";
         public static string TOOL_FILE_NAME = "tool.json";
+        public static string TOOL_FILE_EXT = ".tool";
         public static string SETTINGS_FILE_NAME = "settings.json";
         public static string PROJECT_LOG_FOLDER_NAME = "Logs";
 

@@ -59,6 +59,13 @@ namespace Picky8
             set { serialPortName = value; OnPropertyChanged(nameof(SerialPortName)); }
         }
 
+        private string lastProjectFile = "";
+        public string LastProjectFile
+        {
+            get { return lastProjectFile; }
+            set { lastProjectFile = value; OnPropertyChanged(nameof(LastProjectFile)); }
+        }
+
         private string downCameraName = "";
         public string DownCameraName
         {

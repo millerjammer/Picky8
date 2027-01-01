@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using System.Windows.Controls;
 using Picky8.Views;
 using Picky8.Dialogs;
+using System.IO;
 
 
 namespace Picky8.ViewModels
@@ -239,6 +240,68 @@ namespace Picky8.ViewModels
                     project.Tools.Remove(toolToRemove);
                 }
             }
+        }
+
+        public ICommand ExportToolCommand => new RelayCommand(ExportTool);
+        public void ExportTool(object parameter)
+        {
+            if (parameter is not PickToolModel toolToExport)
+                return;
+
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Title = "Export Tool",
+                Filter = "Tool Files (*" + Constants.TOOL_FILE_EXT + ")|*" + Constants.TOOL_FILE_EXT + "|JSON Files (*.json)|*.json|All Files (*.*)|*.*",
+                FileName = SanitizeFileName(toolToExport.Description) + Constants.TOOL_FILE_EXT,
+                InitialDirectory = string.IsNullOrWhiteSpace(project.Path)
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                    : project.Path
+            };
+
+            if (saveFileDialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                File.WriteAllText(saveFileDialog.FileName, JsonConvert.SerializeObject(toolToExport, new JsonSerializerSettings
+                {
+                    Formatting = Formatting.Indented,
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+                }));
+            }
+            catch (Exception ex)
+            {
+                var dialog = new ConfirmationDialog();
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Couldn't Export Tool",
+                    BodyMessage = "Could not export:\r" + saveFileDialog.FileName + "\r" + ex.Message,
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+                dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                dialog.Show();
+            }
+        }
+
+        public ICommand RenameToolCommand => new RelayCommand(RenameTool);
+        public void RenameTool(object parameter)
+        {
+            if (parameter is PickToolModel toolToRename)
+            {
+                toolToRename.Rename();
+            }
+        }
+
+        private static string SanitizeFileName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return "tool";
+
+            foreach (char invalid in System.IO.Path.GetInvalidFileNameChars())
+                name = name.Replace(invalid, '_');
+            return name.Trim();
         }
 
         public ICommand ExportCassetteCommand => new RelayCommand(ExportCassette);

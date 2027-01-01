@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Diagnostics;
+using Picky8.Models;
 using Picky8.ViewModels;
 using Picky8.Views;
 using Picky8;
@@ -29,6 +30,13 @@ namespace Picky8
     {
         public MachineModel machine { get; set; }
         public SerialInterface serialInterface { get; set; }
+
+        private string statusMessage = "No project file loaded";
+        public string StatusMessage
+        {
+            get { return statusMessage; }
+            set { statusMessage = value; OnPropertyChanged(nameof(StatusMessage)); }
+        }
         
         /* Tabs and Views */
         private TabItemViewModel selectedTab;
@@ -109,7 +117,25 @@ namespace Picky8
             };
 
             SelectedTab = Tabs.First();
+            ProjectModel.Instance.PropertyChanged += Project_PropertyChanged;
+            RefreshProjectStatus();
 
+        }
+
+        public void RefreshProjectStatus()
+        {
+            StatusMessage = ProjectModel.Instance.GetStatusBarText();
+        }
+
+        private void Project_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ProjectModel.ProjectFileName) ||
+                e.PropertyName == nameof(ProjectModel.PickListFileName) ||
+                e.PropertyName == nameof(ProjectModel.Path) ||
+                e.PropertyName == nameof(ProjectModel.Name))
+            {
+                RefreshProjectStatus();
+            }
         }
         private void ApplyAssemblyVersionTitle()
         {
@@ -152,6 +178,11 @@ namespace Picky8
             var hWnd = new WindowInteropHelper(this).Handle;
             int style = GetWindowLong(hWnd, GWL_STYLE);
             SetWindowLong(hWnd, GWL_STYLE, style & ~WS_SYSMENU); // Remove Close button
+
+            if (ProjectTabViewModel.TryOpenLastProject(out string message))
+                RefreshProjectStatus();
+            else if (!string.IsNullOrWhiteSpace(message))
+                StatusMessage = message;
         }
 
         public void CloseSecondaryWindow()

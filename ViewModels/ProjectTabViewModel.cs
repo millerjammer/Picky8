@@ -1,14 +1,12 @@
 ﻿using System.Windows.Input;
 using System.Diagnostics;
-using System.Reflection.PortableExecutable;
 using Microsoft.Win32;
 using System.IO;
 using Picky8.ViewModels;
 using Picky8.Views;
 using Picky8.Models;
-using Newtonsoft.Json;
 using Picky8.Dialogs;
-using System.Xml.Linq;
+using Picky8.Utilities;
 using System.Windows;
 
 
@@ -47,13 +45,17 @@ namespace Picky8
                 {
                     ProjectModel project = ProjectModel.Instance;
                     project.CloseProject();
-                    project.Name = vm.InputTextField1;
-                    project.Path = vm.InputTextField2 + System.IO.Path.DirectorySeparatorChar.ToString() + project.Name;
+                    project.Name = string.IsNullOrWhiteSpace(vm.InputTextField1) ? "New Project" : vm.InputTextField1.Trim();
+                    string parentFolder = string.IsNullOrWhiteSpace(vm.InputTextField2)
+                        ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                        : vm.InputTextField2.Trim();
+                    project.Path = Path.Combine(parentFolder, project.Name);
                     if (!Directory.Exists(project.Path))
                     {
                         Directory.CreateDirectory(project.Path);
                     }
-                    Debug.WriteLine("New Project: " + project.Path);
+                    project.ProjectFileName = Path.Combine(project.Path, project.Name + Constants.PROJECT_EXT);
+                    Debug.WriteLine("New Project: " + project.ProjectFileName);
                     ProjectSave();
                 }
             }
@@ -75,26 +77,13 @@ namespace Picky8
                 var dialog = new ConfirmationDialog();
                 try
                 {
-                    ProjectModel project = ProjectModel.Instance;
-                    project.CloseProject();
-                    // Read file content
-                    string json = File.ReadAllText(openFileDialog.FileName);
-                    // Deserialize JSON into ProjectModel instance
-                    JsonConvert.PopulateObject(json, project);
-                    // Manually set Comboboxes
-                    foreach (var cassette in project.Cassettes)
-                    {
-                        foreach (var feeder in cassette.Feeders)
-                        {
-                            // Manually set a combo box because the object reference is different on load
-                            feeder.PickTool = project.Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
-                        }
-                    }
+                    ProjectFileStore.Load(openFileDialog.FileName);
+                    RefreshStatusBar();
                     
                     dialog.DataContext = new DialogViewModel
                     {
                         Title = "Success",
-                        BodyMessage = "Project Loaded",
+                        BodyMessage = "Project Loaded\r" + openFileDialog.FileName,
                         Button1Text = "OK",
                         Button1Command = new RelayCommand(() => dialog.Close())
                     };
@@ -105,7 +94,7 @@ namespace Picky8
                     dialog.DataContext = new DialogViewModel
                     {
                         Title = "Couldn't Read Project Error",
-                        BodyMessage = ex.ToString(),
+                        BodyMessage = "Could not open:\r" + openFileDialog.FileName + "\r" + ex.Message,
                         Button1Text = "OK",
                         Button1Command = new RelayCommand(() => dialog.Close())
                     };
@@ -195,18 +184,70 @@ namespace Picky8
         private void ProjectSave()
         {
             ProjectModel project = ProjectModel.Instance;
+            string filename = ProjectFileStore.ResolveProjectFilePath(project);
+            if (string.IsNullOrWhiteSpace(filename))
+            {
+                ProjectSaveAs();
+                return;
+            }
 
+            SaveProjectTo(filename);
+        }
+
+        public ICommand ProjectSaveAsCommand { get { return new RelayCommand(ProjectSaveAs); } }
+        private void ProjectSaveAs()
+        {
+            ProjectModel project = ProjectModel.Instance;
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Title = "Save Project As",
+                Filter = "Project Files (*" + Constants.PROJECT_EXT + ")|*" + Constants.PROJECT_EXT + "|All Files (*.*)|*.*",
+                FileName = string.IsNullOrWhiteSpace(project.Name) ? "Untitled" + Constants.PROJECT_EXT : project.Name + Constants.PROJECT_EXT,
+                InitialDirectory = string.IsNullOrWhiteSpace(project.Path)
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+                    : project.Path
+            };
+
+            if (saveFileDialog.ShowDialog() == true)
+                SaveProjectTo(saveFileDialog.FileName);
+        }
+
+        public static bool TryOpenLastProject(out string message)
+        {
+            message = "";
+            string lastProject = ProjectFileStore.ReadLastProjectPath();
+            if (string.IsNullOrWhiteSpace(lastProject))
+            {
+                message = "No project file loaded";
+                return false;
+            }
+
+            try
+            {
+                ProjectFileStore.Load(lastProject);
+                message = ProjectModel.Instance.GetStatusBarText();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                message = "Could not open last project: " + lastProject + " (" + ex.Message + ")";
+                Debug.WriteLine(message);
+                return false;
+            }
+        }
+
+        private void SaveProjectTo(string filename)
+        {
             var dialog = new ConfirmationDialog();
             try
             {
-                string filename = project.Path + "\\" + project.Name + Constants.PROJECT_EXT;
-                File.WriteAllText(filename, JsonConvert.SerializeObject(project, new JsonSerializerSettings
-                { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
+                string savedPath = ProjectFileStore.Save(ProjectModel.Instance, filename);
+                RefreshStatusBar();
 
                 dialog.DataContext = new DialogViewModel
                 {
                     Title = "Success",
-                    BodyMessage = string.Format("Project Saved\r{0}", filename),
+                    BodyMessage = string.Format("Project Saved\r{0}", savedPath),
                     Button1Text = "OK",
                     Button1Command = new RelayCommand(() => dialog.Close())
                 };
@@ -215,8 +256,8 @@ namespace Picky8
             {
                 dialog.DataContext = new DialogViewModel
                 {
-                    Title = "Error",
-                    BodyMessage = ex.ToString(),
+                    Title = "Couldn't Save Project",
+                    BodyMessage = "Could not save:\r" + filename + "\r" + ex.Message,
                     Button1Text = "OK",
                     Button1Command = new RelayCommand(() => dialog.Close())
                 };
@@ -224,7 +265,12 @@ namespace Picky8
             dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
             dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             dialog.Show();
+        }
 
+        private static void RefreshStatusBar()
+        {
+            if (Application.Current?.MainWindow is MainWindow mainWindow)
+                mainWindow.RefreshProjectStatus();
         }
 
 

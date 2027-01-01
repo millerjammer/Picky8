@@ -6,7 +6,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         mc:Ignorable="d" 
         Title="{Binding Title}" 
-        Width="350" Height="250" 
+        Width="420" Height="280" 
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         ResizeMode="NoResize" 

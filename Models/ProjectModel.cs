@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using Newtonsoft.Json;
 using Picky8.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -49,6 +50,14 @@ namespace Picky8.Models
         {
             get { return path; }
             set { path = value; OnPropertyChanged(nameof(Path)); }
+        }
+
+        private string? projectFileName;
+        [JsonIgnore]
+        public string? ProjectFileName
+        {
+            get { return projectFileName; }
+            set { projectFileName = value; OnPropertyChanged(nameof(ProjectFileName)); }
         }
 
         private string pickListFileName;
@@ -143,24 +152,99 @@ namespace Picky8.Models
          * here!
          * ------------------------------------------------*/
         {
-            if(projectStatus.Count == 2)
+            EnsureLoadedCollections();
+            RepairProjectStatus();
+
+            // Reload Images
+            if (LogList != null)
+            {
+                foreach (var entry in LogList)
+                {
+                    entry.LoadImage();
+                }
+            }
+        }
+
+        public void EnsureLoadedCollections()
+        {
+            if (PickList == null)
+                PickList = new ObservableCollection<PartModel>();
+            if (LogList == null)
+                LogList = new ObservableCollection<LogEntryModel>();
+            if (Tools == null)
+                Tools = new ObservableCollection<PickToolModel>();
+            if (Cassettes == null)
+                Cassettes = new ObservableCollection<CassetteModel>();
+            if (Unassigned == null)
+                Unassigned = new ObservableCollection<FeederModel>();
+            if (Board == null)
+                Board = new BoardModel();
+            if (ProjectStatus == null)
+                ProjectStatus = new ObservableCollection<ProjectStatusItem>();
+
+            PickList.CollectionChanged -= PickList_CollectionChanged;
+            PickList.CollectionChanged += PickList_CollectionChanged;
+        }
+
+        public void RepairProjectStatus()
+        {
+            EnsureLoadedCollections();
+            if (ProjectStatus.Count == 0)
+            {
+                ProjectStatus.Add(new ProjectStatusItem
+                {
+                    Text = $"Board: {Board.Name}",
+                    State = StateFactory.CreateNotReady()
+                });
+            }
+            if (ProjectStatus.Count == 1)
+            {
+                ProjectStatus.Add(new ProjectStatusItem
+                {
+                    Text = $"Pick List: {PickListFileName}",
+                    State = StateFactory.CreateNotReady()
+                });
+            }
+            if (ProjectStatus.Count == 2)
             {
                 Debug.WriteLine("Adding Log to Older Project!");
-                projectStatus.Add(new ProjectStatusItem
+                ProjectStatus.Add(new ProjectStatusItem
                 {
                     Text = $"Log List: {Board.Name}",
                     State = StateFactory.CreateReady()
                 });
             }
 
-            // Log List is always ready
-            ProjectStatus.ElementAt(2).State = StateFactory.CreateReady();
+            if (ProjectStatus.Count > 2)
+                ProjectStatus.ElementAt(2).State = StateFactory.CreateReady();
+        }
 
-            // Reload Images
-            foreach (var entry in LogList)
+        public void RebindPickTools()
+        {
+            if (Cassettes == null || Tools == null)
+                return;
+
+            foreach (var cassette in Cassettes)
             {
-                entry.LoadImage(); 
+                if (cassette?.Feeders == null)
+                    continue;
+                foreach (var feeder in cassette.Feeders)
+                {
+                    feeder.PickTool = Tools.FirstOrDefault(t => t.Description == feeder.PickTool?.Description);
+                }
             }
+        }
+
+        public string GetStatusBarText()
+        {
+            string projectText = string.IsNullOrWhiteSpace(ProjectFileName)
+                ? "No project file loaded"
+                : "Project: " + ProjectFileName;
+
+            if (!string.IsNullOrWhiteSpace(PickListFileName) && PickListFileName != "none")
+                return projectText + "  |  Pick & Place: " + PickListFileName;
+
+            return projectText;
         }
 
 
@@ -196,14 +280,19 @@ namespace Picky8.Models
 
         public void CloseProject()
         {
-            this.Name = null;
+            EnsureLoadedCollections();
+            this.Name = "Untitled";
             this.Path = null;
+            this.ProjectFileName = null;
             this.PickListFileName = "none";
             this.PickList.Clear();
             this.LogList.Clear();
             this.Tools.Clear();
             this.Cassettes.Clear();
+            this.Unassigned.Clear();
+            this.Board = new BoardModel();
             this.ProjectStatus.Clear();
+            RepairProjectStatus();
         }
 
                 
@@ -221,6 +310,7 @@ namespace Picky8.Models
 
             if (openFileDialog.ShowDialog() == true)
             {
+                RepairProjectStatus();
                 PickListFileName = openFileDialog.FileName;
                 projectStatus[1].Text = $"Pick List: {PickListFileName}";  //TODO Fix this so it automatically notifies
                 var lines = File.ReadAllLines(openFileDialog.FileName);
@@ -264,6 +354,7 @@ namespace Picky8.Models
                         PickList.Add(part);
                     }
                 }
+                OnPropertyChanged(nameof(PickListFileName));
                 return;
             }
         }

@@ -74,7 +74,7 @@
         <!-- Status Content at Bottom -->
         <Grid Grid.Row="4">
             <Border Grid.Row="4" Background="#333333" Padding="5">
-                <TextBlock x:Name="StatusText" Text="Ready" Foreground ="#EEEEEE" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText" Text="{Binding StatusMessage}" Foreground ="#EEEEEE" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}"/>
             </Border>
         </Grid>
     </Grid>

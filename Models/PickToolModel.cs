@@ -7,8 +7,11 @@ using System.Diagnostics;
 using System.Reflection.PortableExecutable;
 using System.Runtime.Serialization;
 using Picky8.Utilities;
+using Picky8.Dialogs;
+using Picky8.ViewModels;
 using Newtonsoft.Json;
 using System.Drawing.Printing;
+using System.Windows;
 using static Picky8.MachineMessage;
 
 namespace Picky8.Models
@@ -134,6 +137,31 @@ namespace Picky8.Models
         private void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public void Rename()
+        {
+            var dialog = new EditDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                Title = "Rename Tool",
+                BodyMessage = "Enter a new name for the tool:",
+                InputText = Description,
+                Button1Text = "OK",
+                Button2Text = "Cancel",
+                Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                Button2Command = new RelayCommand(() => dialog.DialogResult = false),
+            };
+            dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner;
+
+            if (dialog.ShowDialog() == true)
+            {
+                if (dialog.DataContext is DialogViewModel vm)
+                {
+                    Description = vm.InputText;
+                }
+            }
         }
 
         public void PreviewCalibrateTool(ToolsTabViewModel exitPreview)
