@@ -51,10 +51,20 @@ namespace Picky8
             if (string.IsNullOrWhiteSpace(command))
                 return 0;
             if (command.StartsWith("J102*"))
-                return 1;
+            {
+                string payload = command.Substring(5);
+                if (payload.EndsWith("*"))
+                    payload = payload.Substring(0, payload.Length - 1);
+                return CountCommandLines(payload);
+            }
             if (command.StartsWith("J102"))
                 return 0;
 
+            return CountCommandLines(command);
+        }
+
+        private static int CountCommandLines(string command)
+        {
             int count = 0;
             foreach (string line in command.Split('\n'))
             {
@@ -63,6 +73,7 @@ namespace Picky8
             }
             return count;
         }
+
         private string _cmdString;
         public string cmdString
         {

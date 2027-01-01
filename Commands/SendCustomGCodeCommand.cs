@@ -12,13 +12,14 @@ namespace Picky8
         public MachineMessage msg;
         public CameraModel camera;
         public int delay;
+        public long start_ms;
 
         public SendCustomGCodeCommand(string gcode, int msDelay)
         {
             msg = new MachineMessage();
             msg.messageCommand = this;
             msg.cmd = Encoding.UTF8.GetBytes(string.Format("J102*{0}*\n", gcode));
-            delay = (msDelay / Constants.QUEUE_SERVICE_INTERVAL);    //delay (ms) in units of service tapeInterval
+            delay = msDelay;
         }
 
         public MachineMessage GetMessage()
@@ -28,14 +29,13 @@ namespace Picky8
 
         public bool PreMessageCommand(MachineMessage msg)
         {
+            start_ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             return true;
         }
 
         public bool PostMessageCommand(MachineMessage msg)
         {
-            if (delay-- > 0)
-                return false;
-            return true;
+            return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= (start_ms + delay);
         }
     }
 }
