@@ -69,22 +69,51 @@ namespace Picky8.Models
         public string Align1Designator
         {
             get { return align1Designator; }
-            set { align1Designator = value ?? ""; OnPropertyChanged(nameof(Align1Designator)); }
+            set { SetAlignDesignator(ref align1Designator, value, nameof(Align1Designator)); }
         }
 
         private string align2Designator = "";
         public string Align2Designator
         {
             get { return align2Designator; }
-            set { align2Designator = value ?? ""; OnPropertyChanged(nameof(Align2Designator)); }
+            set { SetAlignDesignator(ref align2Designator, value, nameof(Align2Designator)); }
         }
 
         private string align3Designator = "";
         public string Align3Designator
         {
             get { return align3Designator; }
-            set { align3Designator = value ?? ""; OnPropertyChanged(nameof(Align3Designator)); }
+            set { SetAlignDesignator(ref align3Designator, value, nameof(Align3Designator)); }
         }
+
+        private string align4Designator = "";
+        public string Align4Designator
+        {
+            get { return align4Designator; }
+            set { SetAlignDesignator(ref align4Designator, value, nameof(Align4Designator)); }
+        }
+
+        private int alignmentPointCount = 3;
+        public int AlignmentPointCount
+        {
+            get { return alignmentPointCount < 2 || alignmentPointCount > 4 ? 3 : alignmentPointCount; }
+            set
+            {
+                int count = value < 2 || value > 4 ? 3 : value;
+                if (alignmentPointCount == count)
+                    return;
+                alignmentPointCount = count;
+                OnPropertyChanged(nameof(AlignmentPointCount));
+                OnPropertyChanged(nameof(ShowAlign3));
+                OnPropertyChanged(nameof(ShowAlign4));
+                RecomputeAlignment();
+            }
+        }
+
+        public bool ShowAlign3 { get { return AlignmentPointCount >= 3; } }
+        public bool ShowAlign4 { get { return AlignmentPointCount >= 4; } }
+
+        private bool suppressAlignDesignatorUpdate;
 
         private double translationX;
         private double translationY;
@@ -164,18 +193,83 @@ namespace Picky8.Models
             RecomputeAlignment();
         }
 
-        public void PreselectAlignmentParts(IEnumerable<PartModel> pickList)
+        public void PreselectAlignmentParts(IEnumerable<PartModel> pickList, bool force = false)
         {
             List<PartModel> parts = pickList?.Where(part => part?.Placement != null).ToList() ?? new List<PartModel>();
             if (parts.Count == 0)
                 return;
-            if (!string.IsNullOrWhiteSpace(Align1Designator) || !string.IsNullOrWhiteSpace(Align2Designator) || !string.IsNullOrWhiteSpace(Align3Designator))
+            if (!force && (!string.IsNullOrWhiteSpace(Align1Designator) || !string.IsNullOrWhiteSpace(Align2Designator) || !string.IsNullOrWhiteSpace(Align3Designator) || !string.IsNullOrWhiteSpace(Align4Designator)))
                 return;
 
-            List<PartModel> chosen = ChooseSpreadParts(parts);
-            if (chosen.Count > 0) Align1Designator = chosen[0].Designator;
-            if (chosen.Count > 1) Align2Designator = chosen[1].Designator;
-            if (chosen.Count > 2) Align3Designator = chosen[2].Designator;
+            List<PartModel> chosen = ChooseSpreadParts(parts, AlignmentPointCount);
+            suppressAlignDesignatorUpdate = true;
+            Align1Designator = chosen.Count > 0 ? chosen[0].Designator : "";
+            Align2Designator = chosen.Count > 1 ? chosen[1].Designator : "";
+            Align3Designator = chosen.Count > 2 ? chosen[2].Designator : "";
+            Align4Designator = chosen.Count > 3 ? chosen[3].Designator : "";
+            suppressAlignDesignatorUpdate = false;
+            DropMarksOutsideVisibleRows();
+            RecomputeAlignment();
+        }
+
+        public void SetAlignmentPointCount(int count, IEnumerable<PartModel> pickList)
+        {
+            AlignmentPointCount = count;
+            PreselectAlignmentParts(pickList, true);
+        }
+
+        private void SetAlignDesignator(ref string field, string value, string propertyName)
+        {
+            string next = value ?? "";
+            if (field == next)
+                return;
+            string previous = field;
+            field = next;
+            OnPropertyChanged(propertyName);
+            if (suppressAlignDesignatorUpdate)
+                return;
+            ClearMarkIfUnused(previous);
+            RecomputeAlignment();
+        }
+
+        private void ClearMarkIfUnused(string designator)
+        {
+            if (string.IsNullOrWhiteSpace(designator) || AlignmentPoints == null)
+                return;
+            if (VisibleDesignators().Any(item => string.Equals(item, designator, StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            BoardAlignmentPoint? point = AlignmentPoints.FirstOrDefault(item =>
+                string.Equals(item.Designator, designator, StringComparison.OrdinalIgnoreCase));
+            if (point != null)
+            {
+                point.IsMarked = false;
+                point.ResidualMm = 0;
+            }
+        }
+
+        private void DropMarksOutsideVisibleRows()
+        {
+            if (AlignmentPoints == null)
+                return;
+            foreach (BoardAlignmentPoint point in AlignmentPoints)
+            {
+                if (!VisibleDesignators().Any(item => string.Equals(item, point.Designator, StringComparison.OrdinalIgnoreCase)))
+                {
+                    point.IsMarked = false;
+                    point.ResidualMm = 0;
+                }
+            }
+        }
+
+        private List<string> VisibleDesignators()
+        {
+            var designators = new List<string>();
+            if (!string.IsNullOrWhiteSpace(Align1Designator)) designators.Add(Align1Designator);
+            if (!string.IsNullOrWhiteSpace(Align2Designator)) designators.Add(Align2Designator);
+            if (AlignmentPointCount >= 3 && !string.IsNullOrWhiteSpace(Align3Designator)) designators.Add(Align3Designator);
+            if (AlignmentPointCount >= 4 && !string.IsNullOrWhiteSpace(Align4Designator)) designators.Add(Align4Designator);
+            return designators;
         }
 
         public void MigrateAlignmentPoints()
@@ -196,6 +290,10 @@ namespace Picky8.Models
                 Align2Designator = marked[1].Designator;
             if (string.IsNullOrWhiteSpace(Align3Designator) && marked.Count > 2)
                 Align3Designator = marked[2].Designator;
+            if (string.IsNullOrWhiteSpace(Align4Designator) && marked.Count > 3)
+                Align4Designator = marked[3].Designator;
+            if (alignmentPointCount < 2 || alignmentPointCount > 4)
+                AlignmentPointCount = 3;
         }
 
         public PartModel? FindAlignPart(IEnumerable<PartModel> pickList, string designator)
@@ -228,7 +326,7 @@ namespace Picky8.Models
                 Origin = new Position3D(translationX, translationY);
                 RotationDegrees = 0;
                 ScaleErrorPercent = 0;
-                AlignmentSummary = "Board alignment: 1 point, translation only";
+                AlignmentSummary = string.Format("Board alignment: translation {0:0.000}, {1:0.000} mm, 1 point", translationX, translationY);
                 Debug.WriteLine(AlignmentSummary);
                 return;
             }
@@ -277,7 +375,9 @@ namespace Picky8.Models
 
             Origin = MapPartToMachine(0, 0);
             AlignmentSummary = string.Format(
-                "Board alignment: {0} pts, rotation {1:0.000} deg, scale error {2:0.000}%, max residual {3:0.000} mm (rigid)",
+                "Board alignment: translation {0:0.000}, {1:0.000} mm, {2} pts, rotation {3:0.000} deg, scale error {4:0.000}%, max residual {5:0.000} mm (rigid)",
+                Origin.X,
+                Origin.Y,
                 marked.Count,
                 RotationDegrees,
                 ScaleErrorPercent,
@@ -289,46 +389,99 @@ namespace Picky8.Models
         {
             if (AlignmentPoints == null)
                 return new List<BoardAlignmentPoint>();
-            return AlignmentPoints.Where(point => point.IsMarked).ToList();
+            List<string> visible = VisibleDesignators();
+            return AlignmentPoints.Where(point =>
+                point.IsMarked &&
+                visible.Any(designator => string.Equals(designator, point.Designator, StringComparison.OrdinalIgnoreCase))).ToList();
         }
 
-        private static List<PartModel> ChooseSpreadParts(List<PartModel> parts)
+        private static List<PartModel> ChooseSpreadParts(List<PartModel> parts, int count)
         {
             List<PartModel> fiducials = parts.Where(IsFiducial).ToList();
-            List<PartModel> candidates = fiducials.Count >= 3
+            List<PartModel> candidates = fiducials.Count >= count
                 ? fiducials
                 : parts.Where(part => !IsPcbFeature(part) || IsFiducial(part)).ToList();
-            if (candidates.Count < 3)
+            if (candidates.Count < count)
                 candidates = parts;
-            if (candidates.Count <= 3)
+            if (candidates.Count <= count)
                 return candidates;
 
-            if (candidates.Count > 40)
+            if (candidates.Count > 24)
                 candidates = ExtremeParts(candidates);
 
+            if (count <= 2)
+                return FarthestPair(candidates);
+
+            List<PartModel> best = candidates.Take(count).ToList();
+            double bestScore = -1;
+            foreach (List<PartModel> combo in Combinations(candidates, count))
+            {
+                double score = SpreadScore(combo);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = combo;
+                }
+            }
+            return best;
+        }
+
+        private static List<PartModel> FarthestPair(List<PartModel> parts)
+        {
             PartModel? bestA = null;
             PartModel? bestB = null;
-            PartModel? bestC = null;
-            double bestArea = -1;
-            for (int i = 0; i < candidates.Count; i++)
+            double best = -1;
+            for (int i = 0; i < parts.Count; i++)
             {
-                for (int j = i + 1; j < candidates.Count; j++)
+                for (int j = i + 1; j < parts.Count; j++)
                 {
-                    for (int k = j + 1; k < candidates.Count; k++)
+                    double dx = parts[i].Placement.X - parts[j].Placement.X;
+                    double dy = parts[i].Placement.Y - parts[j].Placement.Y;
+                    double distance = (dx * dx) + (dy * dy);
+                    if (distance > best)
                     {
-                        double area = TriangleArea(candidates[i], candidates[j], candidates[k]);
-                        if (area > bestArea)
-                        {
-                            bestArea = area;
-                            bestA = candidates[i];
-                            bestB = candidates[j];
-                            bestC = candidates[k];
-                        }
+                        best = distance;
+                        bestA = parts[i];
+                        bestB = parts[j];
                     }
                 }
             }
+            return new[] { bestA, bestB }.Where(part => part != null).Cast<PartModel>().ToList();
+        }
 
-            return new[] { bestA, bestB, bestC }.Where(part => part != null).Cast<PartModel>().ToList();
+        private static IEnumerable<List<PartModel>> Combinations(List<PartModel> parts, int count)
+        {
+            int[] index = Enumerable.Range(0, count).ToArray();
+            while (true)
+            {
+                yield return index.Select(i => parts[i]).ToList();
+                int slot = count - 1;
+                while (slot >= 0 && index[slot] == parts.Count - count + slot)
+                    slot--;
+                if (slot < 0)
+                    yield break;
+                index[slot]++;
+                for (int next = slot + 1; next < count; next++)
+                    index[next] = index[next - 1] + 1;
+            }
+        }
+
+        private static double SpreadScore(List<PartModel> parts)
+        {
+            if (parts.Count == 3)
+                return TriangleArea(parts[0], parts[1], parts[2]);
+
+            double score = 0;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                for (int j = i + 1; j < parts.Count; j++)
+                {
+                    double dx = parts[i].Placement.X - parts[j].Placement.X;
+                    double dy = parts[i].Placement.Y - parts[j].Placement.Y;
+                    score += Math.Sqrt((dx * dx) + (dy * dy));
+                }
+            }
+            return score;
         }
 
         private static List<PartModel> ExtremeParts(List<PartModel> parts)

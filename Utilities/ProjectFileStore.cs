@@ -57,6 +57,8 @@ namespace Picky8.Utilities
             project.RepairProjectStatus();
             project.RebindPickTools();
             project.Board?.MigrateAlignmentPoints();
+            if (project.Board != null && (project.Board.AlignmentPointCount < 2 || project.Board.AlignmentPointCount > 4))
+                project.Board.AlignmentPointCount = 3;
             project.Board?.PreselectAlignmentParts(project.PickList);
             project.Board?.RecomputeAlignment();
 
