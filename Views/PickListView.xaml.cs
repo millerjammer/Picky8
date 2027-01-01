@@ -20,6 +20,7 @@ namespace Picky8.Views
     public partial class PickListView : UserControl
     {
         public PickListViewModel pickVM { get; set; }
+        private bool updatingSelection;
 
         public PickListView(ProjectViewModel projectVM)
         {
@@ -33,11 +34,22 @@ namespace Picky8.Views
 
         private void PickListGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            pickVM.SelectedParts.Clear();
-            foreach (object item in PickListGrid.SelectedItems)
+            if (updatingSelection)
+                return;
+
+            updatingSelection = true;
+            try
             {
-                if (item is PartModel part)
-                    pickVM.SelectedParts.Add(part);
+                pickVM.SelectedParts.Clear();
+                foreach (object item in PickListGrid.SelectedItems)
+                {
+                    if (item is PartModel part)
+                        pickVM.SelectedParts.Add(part);
+                }
+            }
+            finally
+            {
+                updatingSelection = false;
             }
         }
 
@@ -52,8 +64,22 @@ namespace Picky8.Views
 
             Dispatcher.BeginInvoke(() =>
             {
-                PickListGrid.SelectedItem = part;
-                PickListGrid.ScrollIntoView(part);
+                if (updatingSelection || ReferenceEquals(PickListGrid.SelectedItem, part))
+                {
+                    PickListGrid.ScrollIntoView(part);
+                    return;
+                }
+
+                updatingSelection = true;
+                try
+                {
+                    PickListGrid.SelectedItem = part;
+                    PickListGrid.ScrollIntoView(part);
+                }
+                finally
+                {
+                    updatingSelection = false;
+                }
             });
         }
     }
