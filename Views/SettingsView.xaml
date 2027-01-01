@@ -25,17 +25,18 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="300"/>
                     <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="40"/>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="90"/>
                     <ColumnDefinition Width="80"/>
-                    <ColumnDefinition Width="130"/>
-                    <ColumnDefinition Width="70"/>
-                    <ColumnDefinition Width="70"/>
-                    <ColumnDefinition Width="70"/>
                 </Grid.ColumnDefinitions>
 
                 <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#444444" />
@@ -54,9 +55,6 @@
                 <Label Grid.Row="5" Grid.Column="0" Content="Feeder Drive" Margin="10" VerticalContentAlignment="Center"/>
                 <TextBox Grid.Row="5" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.FeederRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
 
-                <Label Grid.Row="6" Grid.Column="0" Content="Serial Baud" Margin="10" VerticalContentAlignment="Center"/>
-                <TextBox Grid.Row="6" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.SerialBaudRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
-
                 
                 <Border Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="4" Background="#444444" />
                 <Label Grid.Row="1" Grid.Column="3" Content="Cal Illuminator" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
@@ -66,10 +64,26 @@
                 <TextBox Grid.Row="2" Grid.Column="5" Margin="5" IsReadOnly="False" Text="{Binding Settings.LED1, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBox Grid.Row="2" Grid.Column="6" Margin="5" IsReadOnly="False" Text="{Binding Settings.LED2, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
 
+                <Label Grid.Row="3" Grid.Column="3" Content="Serial Port" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+                <ComboBox Grid.Row="3" Grid.Column="4" Grid.ColumnSpan="2" Margin="5" ItemsSource="{Binding AvailableSerialPorts}" SelectedItem="{Binding SelectedSerialPort, Mode=TwoWay}"/>
+                <Button Grid.Row="3" Grid.Column="6" Margin="5" Content="Refresh" Command="{Binding RefreshDevicesCommand}"/>
+
+                <Label Grid.Row="4" Grid.Column="3" Content="Baud" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+                <ComboBox Grid.Row="4" Grid.Column="4" Grid.ColumnSpan="3" Margin="5" IsEditable="True" ItemsSource="{Binding AvailableBaudRates}" Text="{Binding Settings.SerialBaudRate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Label Grid.Row="5" Grid.Column="3" Content="Down Camera" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+                <ComboBox Grid.Row="5" Grid.Column="4" Grid.ColumnSpan="3" Margin="5" ItemsSource="{Binding AvailableCameras}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedDownCamera, Mode=TwoWay}"/>
+
+                <Label Grid.Row="6" Grid.Column="3" Content="Up Camera" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+                <ComboBox Grid.Row="6" Grid.Column="4" Grid.ColumnSpan="3" Margin="5" ItemsSource="{Binding AvailableCameras}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedUpCamera, Mode=TwoWay}"/>
+
+                <Button Grid.Row="7" Grid.Column="3" Margin="5" Content="Apply Devices" Command="{Binding ApplyDevicesCommand}"/>
+                <Label Grid.Row="7" Grid.Column="4" Grid.ColumnSpan="3" Content="{Binding DeviceStatus}" Margin="5" VerticalContentAlignment="Center" Foreground="White"/>
+
               
 
-                <Border Grid.Row="7" Grid.ColumnSpan="8" Background="#444444" />
-                <Label Grid.Row="7" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
+                <Border Grid.Row="8" Grid.ColumnSpan="8" Background="#444444" />
+                <Label Grid.Row="8" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
             </Grid>
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>

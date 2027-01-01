@@ -52,6 +52,55 @@ namespace Picky8
             set { serialBaudRate = value; OnPropertyChanged(nameof(SerialBaudRate)); }
         }
 
+        private string serialPortName = Constants.SERIAL_PORT;
+        public string SerialPortName
+        {
+            get { return serialPortName; }
+            set { serialPortName = value; OnPropertyChanged(nameof(SerialPortName)); }
+        }
+
+        private string downCameraName = "";
+        public string DownCameraName
+        {
+            get { return downCameraName; }
+            set { downCameraName = value; OnPropertyChanged(nameof(DownCameraName)); }
+        }
+
+        private string upCameraName = "";
+        public string UpCameraName
+        {
+            get { return upCameraName; }
+            set { upCameraName = value; OnPropertyChanged(nameof(UpCameraName)); }
+        }
+
+        private string downCameraPath = "";
+        public string DownCameraPath
+        {
+            get { return downCameraPath; }
+            set { downCameraPath = value; OnPropertyChanged(nameof(DownCameraPath)); }
+        }
+
+        private string upCameraPath = "";
+        public string UpCameraPath
+        {
+            get { return upCameraPath; }
+            set { upCameraPath = value; OnPropertyChanged(nameof(UpCameraPath)); }
+        }
+
+        private int downCameraIndex = Constants.DOWN_CAMERA_INDEX;
+        public int DownCameraIndex
+        {
+            get { return downCameraIndex; }
+            set { downCameraIndex = value; OnPropertyChanged(nameof(DownCameraIndex)); }
+        }
+
+        private int upCameraIndex = Constants.UP_CAMERA_INDEX;
+        public int UpCameraIndex
+        {
+            get { return upCameraIndex; }
+            set { upCameraIndex = value; OnPropertyChanged(nameof(UpCameraIndex)); }
+        }
+
         private string response;
         public string Response
         {
@@ -91,6 +140,10 @@ namespace Picky8
 
         public SettingsModel()
         {
+            SerialPortName = Constants.SERIAL_PORT;
+            SerialBaudRate = Constants.SERIAL_BAUD;
+            DownCameraIndex = Constants.DOWN_CAMERA_INDEX;
+            UpCameraIndex = Constants.UP_CAMERA_INDEX;
         }
 
         private int setLED(int value)
@@ -120,6 +173,12 @@ namespace Picky8
                 SetDefaultAreas();
             if (SerialBaudRate <= 0)
                 SerialBaudRate = Constants.SERIAL_BAUD;
+            if (string.IsNullOrWhiteSpace(SerialPortName))
+                SerialPortName = Constants.SERIAL_PORT;
+            if (DownCameraIndex < 0)
+                DownCameraIndex = Constants.DOWN_CAMERA_INDEX;
+            if (UpCameraIndex < 0)
+                UpCameraIndex = Constants.UP_CAMERA_INDEX;
         }
                 
         public AreaDefinition GetArea(string areaName)

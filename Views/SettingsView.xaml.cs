@@ -29,6 +29,7 @@ namespace Picky8.Views
             InitializeComponent();
             Settings = _settings;
             SettingsVM = new SettingsViewModel(_settings);
+            SettingsVM.RefreshDevices();
             this.DataContext = SettingsVM;
 
             AreaCtrl = new AreaView();

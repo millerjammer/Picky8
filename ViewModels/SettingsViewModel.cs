@@ -5,6 +5,7 @@ using Picky8;
 using Picky8.Models;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -23,6 +24,64 @@ namespace Picky8.ViewModels
     {
         public MachineModel Machine = MachineModel.Instance;
         public SettingsModel Settings { get; } = settings;
+
+        public ObservableCollection<string> AvailableSerialPorts { get; } = new ObservableCollection<string>();
+        public ObservableCollection<VideoDeviceInfo> AvailableCameras { get; } = new ObservableCollection<VideoDeviceInfo>();
+        public ObservableCollection<int> AvailableBaudRates { get; } = new ObservableCollection<int> { 115200, 250000 };
+
+        private string selectedSerialPort = settings.SerialPortName;
+        public string SelectedSerialPort
+        {
+            get { return selectedSerialPort; }
+            set
+            {
+                selectedSerialPort = value;
+                if (!string.IsNullOrWhiteSpace(value))
+                    Settings.SerialPortName = value;
+                OnPropertyChanged(nameof(SelectedSerialPort));
+            }
+        }
+
+        private VideoDeviceInfo? selectedDownCamera;
+        public VideoDeviceInfo? SelectedDownCamera
+        {
+            get { return selectedDownCamera; }
+            set
+            {
+                selectedDownCamera = value;
+                if (value != null)
+                {
+                    Settings.DownCameraIndex = value.Index;
+                    Settings.DownCameraName = value.Name;
+                    Settings.DownCameraPath = value.DevicePath;
+                }
+                OnPropertyChanged(nameof(SelectedDownCamera));
+            }
+        }
+
+        private VideoDeviceInfo? selectedUpCamera;
+        public VideoDeviceInfo? SelectedUpCamera
+        {
+            get { return selectedUpCamera; }
+            set
+            {
+                selectedUpCamera = value;
+                if (value != null)
+                {
+                    Settings.UpCameraIndex = value.Index;
+                    Settings.UpCameraName = value.Name;
+                    Settings.UpCameraPath = value.DevicePath;
+                }
+                OnPropertyChanged(nameof(SelectedUpCamera));
+            }
+        }
+
+        private string deviceStatus = "Pick a COM port and cameras, then Apply.";
+        public string DeviceStatus
+        {
+            get { return deviceStatus; }
+            set { deviceStatus = value; OnPropertyChanged(nameof(DeviceStatus)); }
+        }
 
         private double lastWidth = 0;
         private double lastHeight = 0;
@@ -278,6 +337,70 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand RefreshDevicesCommand { get { return new RelayCommand(RefreshDevices); } }
+        public void RefreshDevices()
+        {
+            AvailableSerialPorts.Clear();
+            foreach (string port in DeviceEnumerator.GetSerialPorts(Settings.SerialPortName))
+                AvailableSerialPorts.Add(port);
+
+            if (AvailableSerialPorts.Contains(Settings.SerialPortName))
+                SelectedSerialPort = Settings.SerialPortName;
+            else if (AvailableSerialPorts.Count > 0)
+                SelectedSerialPort = AvailableSerialPorts[0];
+
+            List<VideoDeviceInfo> cameras = DeviceEnumerator.GetVideoDevices();
+            AvailableCameras.Clear();
+            foreach (VideoDeviceInfo camera in cameras)
+                AvailableCameras.Add(camera);
+
+            SelectedDownCamera = EnsureCameraChoice(Settings.DownCameraPath, Settings.DownCameraName, Settings.DownCameraIndex);
+            SelectedUpCamera = EnsureCameraChoice(Settings.UpCameraPath, Settings.UpCameraName, Settings.UpCameraIndex);
+            DeviceStatus = string.Format("Found {0} COM port(s) and {1} camera(s).", AvailableSerialPorts.Count, cameras.Count);
+        }
+
+        private VideoDeviceInfo? EnsureCameraChoice(string path, string name, int index)
+        {
+            VideoDeviceInfo? match = DeviceEnumerator.FindDevice(AvailableCameras, path, name, index);
+            if (match == null)
+                return null;
+
+            VideoDeviceInfo? existing = AvailableCameras.FirstOrDefault(d =>
+                d.Index == match.Index &&
+                string.Equals(d.DevicePath, match.DevicePath, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+                return existing;
+
+            AvailableCameras.Add(match);
+            return match;
+        }
+
+        public ICommand ApplyDevicesCommand { get { return new RelayCommand(ApplyDevices); } }
+        private void ApplyDevices()
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(SelectedSerialPort))
+                    Settings.SerialPortName = SelectedSerialPort;
+                WriteSettingsFile();
+                Machine.ApplyDeviceSettings();
+                DeviceStatus = string.Format("Applied {0} @ {1}. Cameras reopened. Home the machine before moving.", Settings.SerialPortName, Settings.SerialBaudRate);
+            }
+            catch (Exception ex)
+            {
+                DeviceStatus = "Apply failed: " + ex.Message;
+            }
+        }
+
+        private void WriteSettingsFile()
+        {
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath);
+            string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
+            File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, new JsonSerializerSettings
+                { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
+        }
+
         public ICommand SaveSettingsCommand { get { return new RelayCommand(SaveSettings); } }
         private void SaveSettings()
         {
@@ -290,9 +413,7 @@ namespace Picky8.ViewModels
                 Directory.CreateDirectory(appDataPath);
 
                 string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
-
-                File.WriteAllText(filename, JsonConvert.SerializeObject(Settings, new JsonSerializerSettings
-                    { Formatting = Formatting.Indented, ReferenceLoopHandling = ReferenceLoopHandling.Ignore }));
+                WriteSettingsFile();
 
                     dialog.DataContext = new DialogViewModel
                     {

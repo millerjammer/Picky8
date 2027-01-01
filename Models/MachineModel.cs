@@ -56,6 +56,8 @@ namespace Picky8
         public CameraModel downCamera { get; set; }
         public CameraModel upCamera { get; set; }
 
+        public SerialInterface Serial { get; set; }
+
         /* Tool Installed */
         private PickToolModel attachedTool;
         public PickToolModel AttachedTool
@@ -287,9 +289,12 @@ namespace Picky8
             }
                                              
             
-            downCamera = new CameraModel(Constants.DOWN_CAMERA_INDEX, this);
+            List<VideoDeviceInfo> videoDevices = DeviceEnumerator.GetVideoDevices();
+            int downIndex = DeviceEnumerator.ResolveCameraIndex(videoDevices, Settings.DownCameraPath, Settings.DownCameraName, Settings.DownCameraIndex);
+            int upIndex = DeviceEnumerator.ResolveCameraIndex(videoDevices, Settings.UpCameraPath, Settings.UpCameraName, Settings.UpCameraIndex);
+            downCamera = new CameraModel(downIndex, this);
             downCamera.StartWorker();
-            upCamera = new CameraModel(Constants.UP_CAMERA_INDEX, this);
+            upCamera = new CameraModel(upIndex, this);
             // Let the Area Manager Start/Stop this Camera
 
             appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
@@ -308,6 +313,16 @@ namespace Picky8
                 Debug.WriteLine("Error file: " + appDataPath + "\\" + Constants.CALIBRATION_FILE_NAME + " Err: " + e.ToString());
                 Cal = new CalibrationModel();
             }
+        }
+
+        public void ApplyDeviceSettings()
+        {
+            List<VideoDeviceInfo> videoDevices = DeviceEnumerator.GetVideoDevices();
+            int downIndex = DeviceEnumerator.ResolveCameraIndex(videoDevices, Settings.DownCameraPath, Settings.DownCameraName, Settings.DownCameraIndex);
+            int upIndex = DeviceEnumerator.ResolveCameraIndex(videoDevices, Settings.UpCameraPath, Settings.UpCameraName, Settings.UpCameraIndex);
+            downCamera?.Reopen(downIndex);
+            upCamera?.Reopen(upIndex);
+            Serial?.RequestReconnect();
         }
 
         public static MachineModel Instance

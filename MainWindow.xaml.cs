@@ -78,6 +78,7 @@ namespace Picky8
             /* Start the serial port and machine */
             machine = MachineModel.Instance;
             serialInterface = new SerialInterface();
+            machine.Serial = serialInterface;
 
             /* Create Views */
             projectTab = new ProjectTab();

@@ -81,6 +81,7 @@ namespace Picky8
 
         private BackgroundWorker bkgWorker;
         private WriteableBitmap videoBitmap;
+        public int CameraIndex { get; private set; }
 
         public CameraModel(int cameraIndex, MachineModel mm)
         {
@@ -101,21 +102,31 @@ namespace Picky8
             MatchThresholdImage = new Mat();
 
             Settings = new CameraSettings();
-            
+            OpenCapture(cameraIndex);
+
+            grayTemplateImage = new Mat();
+            matchResultImage = new Mat();
+
+            Debug.WriteLine("Camera Model Loaded: " + cameraIndex);
+        }
+
+        private void OpenCapture(int cameraIndex)
+        {
+            CameraIndex = cameraIndex;
             Capture = new VideoCapture(cameraIndex, VideoCaptureAPIs.DSHOW); // This is what AMCap uses - problems? verify AMCap works
 
             if (Capture.IsOpened())
             {
                 Debug.WriteLine("Camera Opened Successfully.  Now Loading...");
             }
-            
+
             // This is your warning - don't change the order of these settings if you need 5M resolution at 15fps us DShow API
             // Perhaps the key was setting MJPG last in the order
             Capture.Set(VideoCaptureProperties.FrameWidth, Constants.CAMERA_FRAME_WIDTH);
             Capture.Set(VideoCaptureProperties.FrameHeight, Constants.CAMERA_FRAME_HEIGHT);
             Capture.Set(VideoCaptureProperties.Fps, Constants.CAMERA_FPS);
             Capture.Set(VideoCaptureProperties.FourCC, OpenCvSharp.VideoWriter.FourCC('M', 'J', 'P', 'G'));
-                     
+
             Debug.WriteLine("-- Capture Settings ----------------------------");
             foreach (VideoCaptureProperties prop in Enum.GetValues(typeof(VideoCaptureProperties)))
             {
@@ -126,11 +137,24 @@ namespace Picky8
                 }
             }
             Debug.WriteLine("------------------------------------------------");
+        }
 
-            grayTemplateImage = new Mat();
-            matchResultImage = new Mat();
-
-            Debug.WriteLine("Camera Model Loaded: " + cameraIndex);
+        public void Reopen(int cameraIndex)
+        {
+            bool wasRunning = IsWorkerRunning();
+            StopWorkerAndWait();
+            try
+            {
+                Capture?.Release();
+                Capture?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Camera release failed: " + ex.Message);
+            }
+            OpenCapture(cameraIndex);
+            if (wasRunning)
+                StartWorker();
         }
 
         public void StartWorker()
@@ -161,6 +185,14 @@ namespace Picky8
             {
                 bkgWorker.CancelAsync();
             }
+        }
+
+        public void StopWorkerAndWait(int timeoutMs = 2000)
+        {
+            StopWorker();
+            DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+            while (IsWorkerRunning() && DateTime.UtcNow < deadline)
+                Thread.Sleep(20);
         }
 
         public bool IsWorkerRunning()
