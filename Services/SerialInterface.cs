@@ -5,6 +5,7 @@ using System.IO.Ports;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Timers;
+using System.Windows;
 
 
 
@@ -24,19 +25,43 @@ namespace Picky8
         public string ComPortStatus
         {
             get { return comPortStatus; }
-            set { comPortStatus = value; OnPropertyChanged(nameof(ComPortStatus)); }
+            set
+            {
+                RunOnUi(() =>
+                {
+                    comPortStatus = value;
+                    OnPropertyChanged(nameof(ComPortStatus));
+                });
+            }
         }
 
         private string comPortName = Constants.SERIAL_PORT;
         public string ComPortName
         {
             get { return comPortName; }
-            set { comPortName = value; OnPropertyChanged(nameof(ComPortName)); }
+            set
+            {
+                RunOnUi(() =>
+                {
+                    comPortName = value;
+                    OnPropertyChanged(nameof(ComPortName));
+                });
+            }
+        }
+
+        private static void RunOnUi(Action action)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess())
+                action();
+            else
+                dispatcher.Invoke(action);
         }
 
         private SerialPort serialPort;
         System.Timers.Timer msgTimer;
         private volatile bool reconnectRequested;
+        private int timerBusy;
 
         public SerialInterface()
         {
@@ -165,8 +190,11 @@ namespace Picky8
                     TryOpenPort(portName, 115200, out error))
                 {
                     openedBaud = 115200;
-                    if (machine.Settings != null)
-                        machine.Settings.SerialBaudRate = 115200;
+                    RunOnUi(() =>
+                    {
+                        if (machine.Settings != null)
+                            machine.Settings.SerialBaudRate = 115200;
+                    });
                     Debug.WriteLine(string.Format("{0} did not open at {1} baud. Opened at 115200 instead.", portName, requestedBaud));
                 }
                 else
@@ -182,7 +210,7 @@ namespace Picky8
                 serialPort.DiscardInBuffer();
                 serialPort.DiscardOutBuffer();
                 serialPort.ReadExisting();
-                ResetQueueAfterConnect();
+                RunOnUi(ResetQueueAfterConnect);
                 if (openedBaud != requestedBaud)
                     ComPortStatus = string.Format("Connected: {0} @ {1} after {2} did not open", portName, openedBaud, requestedBaud);
                 else
@@ -191,7 +219,7 @@ namespace Picky8
             }
 
             /* Initial Command Queue */
-            App.Current.Dispatcher.Invoke(() =>
+            RunOnUi(() =>
             {
                 machine.RxMessageCount = 0;
                 machine.Messages.Clear();
@@ -215,17 +243,20 @@ namespace Picky8
         {
             if (e.EventType == System.IO.Ports.SerialPinChange.CDChanged || e.EventType == System.IO.Ports.SerialPinChange.DsrChanged || e.EventType == System.IO.Ports.SerialPinChange.Break)
             {
-                // Handle the disconnection if the DCD or DSR pins change state
-                Debug.WriteLine("Serial port disconnected.");
-                ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
-                machine.IsHomed = false;
-                // Perform cleanup or reconnection logic as necessary
-                if (serialPort.IsOpen)
+                RunOnUi(() =>
                 {
-                    serialPort.Close();
-                    Debug.WriteLine("Serial port closed.");
-                    ComPortStatus = string.Format("Port Closed: {0}", ComPortName);
-                }
+                    // Handle the disconnection if the DCD or DSR pins change state
+                    Debug.WriteLine("Serial port disconnected.");
+                    ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
+                    machine.IsHomed = false;
+                    // Perform cleanup or reconnection logic as necessary
+                    if (serialPort.IsOpen)
+                    {
+                        serialPort.Close();
+                        Debug.WriteLine("Serial port closed.");
+                        ComPortStatus = string.Format("Port Closed: {0}", ComPortName);
+                    }
+                });
             }
         }
 
@@ -243,35 +274,53 @@ namespace Picky8
          * complete message in the queue to process. 
          * **********************************************************/
         {
-            if (reconnectRequested)
-            {
-                ApplyReconnect();
+            if (Interlocked.Exchange(ref timerBusy, 1) == 1)
                 return;
-            }
 
-            if (serialPort.IsOpen)
+            try
             {
-                ServiceInboundMessages();
-                CheckPendingTimeout();
-                if (machine.Messages.Count() > 0 && machine.Messages.Count() > machine.RxMessageCount)
+                if (reconnectRequested)
                 {
-                    MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
-                    ServiceOutboundMessage(msg);
+                    ApplyReconnect();
+                    return;
                 }
-                MaybeSendStepperKeepalive();
-            }
-            else
-            // Port not open try to re-open on slower tapeInterval
-            {
-                if (StartSerialPortCommunication())
+
+                if (serialPort.IsOpen)
                 {
-                    msgTimer.Interval = Constants.QUEUE_SERVICE_INTERVAL;
+                    // Queue, bindings, and machine state are UI-owned. Serial I/O for an
+                    // already open port stays with this service pass on the UI thread.
+                    RunOnUi(ServiceOpenPort);
                 }
                 else
+                // Port not open try to re-open on slower tapeInterval
                 {
-                    msgTimer.Interval = Constants.OPEN_PORT_INTERVAL;
+                    // M115 probing stays off the UI thread so the window does not freeze.
+                    if (StartSerialPortCommunication())
+                    {
+                        msgTimer.Interval = Constants.QUEUE_SERVICE_INTERVAL;
+                    }
+                    else
+                    {
+                        msgTimer.Interval = Constants.OPEN_PORT_INTERVAL;
+                    }
                 }
             }
+            finally
+            {
+                Interlocked.Exchange(ref timerBusy, 0);
+            }
+        }
+
+        private void ServiceOpenPort()
+        {
+            ServiceInboundMessages();
+            CheckPendingTimeout();
+            if (machine.Messages.Count() > 0 && machine.Messages.Count() > machine.RxMessageCount)
+            {
+                MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
+                ServiceOutboundMessage(msg);
+            }
+            MaybeSendStepperKeepalive();
         }
 
         private void CheckPendingTimeout()
@@ -339,7 +388,7 @@ namespace Picky8
                     string message = string.Format("Saved port {0} did not identify as Marlin. Using {1}, which answered M115.", savedPort, marlinPort);
                     Debug.WriteLine(message);
                     ComPortStatus = message;
-                    PersistSerialPort(marlinPort);
+                    RunOnUi(() => PersistSerialPort(marlinPort));
                 }
                 portName = marlinPort;
                 return true;
@@ -362,7 +411,7 @@ namespace Picky8
             if (machine.Settings == null)
                 return;
 
-            machine.Settings.SerialPortName = portName;
+            RunOnUi(() => machine.Settings.SerialPortName = portName);
             try
             {
                 string appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
