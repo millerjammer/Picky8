@@ -81,7 +81,7 @@
                         <!-- Cassettes -->
                         <HierarchicalDataTemplate DataType="{x:Type local:CassetteModel}" ItemsSource="{Binding Feeders}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10" ToolTip="{Binding StatusTip}"/>
                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                                 <StackPanel.ContextMenu>
                                     <StaticResource ResourceKey="CassetteContextMenu" />
@@ -92,7 +92,7 @@
                         <!-- Feeders -->
                         <HierarchicalDataTemplate DataType="{x:Type local:FeederModel}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" ToolTip="{Binding StatusTip}"/>
                                 <StackPanel Orientation="Vertical">
                                     <TextBlock Text="{Binding Part.Description}" />
                                     <TextBlock Text="{Binding Part.Footprint}" FontSize="11" Foreground="LightGray"/>
@@ -112,7 +112,7 @@
 
                         <DataTemplate DataType="{x:Type local:ProjectStatusItem}" >
                             <StackPanel Orientation="Horizontal" Loaded="ProjectStatusItem_Loaded">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10" ToolTip="{Binding StatusTip}"/>
                                 <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300"/>
                             </StackPanel>
                         </DataTemplate>
@@ -128,7 +128,7 @@
                         <DataTemplate DataType="{x:Type local:PickToolModel}" >
                             <StackPanel>
                                 <TextBlock Text="{Binding Description}" />
-                                <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}" />
+                                <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}" ToolTip="{Binding StatusTip}" />
                                 <StackPanel.ContextMenu>
                                     <StaticResource ResourceKey="ToolContextMenu" />
                                 </StackPanel.ContextMenu>

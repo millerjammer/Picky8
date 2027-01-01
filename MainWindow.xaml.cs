@@ -147,7 +147,10 @@ namespace Picky8
         private void Board_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(BoardModel.AlignmentSummary))
+            {
+                ProjectModel.Instance.UpdateBoardStatus();
                 RefreshProjectStatus();
+            }
         }
         private void ApplyAssemblyVersionTitle()
         {

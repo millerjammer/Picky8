@@ -25,6 +25,13 @@ namespace Picky8.Models
             set { state = value; OnPropertyChanged(nameof(State)); }
         }
 
+        private string statusTip = "";
+        public string StatusTip
+        {
+            get { return statusTip; }
+            set { statusTip = value; OnPropertyChanged(nameof(StatusTip)); }
+        }
+
         public ProjectStatusItem()
         {
         }

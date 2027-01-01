@@ -28,5 +28,16 @@ namespace Picky8.Views
             boardViewModel = new BoardViewModel();
             this.DataContext = boardViewModel;
         }
+
+        private void Align1_SelectionChanged(object sender, SelectionChangedEventArgs e) { MarkUserSelection(sender, 1); }
+        private void Align2_SelectionChanged(object sender, SelectionChangedEventArgs e) { MarkUserSelection(sender, 2); }
+        private void Align3_SelectionChanged(object sender, SelectionChangedEventArgs e) { MarkUserSelection(sender, 3); }
+        private void Align4_SelectionChanged(object sender, SelectionChangedEventArgs e) { MarkUserSelection(sender, 4); }
+
+        private void MarkUserSelection(object sender, int slot)
+        {
+            if (sender is ComboBox combo && (combo.IsDropDownOpen || combo.IsKeyboardFocusWithin))
+                boardViewModel.project.Board.MarkSlotUserSelected(slot);
+        }
     }
 }

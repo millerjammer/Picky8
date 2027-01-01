@@ -106,6 +106,27 @@ namespace Picky8.Models
             return StateFactory.CreateReady();
         }
 
+        public string StatusTip
+        {
+            get { return GetStatusTip(); }
+        }
+
+        private string GetStatusTip()
+        {
+            if (Feeders.Count == 0)
+                return "Cassette not ready: no feeders loaded.";
+
+            var missing = new List<string>();
+            foreach (var feeder in Feeders)
+            {
+                if (!feeder.State.IsEqual(feeder.State, StateFactory.CreateReady()))
+                    missing.Add((feeder.Part?.Description ?? feeder.Name ?? "Feeder") + ": " + feeder.GetStatusTip());
+            }
+            if (missing.Count == 0)
+                return "Cassette ready: every feeder is ready.";
+            return "Cassette not ready. " + string.Join(" ", missing);
+        }
+
         public void Rename()
         {
             var dialog = new EditDialog();

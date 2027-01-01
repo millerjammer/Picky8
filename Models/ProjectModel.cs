@@ -143,6 +143,10 @@ namespace Picky8.Models
             });
 
             PickList.CollectionChanged += PickList_CollectionChanged;
+            UpdateBoardStatus();
+            UpdatePickListStatus();
+            if (ProjectStatus.Count > 2)
+                ProjectStatus.ElementAt(2).StatusTip = "Log list is available.";
         }
 
         [OnDeserialized]
@@ -226,6 +230,38 @@ namespace Picky8.Models
 
             if (ProjectStatus.Count > 2)
                 ProjectStatus.ElementAt(2).State = StateFactory.CreateReady();
+
+            UpdateBoardStatus();
+            UpdatePickListStatus();
+            if (ProjectStatus.Count > 2)
+                ProjectStatus.ElementAt(2).StatusTip = "Log list is available.";
+        }
+
+        public void UpdateBoardStatus()
+        {
+            if (ProjectStatus == null || ProjectStatus.Count == 0 || Board == null)
+                return;
+
+            bool aligned = Board.IsAligned();
+            ProjectStatus.ElementAt(0).State = aligned ? StateFactory.CreateReady() : StateFactory.CreateNotReady();
+            ProjectStatus.ElementAt(0).StatusTip = Board.GetAlignmentStatusTip();
+        }
+
+        public void UpdatePickListStatus()
+        {
+            if (ProjectStatus == null || ProjectStatus.Count < 2 || Board == null)
+                return;
+
+            if (PickList == null || PickList.Count == 0)
+            {
+                ProjectStatus.ElementAt(1).State = StateFactory.CreateNotReady();
+                ProjectStatus.ElementAt(1).StatusTip = "No pick list loaded.";
+                return;
+            }
+
+            StateFactory state = Board.GetBoardPlacementStatus(PickList);
+            ProjectStatus.ElementAt(1).State = state;
+            ProjectStatus.ElementAt(1).StatusTip = Board.GetBoardPlacementStatusTip(PickList);
         }
 
         public void RebindPickTools()
@@ -288,7 +324,7 @@ namespace Picky8.Models
             // When part's queued state changed fire
             if (e.PropertyName == nameof(PartModel.IsQueued))
             {
-                ProjectStatus.ElementAt(1).State = Board.GetBoardPlacementStatus(PickList);
+                UpdatePickListStatus();
             }
         }
 
