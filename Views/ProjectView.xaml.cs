@@ -27,6 +27,8 @@ namespace Picky8.Views
 
             projectVM = new ProjectViewModel();  
             this.DataContext = projectVM;
+            if (Resources["ProjectCommandProxy"] is Picky8.Utilities.BindingProxy proxy)
+                proxy.Data = projectVM;
                      
         }
                
