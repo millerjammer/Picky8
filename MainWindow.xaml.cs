@@ -118,6 +118,7 @@ namespace Picky8
 
             SelectedTab = Tabs.First();
             ProjectModel.Instance.PropertyChanged += Project_PropertyChanged;
+            ProjectModel.Instance.Board.PropertyChanged += Board_PropertyChanged;
             RefreshProjectStatus();
 
         }
@@ -132,10 +133,19 @@ namespace Picky8
             if (e.PropertyName == nameof(ProjectModel.ProjectFileName) ||
                 e.PropertyName == nameof(ProjectModel.PickListFileName) ||
                 e.PropertyName == nameof(ProjectModel.Path) ||
-                e.PropertyName == nameof(ProjectModel.Name))
+                e.PropertyName == nameof(ProjectModel.Name) ||
+                e.PropertyName == nameof(ProjectModel.Board))
             {
+                if (e.PropertyName == nameof(ProjectModel.Board) && ProjectModel.Instance.Board != null)
+                    ProjectModel.Instance.Board.PropertyChanged += Board_PropertyChanged;
                 RefreshProjectStatus();
             }
+        }
+
+        private void Board_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(BoardModel.AlignmentSummary))
+                RefreshProjectStatus();
         }
         private void ApplyAssemblyVersionTitle()
         {

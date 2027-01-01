@@ -147,6 +147,12 @@ namespace Picky8
             return cmd.GetMessage();
         }
 
+        public static MachineMessage SelectPickListPart(PartModel part)
+        {
+            SelectPickListPartCommand cmd = new SelectPickListPartCommand(part);
+            return cmd.GetMessage();
+        }
+
         public static MachineMessage LogSnapshot(string des, CameraModel cam)
         {
             LogSnapshotCommand cmd = new LogSnapshotCommand(des, cam);

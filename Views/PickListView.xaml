@@ -5,18 +5,22 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:local="clr-namespace:Picky8.Views"
+             xmlns:util="clr-namespace:Picky8.Utilities"
              mc:Ignorable="d" 
              >
 
     <UserControl.Resources>
+        <util:BindingProxy x:Key="PickListCommandProxy" />
         <ContextMenu x:Key="PickListPartContextMenu">
             <!-- Find Command in Same Data Context As User Control -->
             <MenuItem Header="Part Options" IsEnabled="False" FontWeight="Bold"/>
             <Border Grid.Row="1" Grid.ColumnSpan="3" Height="1" Background="Black" Margin="0,4" />
-            <MenuItem Header="Create Feeder" Command="{Binding DataContext.AddToFeederCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+            <MenuItem Header="Create Feeder" Command="{Binding Data.AddToFeederCommand, Source={StaticResource PickListCommandProxy}}" 
                                              CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
                                              AutomationProperties.Name="AddAllToFeeder" />
-            <MenuItem Header="Align Placement" Command="{Binding DataContext.AlignPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="AlignComponent" />
+            <MenuItem Header="Align Placement" Command="{Binding Data.AlignPlacementCommand, Source={StaticResource PickListCommandProxy}}" CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" AutomationProperties.Name="AlignComponent" />
+            <MenuItem Header="Capture Alignment Point" Command="{Binding Data.CaptureAlignmentPointCommand, Source={StaticResource PickListCommandProxy}}" CommandParameter="{Binding}" AutomationProperties.Name="CaptureAlignmentPoint" />
+            <MenuItem Header="Stop Placement Tour" Command="{Binding Data.StopPlacementTourCommand, Source={StaticResource PickListCommandProxy}}" AutomationProperties.Name="StopPlacementTour" />
             <MenuItem Header="Place Component" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.GoToPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
              <MenuItem Header="Pick and Place" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.PickPlaceComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
             </ContextMenu>
@@ -28,7 +32,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <TextBlock  Grid.Row="0" Text="Pick List" Foreground="White" FontSize="20" Margin="10 5 10 5"/>
-            <DataGrid x:Name="PickListGrid" Grid.Column="2" Grid.Row="1" ItemsSource="{Binding project.PickList, Mode=TwoWay}" SelectedItem="{Binding machine.SelectedPickListPart, Mode=TwoWay}" GridLinesVisibility="Vertical" AutoGenerateColumns="False" SelectionMode="Extended" IsReadOnly="True" SelectionUnit="FullRow" ColumnWidth="Auto">
+            <DataGrid x:Name="PickListGrid" Grid.Column="2" Grid.Row="1" ItemsSource="{Binding project.PickList, Mode=TwoWay}" SelectedItem="{Binding machine.SelectedPickListPart, Mode=TwoWay}" SelectionChanged="PickListGrid_SelectionChanged" GridLinesVisibility="Vertical" AutoGenerateColumns="False" SelectionMode="Extended" IsReadOnly="True" SelectionUnit="FullRow" ColumnWidth="Auto">
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Setter Property="ContextMenu" Value="{StaticResource PickListPartContextMenu}" />

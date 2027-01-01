@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows.Input;
 using System.Diagnostics;
 using Picky8.Models;
+using Picky8.Utilities;
 using System.Xaml.Schema;
 
 namespace Picky8
@@ -54,6 +55,7 @@ namespace Picky8
         private void SetAsPCBOrigin()
         {
             Debug.WriteLine("Set As PCB Origin");
+            project.Board.ClearAlignment();
             project.Board.Origin = new Position3D(machine.Current.X, machine.Current.Y);
         }
 
@@ -71,16 +73,19 @@ namespace Picky8
                 return;
             }
 
-            Debug.WriteLine("Verify placements: moving camera over each place location.");
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            foreach (PartModel part in project.PickList)
-            {
-                Position3D camera = part.GetPlaceCameraPosition();
-                machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.Delay(800));
-            }
+            PlacementTour.Start(project.PickList, "Verify placements");
+        }
+
+        public ICommand StopPlacementTourCommand { get { return new RelayCommand(StopPlacementTour); } }
+        private void StopPlacementTour()
+        {
+            PlacementTour.Stop();
+        }
+
+        public ICommand ClearBoardAlignmentCommand { get { return new RelayCommand(ClearBoardAlignment); } }
+        private void ClearBoardAlignment()
+        {
+            project.Board.ClearAlignment();
         }
 
         public ICommand OnBoardPlayPauseCommand { get { return new RelayCommand(OnBoardPlayPause); } }

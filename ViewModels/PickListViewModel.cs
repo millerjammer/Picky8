@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Picky8.Models;
+using Picky8.Utilities;
 using System.Windows.Input;
 using Picky8.Dialogs;
 using System.Windows;
@@ -21,6 +22,7 @@ namespace Picky8.ViewModels
     {
         public ProjectModel project { get; set; }
         public MachineModel machine { get; set; }
+        public List<PartModel> SelectedParts { get; } = new List<PartModel>();
 
         public PickListViewModel() {
 
@@ -80,11 +82,58 @@ namespace Picky8.ViewModels
         public ICommand AlignPlacementCommand => new RelayCommand(AlignPlacement);
         public void AlignPlacement(object part)
         {
-            if (project != null && part is PartModel partToPlace)
+            List<PartModel> parts = GetParts(part);
+            if (parts.Count == 0)
+                parts = SelectedParts.ToList();
+            if (parts.Count == 0)
+                return;
+
+            if (parts.Count == 1)
             {
-                Position3D camera = partToPlace.GetPlaceCameraPosition();
+                if (!machine.IsHomed)
+                {
+                    Debug.WriteLine("Align placement blocked: machine is not homed.");
+                    return;
+                }
+                Position3D camera = parts[0].GetPlaceCameraPosition();
+                machine.SelectedPickListPart = parts[0];
                 machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
+                return;
             }
+
+            PlacementTour.Start(parts, "Align placement");
+        }
+
+        public ICommand CaptureAlignmentPointCommand => new RelayCommand(CaptureAlignmentPoint);
+        public void CaptureAlignmentPoint(object part)
+        {
+            PartModel? selected = GetParts(part).FirstOrDefault() ?? SelectedParts.FirstOrDefault() ?? machine.SelectedPickListPart;
+            if (selected == null)
+                return;
+
+            project.Board.CaptureAlignmentPoint(selected, machine.Current.X, machine.Current.Y);
+        }
+
+        public ICommand StopPlacementTourCommand => new RelayCommand(StopPlacementTour);
+        public void StopPlacementTour(object parameter)
+        {
+            PlacementTour.Stop();
+        }
+
+        private static List<PartModel> GetParts(object parameter)
+        {
+            var parts = new List<PartModel>();
+            if (parameter is PartModel part)
+                parts.Add(part);
+            else if (parameter is System.Collections.IList items)
+            {
+                foreach (object item in items)
+                {
+                    if (item is PartModel selected)
+                        parts.Add(selected);
+                }
+            }
+            return parts;
         }
 
         public ICommand GoToPlacementCommand => new RelayCommand(GoToPlacement);

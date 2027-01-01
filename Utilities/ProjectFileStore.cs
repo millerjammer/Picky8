@@ -56,6 +56,7 @@ namespace Picky8.Utilities
             project.EnsureLoadedCollections();
             project.RepairProjectStatus();
             project.RebindPickTools();
+            project.Board?.RecomputeAlignment();
 
             string? folder = Path.GetDirectoryName(fullPath);
             if (string.IsNullOrWhiteSpace(folder))
