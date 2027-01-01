@@ -125,7 +125,7 @@ namespace Picky8
         public static int QUEUE_SERVICE_INTERVAL = 100;     //100mS
         public static int OPEN_PORT_INTERVAL = 3000;        //2 Sec
         public static string SERIAL_PORT = "COM3";
-        public static int SERIAL_BAUD = 250000;
+        public static int SERIAL_BAUD = 115200;
         public static int DEFAULT_COMMAND_TIMEOUT_MS = 8000;
         public static int MOTION_COMMAND_TIMEOUT_MS = 15000;
         public static int BLOCKING_COMMAND_TIMEOUT_MS = 30000;

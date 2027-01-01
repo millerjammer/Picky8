@@ -25,7 +25,8 @@ namespace Picky8.ViewModels
         public MachineModel Machine = MachineModel.Instance;
         public SettingsModel Settings { get; } = settings;
 
-        public ObservableCollection<string> AvailableSerialPorts { get; } = new ObservableCollection<string>();
+        public ObservableCollection<SerialPortInfo> AvailableSerialPorts { get; } = new ObservableCollection<SerialPortInfo>();
+        private bool refreshingPorts;
         public ObservableCollection<VideoDeviceInfo> AvailableCameras { get; } = new ObservableCollection<VideoDeviceInfo>();
         public ObservableCollection<int> AvailableBaudRates { get; } = new ObservableCollection<int> { 115200, 250000 };
 
@@ -36,7 +37,7 @@ namespace Picky8.ViewModels
             set
             {
                 selectedSerialPort = value;
-                if (!string.IsNullOrWhiteSpace(value))
+                if (!refreshingPorts && !string.IsNullOrWhiteSpace(value))
                     Settings.SerialPortName = DeviceEnumerator.NormalizePortName(value);
                 OnPropertyChanged(nameof(SelectedSerialPort));
             }
@@ -340,14 +341,24 @@ namespace Picky8.ViewModels
         public ICommand RefreshDevicesCommand { get { return new RelayCommand(RefreshDevices); } }
         public void RefreshDevices()
         {
-            AvailableSerialPorts.Clear();
-            foreach (string port in DeviceEnumerator.GetSerialPorts(Settings.SerialPortName))
-                AvailableSerialPorts.Add(port);
+            string savedPort = DeviceEnumerator.NormalizePortName(Settings.SerialPortName);
+            refreshingPorts = true;
+            try
+            {
+                AvailableSerialPorts.Clear();
+                foreach (SerialPortInfo port in DeviceEnumerator.GetSerialPorts(savedPort))
+                    AvailableSerialPorts.Add(port);
 
-            if (AvailableSerialPorts.Contains(Settings.SerialPortName))
-                SelectedSerialPort = Settings.SerialPortName;
-            else if (AvailableSerialPorts.Count > 0)
-                SelectedSerialPort = AvailableSerialPorts[0];
+                SelectedSerialPort = savedPort;
+                Settings.SerialPortName = savedPort;
+            }
+            finally
+            {
+                refreshingPorts = false;
+            }
+
+            if (!DeviceEnumerator.PortIsPresent(savedPort))
+                DeviceStatus = DeviceEnumerator.DescribeMissingPort(savedPort);
 
             List<VideoDeviceInfo> cameras = DeviceEnumerator.GetVideoDevices();
             AvailableCameras.Clear();
@@ -356,7 +367,8 @@ namespace Picky8.ViewModels
 
             SelectedDownCamera = EnsureCameraChoice(Settings.DownCameraPath, Settings.DownCameraName, Settings.DownCameraIndex);
             SelectedUpCamera = EnsureCameraChoice(Settings.UpCameraPath, Settings.UpCameraName, Settings.UpCameraIndex);
-            DeviceStatus = string.Format("Found {0} COM port(s) and {1} camera(s).", AvailableSerialPorts.Count, cameras.Count);
+            if (DeviceEnumerator.PortIsPresent(savedPort))
+                DeviceStatus = string.Format("Found {0} COM port(s) and {1} camera(s). Selected {2}.", AvailableSerialPorts.Count, cameras.Count, savedPort);
         }
 
         private VideoDeviceInfo? EnsureCameraChoice(string path, string name, int index)

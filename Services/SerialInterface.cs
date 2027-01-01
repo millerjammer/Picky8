@@ -153,6 +153,8 @@ namespace Picky8
 
             string portName = GetConfiguredPortName();
             int requestedBaud = GetConfiguredBaudRate();
+            if (!TryResolveMarlinPort(portName, requestedBaud, out portName))
+                return false;
             ComPortName = portName;
 
             string error;
@@ -165,7 +167,7 @@ namespace Picky8
                     openedBaud = 115200;
                     if (machine.Settings != null)
                         machine.Settings.SerialBaudRate = 115200;
-                    Debug.WriteLine(string.Format("{0} rejected {1} baud. Opened at 115200 instead.", portName, requestedBaud));
+                    Debug.WriteLine(string.Format("{0} did not open at {1} baud. Opened at 115200 instead.", portName, requestedBaud));
                 }
                 else
                 {
@@ -185,7 +187,7 @@ namespace Picky8
                 awaitingKeepaliveOk = false;
                 machine.IsHomed = false;
                 if (openedBaud != requestedBaud)
-                    ComPortStatus = string.Format("Connected: {0} @ {1} (driver rejected {2})", portName, openedBaud, requestedBaud);
+                    ComPortStatus = string.Format("Connected: {0} @ {1} after {2} did not open", portName, openedBaud, requestedBaud);
                 else
                     ComPortStatus = string.Format("Connected: {0} @ {1}", portName, openedBaud);
                 Debug.WriteLine(ComPortStatus + " " + System.Environment.CurrentDirectory);
@@ -292,10 +294,69 @@ namespace Picky8
             if (now - msg.start_time <= msg.timeout)
                 return;
 
-            Debug.WriteLine("Timeout waiting for ok: " + msg.cmdString);
+            if (machine.RxMessageCount == 0)
+                Debug.WriteLine(string.Format("No response from {0} - is this the Picky board? Timeout waiting for ok: {1}", ComPortName, msg.cmdString));
+            else
+                Debug.WriteLine("Timeout waiting for ok: " + msg.cmdString);
+            if (machine.RxMessageCount == 0)
+                ComPortStatus = string.Format("No response from {0} - is this the Picky board?", ComPortName);
             msg.state = MachineMessage.MessageState.Timeout;
             machine.isMachinePaused = true;
             machine.IsHomed = false;
+        }
+
+        private bool TryResolveMarlinPort(string savedPort, int baudRate, out string portName)
+        {
+            portName = savedPort;
+            bool savedPresent = DeviceEnumerator.PortIsPresent(savedPort);
+            string? marlinPort = DeviceEnumerator.FindMarlinPort(savedPresent ? savedPort : null, baudRate);
+
+            if (!string.IsNullOrWhiteSpace(marlinPort))
+            {
+                if (!string.Equals(marlinPort, savedPort, StringComparison.OrdinalIgnoreCase))
+                {
+                    string message = string.Format("Saved port {0} did not identify as Marlin. Using {1}, which answered M115.", savedPort, marlinPort);
+                    Debug.WriteLine(message);
+                    ComPortStatus = message;
+                    PersistSerialPort(marlinPort);
+                }
+                portName = marlinPort;
+                return true;
+            }
+
+            if (!savedPresent)
+            {
+                string missing = DeviceEnumerator.DescribeMissingPort(savedPort);
+                Debug.WriteLine(missing);
+                ComPortStatus = missing;
+                return false;
+            }
+
+            Debug.WriteLine(string.Format("No Marlin reply on {0}. Opening the saved port anyway.", savedPort));
+            return true;
+        }
+
+        private void PersistSerialPort(string portName)
+        {
+            if (machine.Settings == null)
+                return;
+
+            machine.Settings.SerialPortName = portName;
+            try
+            {
+                string appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+                System.IO.Directory.CreateDirectory(appDataPath);
+                string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
+                System.IO.File.WriteAllText(filename, Newtonsoft.Json.JsonConvert.SerializeObject(machine.Settings, new Newtonsoft.Json.JsonSerializerSettings
+                {
+                    Formatting = Newtonsoft.Json.Formatting.Indented,
+                    ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
+                }));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Could not save detected Marlin port: " + ex.Message);
+            }
         }
 
         private void MaybeSendStepperKeepalive()
