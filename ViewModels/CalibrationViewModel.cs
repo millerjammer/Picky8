@@ -1,8 +1,14 @@
 ﻿using MS.WindowsAPICodePack.Internal;
+using Newtonsoft.Json;
 using OpenCvSharp;
+using Picky8.Dialogs;
+using Picky8.Models;
+using Picky8.Utilities;
+using Picky8.ViewModels;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -22,6 +28,162 @@ namespace Picky8
         public CalibrationViewModel()
         {
             machine = MachineModel.Instance;
+            machine.Cal.RefreshStepStatus();
+        }
+
+        public ICommand RunZRepeatCommand { get { return new RelayCommand(() => CalibrationSteps.QueueZRepeat()); } }
+        public ICommand SaveZRepeatCommand { get { return new RelayCommand(() => SaveStep("z")); } }
+        public ICommand RunXyStepsCommand { get { return new RelayCommand(() => machine.Cal.Target.CalibrateMMPerStep()); } }
+        public ICommand SaveXyStepsCommand { get { return new RelayCommand(() => SaveStep("xy")); } }
+        public ICommand RunSheetScaleCommand { get { return new RelayCommand(() => CalibrationSteps.QueueSheetScale()); } }
+        public ICommand SaveSheetScaleCommand { get { return new RelayCommand(() => SaveStep("scale")); } }
+        public ICommand RunRunoutCommand { get { return new RelayCommand(() => CalibrationSteps.QueueRunout()); } }
+        public ICommand SaveRunoutCommand { get { return new RelayCommand(() => SaveStep("runout")); } }
+        public ICommand RunCamToolCommand { get { return new RelayCommand(() => CalibrationSteps.QueueCamToTool()); } }
+        public ICommand SaveCamToolCommand { get { return new RelayCommand(() => SaveStep("camtool")); } }
+        public ICommand RunVerifyCommand { get { return new RelayCommand(() => CalibrationSteps.QueueVerify()); } }
+        public ICommand SaveVerifyCommand { get { return new RelayCommand(() => SaveStep("verify")); } }
+        public ICommand StopCalibrationCommand { get { return new RelayCommand(() => CalibrationTour.Stop()); } }
+
+        private void SaveStep(string step)
+        {
+            CalibrationModel cal = machine.Cal;
+            string body;
+            if (step == "z")
+            {
+                if (!cal.PendingZReady) { ShowNote("Nothing to save", "Run Z probe repeatability first."); return; }
+                body = cal.PendingZResult;
+            }
+            else if (step == "xy")
+            {
+                if (cal.CalculatedStepsPerUnitX <= 0) { ShowNote("Nothing to save", "Run XY steps calibration first."); return; }
+                body = string.Format("Save XY steps result X {0:F3} Y {1:F3}? EEPROM is written only from the Apply dialog.", cal.CalculatedStepsPerUnitX, cal.CalculatedStepsPerUnitY);
+            }
+            else if (step == "scale")
+            {
+                if (!cal.PendingScaleReady) { ShowNote("Nothing to save", "Run up-camera scale at the sheet first."); return; }
+                body = cal.PendingScaleResult;
+            }
+            else if (step == "runout")
+            {
+                if (!cal.PendingRunoutReady) { ShowNote("Nothing to save", "Run tool runout first."); return; }
+                body = cal.PendingRunoutResult;
+            }
+            else if (step == "camtool")
+            {
+                if (!cal.PendingCamToolReady) { ShowNote("Nothing to save", "Run camera-to-tool first."); return; }
+                body = cal.PendingCamToolResult;
+            }
+            else
+            {
+                if (!cal.PendingVerifyReady) { ShowNote("Nothing to save", "Run verify first."); return; }
+                body = cal.PendingVerifyResult;
+            }
+
+            var dialog = new ConfirmationDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                Title = "Save calibration",
+                BodyMessage = body + "\n\nSave this result?",
+                Button1Text = "Save",
+                Button1Command = new RelayCommand(() =>
+                {
+                    ApplySave(step);
+                    dialog.Close();
+                }),
+                Button2Text = "Cancel",
+                Button2Command = new RelayCommand(() => dialog.Close())
+            };
+            dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            dialog.Show();
+        }
+
+        private void ApplySave(string step)
+        {
+            CalibrationModel cal = machine.Cal;
+            string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            PickToolModel tool = machine.AttachedTool ?? machine.SelectedPickTool ?? cal.PendingRunoutTool;
+            if (step == "z")
+            {
+                cal.ZProbeMean = cal.PendingZMean;
+                cal.ZProbeSpread = cal.PendingZSpread;
+                cal.ZProbeResult = cal.PendingZResult;
+                cal.ZProbeSavedAt = now;
+                cal.Target.UpperPad.Z = cal.PendingZMean;
+            }
+            else if (step == "xy")
+            {
+                cal.XyStepsResult = string.Format("X {0:F3} Y {1:F3} steps/mm", cal.CalculatedStepsPerUnitX, cal.CalculatedStepsPerUnitY);
+                cal.XyStepsSavedAt = now;
+            }
+            else if (step == "scale")
+            {
+                cal.MMPerPixUpCam.X = cal.PendingScaleX;
+                cal.MMPerPixUpCam.Y = cal.PendingScaleY;
+                cal.UpCamRotationDeg = cal.PendingScaleRotation;
+                cal.UpCamRotationSaved = true;
+                cal.UpCamScaleResult = cal.PendingScaleResult;
+                cal.UpCamScaleSavedAt = now;
+            }
+            else if (step == "runout" && tool != null)
+            {
+                tool.RunoutCenterX = cal.PendingRunoutCenterX;
+                tool.RunoutCenterY = cal.PendingRunoutCenterY;
+                tool.RunoutRadiusPx = cal.PendingRunoutRadius;
+                tool.RunoutPhaseDeg = cal.PendingRunoutPhase;
+                tool.RunoutResult = cal.PendingRunoutResult;
+                tool.RunoutSaved = true;
+                tool.RunoutSavedAt = now;
+                cal.RunoutResult = cal.PendingRunoutResult;
+                cal.RunoutSavedAt = now;
+            }
+            else if (step == "camtool" && tool != null)
+            {
+                tool.CamToToolX = cal.PendingCamToolX;
+                tool.CamToToolY = cal.PendingCamToolY;
+                tool.CamToToolResult = cal.PendingCamToolResult;
+                tool.CamToToolSaved = true;
+                tool.CamToToolSavedAt = now;
+                cal.CamToolResult = cal.PendingCamToolResult;
+                cal.CamToolSavedAt = now;
+            }
+            else if (step == "verify")
+            {
+                cal.VerifyResult = cal.PendingVerifyResult;
+                cal.VerifySavedAt = now;
+            }
+
+            WriteCalibrationFile();
+            cal.RefreshStepStatus();
+        }
+
+        private static void WriteCalibrationFile()
+        {
+            MachineModel machine = MachineModel.Instance;
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            Directory.CreateDirectory(appDataPath);
+            string filename = Path.Combine(appDataPath, Constants.CALIBRATION_FILE_NAME);
+            File.WriteAllText(filename, JsonConvert.SerializeObject(machine.Cal, new JsonSerializerSettings
+            {
+                Formatting = Formatting.Indented,
+                ReferenceLoopHandling = ReferenceLoopHandling.Ignore
+            }));
+        }
+
+        private static void ShowNote(string title, string body)
+        {
+            var dialog = new ConfirmationDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                Title = title,
+                BodyMessage = body,
+                Button1Text = "OK",
+                Button1Command = new RelayCommand(() => dialog.Close())
+            };
+            dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            dialog.Show();
         }
 
         /*-----------------*/
