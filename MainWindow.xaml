@@ -48,7 +48,7 @@
             </Border>
         
             <!-- Content -->
-            <TextBlock Text="Picky Picker v8.01" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
+            <TextBlock x:Name="AppTitleText" Foreground="#AAAAAA" VerticalAlignment="Center" Margin="15 0 0 0" HorizontalAlignment="Left" FontSize="13"/>
         </Grid>
 
         <!-- TabView Added Below Title Bar -->

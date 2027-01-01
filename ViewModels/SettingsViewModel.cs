@@ -37,7 +37,7 @@ namespace Picky8.ViewModels
             {
                 selectedSerialPort = value;
                 if (!string.IsNullOrWhiteSpace(value))
-                    Settings.SerialPortName = value;
+                    Settings.SerialPortName = DeviceEnumerator.NormalizePortName(value);
                 OnPropertyChanged(nameof(SelectedSerialPort));
             }
         }
@@ -381,7 +381,7 @@ namespace Picky8.ViewModels
             try
             {
                 if (!string.IsNullOrWhiteSpace(SelectedSerialPort))
-                    Settings.SerialPortName = SelectedSerialPort;
+                    Settings.SerialPortName = DeviceEnumerator.NormalizePortName(SelectedSerialPort);
                 WriteSettingsFile();
                 Machine.ApplyDeviceSettings();
                 DeviceStatus = string.Format("Applied {0} @ {1}. Cameras reopened. Home the machine before moving.", Settings.SerialPortName, Settings.SerialBaudRate);

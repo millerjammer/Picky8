@@ -173,8 +173,7 @@ namespace Picky8
                 SetDefaultAreas();
             if (SerialBaudRate <= 0)
                 SerialBaudRate = Constants.SERIAL_BAUD;
-            if (string.IsNullOrWhiteSpace(SerialPortName))
-                SerialPortName = Constants.SERIAL_PORT;
+            SerialPortName = DeviceEnumerator.NormalizePortName(SerialPortName);
             if (DownCameraIndex < 0)
                 DownCameraIndex = Constants.DOWN_CAMERA_INDEX;
             if (UpCameraIndex < 0)

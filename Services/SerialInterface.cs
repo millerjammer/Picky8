@@ -47,9 +47,6 @@ namespace Picky8
             ComPortName = GetConfiguredPortName();
             serialPort.PortName = ComPortName;
             serialPort.BaudRate = GetConfiguredBaudRate();
-            /* The following is critial! Or no RX for you */
-            serialPort.RtsEnable = true;
-            serialPort.DtrEnable = true;
             serialPort.PinChanged += SerialPort_PinChanged;
 
             /* Start a Timer to Handle Message Queue */
@@ -77,8 +74,48 @@ namespace Picky8
 
         private string GetConfiguredPortName()
         {
-            string port = machine?.Settings?.SerialPortName;
-            return string.IsNullOrWhiteSpace(port) ? Constants.SERIAL_PORT : port;
+            return DeviceEnumerator.NormalizePortName(machine?.Settings?.SerialPortName);
+        }
+
+        private bool TryOpenPort(string portName, int baudRate, out string error)
+        {
+            error = "";
+            try
+            {
+                if (serialPort.IsOpen)
+                    serialPort.Close();
+
+                serialPort.PortName = portName;
+                serialPort.BaudRate = baudRate;
+                Debug.WriteLine(string.Format("Opening serial port {0} at {1} baud.", portName, baudRate));
+                serialPort.Open();
+
+                /* DTR/RTS must be enabled after open or the board sends no RX. */
+                serialPort.DtrEnable = true;
+                serialPort.RtsEnable = true;
+                return serialPort.IsOpen;
+            }
+            catch (Exception exc)
+            {
+                error = exc.Message;
+                Debug.WriteLine(string.Format("Couldn't open {0} at {1} baud: {2}", portName, baudRate, exc.Message));
+                try
+                {
+                    if (serialPort.IsOpen)
+                        serialPort.Close();
+                }
+                catch (Exception closeExc)
+                {
+                    Debug.WriteLine("Serial close after failed open: " + closeExc.Message);
+                }
+                return false;
+            }
+        }
+
+        private static bool IsDriverParameterError(string error)
+        {
+            return !string.IsNullOrWhiteSpace(error) &&
+                   error.IndexOf("parameter is incorrect", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void RequestReconnect()
@@ -100,10 +137,8 @@ namespace Picky8
             }
 
             ComPortName = GetConfiguredPortName();
-            serialPort.PortName = ComPortName;
-            serialPort.BaudRate = GetConfiguredBaudRate();
             machine.IsHomed = false;
-            ComPortStatus = string.Format("Reconnecting: {0}", ComPortName);
+            ComPortStatus = string.Format("Reconnecting: {0} @ {1}", ComPortName, GetConfiguredBaudRate());
 
             if (StartSerialPortCommunication())
                 msgTimer.Interval = Constants.QUEUE_SERVICE_INTERVAL;
@@ -113,19 +148,33 @@ namespace Picky8
 
         private bool StartSerialPortCommunication()
         {
-            try
+            if (serialPort.IsOpen)
+                return true;
+
+            string portName = GetConfiguredPortName();
+            int requestedBaud = GetConfiguredBaudRate();
+            ComPortName = portName;
+
+            string error;
+            int openedBaud = requestedBaud;
+            if (!TryOpenPort(portName, requestedBaud, out error))
             {
-                ComPortName = GetConfiguredPortName();
-                serialPort.PortName = ComPortName;
-                serialPort.BaudRate = GetConfiguredBaudRate();
-                serialPort.Open();
+                if (requestedBaud != 115200 && IsDriverParameterError(error) &&
+                    TryOpenPort(portName, 115200, out error))
+                {
+                    openedBaud = 115200;
+                    if (machine.Settings != null)
+                        machine.Settings.SerialBaudRate = 115200;
+                    Debug.WriteLine(string.Format("{0} rejected {1} baud. Opened at 115200 instead.", portName, requestedBaud));
+                }
+                else
+                {
+                    ComPortStatus = string.Format("Couldn't open {0} at {1} baud: {2}", portName, requestedBaud, error);
+                    Debug.WriteLine(ComPortStatus);
+                    return false;
+                }
             }
-            catch (Exception exc)
-            {
-                ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
-                Debug.WriteLine("Couldn't Open Port:" + exc.Message);
-                return false;
-            }
+
             if (serialPort.IsOpen)
             {
                 serialPort.DiscardInBuffer();
@@ -135,8 +184,11 @@ namespace Picky8
                 Array.Clear(serial_buffer, 0, serial_buffer.Length);
                 awaitingKeepaliveOk = false;
                 machine.IsHomed = false;
-                ComPortStatus = string.Format("Connected: {0}", ComPortName);
-                Debug.WriteLine("machine Serial Port Opened. " + System.Environment.CurrentDirectory);
+                if (openedBaud != requestedBaud)
+                    ComPortStatus = string.Format("Connected: {0} @ {1} (driver rejected {2})", portName, openedBaud, requestedBaud);
+                else
+                    ComPortStatus = string.Format("Connected: {0} @ {1}", portName, openedBaud);
+                Debug.WriteLine(ComPortStatus + " " + System.Environment.CurrentDirectory);
             }
 
             /* Initial Command Queue */
