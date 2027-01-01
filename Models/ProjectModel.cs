@@ -251,9 +251,12 @@ namespace Picky8.Models
                             part.Comment = lines[i].Substring(startIndex[1], lines[i].IndexOf(' ', startIndex[1]) - startIndex[1]);
                         part.Layer = lines[i].Substring(startIndex[2], lines[i].IndexOf(' ', startIndex[2]) - startIndex[2]);
                         part.Footprint = lines[i].Substring(startIndex[3], lines[i].IndexOf(' ', startIndex[3]) - startIndex[3]);
-                        part.Placement.X = double.Parse(lines[i].Substring(startIndex[4], lines[i].IndexOf(' ', startIndex[4]) - startIndex[4]));
-                        part.Placement.Y = double.Parse(lines[i].Substring(startIndex[5], lines[i].IndexOf(' ', startIndex[5]) - startIndex[5]));
-                        part.Placement.Rotation = double.Parse(lines[i].Substring(startIndex[6], lines[i].IndexOf(' ', startIndex[6]) - startIndex[6]));
+                        GCodeFormat.TryParseDouble(lines[i].Substring(startIndex[4], lines[i].IndexOf(' ', startIndex[4]) - startIndex[4]), out double placeX);
+                        GCodeFormat.TryParseDouble(lines[i].Substring(startIndex[5], lines[i].IndexOf(' ', startIndex[5]) - startIndex[5]), out double placeY);
+                        GCodeFormat.TryParseDouble(lines[i].Substring(startIndex[6], lines[i].IndexOf(' ', startIndex[6]) - startIndex[6]), out double placeRot);
+                        part.Placement.X = placeX;
+                        part.Placement.Y = placeY;
+                        part.Placement.Rotation = placeRot;
                         part.Description = lines[i].Substring(startIndex[7] + 1, lines[i].IndexOf('\"', startIndex[7] + 1) - startIndex[7] - 1);
 
                         Debug.WriteLine("Part: " + part.Description);

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using Newtonsoft.Json;
 using Picky8.Dialogs;
+using Picky8;
 using Picky8.Models;
 using System;
 using System.Collections.Generic;
@@ -158,7 +159,8 @@ namespace Picky8.ViewModels
                 if (SelectedArea.ImageSettings == null)
                     SelectedArea.ImageSettings = new CameraSettings();
                 Machine.downCamera.Settings = SelectedArea.ImageSettings.Clone();
-                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
+                Position3D previewOffset = Machine.Cal.GetCameraToHeadOffset();
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X + previewOffset.X, SelectedArea.Center.Y + previewOffset.Y, 0, 0, 0));
                 Machine.Messages.Add(GCommand.G_FinishMoves());
                 Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             }
@@ -175,15 +177,18 @@ namespace Picky8.ViewModels
         {
             // offset if no head because the 'head' then is big
             double y_offset = Machine.AttachedTool == null ? Constants.HEAD_RADIUS_MM : 0;
+            Position3D headOffset = Machine.AttachedTool != null
+                ? Machine.AttachedTool.GetToolTipOffsetAtR(Machine.CurrentA)
+                : Machine.Cal.GetCameraToHeadOffset();
             if (SelectedArea.Name == Constants.AREA_UPPER_CAL_NAME)
                 Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Bounds.X, SelectedArea.Bounds.Y, 0, 0, 0));
             else if (SelectedArea.Name == Constants.AREA_DECK_PAD_NAME)
-                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X, SelectedArea.Center.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM + y_offset, 0, 0, 0));
+                Machine.Messages.Add(GCommand.G_SetPosition(SelectedArea.Center.X + headOffset.X, SelectedArea.Center.Y + headOffset.Y + y_offset, 0, 0, 0));
             else
-                Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM, 0, 0, 0));
+                Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X + headOffset.X, Machine.Current.Y + headOffset.Y, 0, 0, 0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            Machine.Messages.Add(GCommand.GetZProbe(SelectedArea.Center));
+            GCommand.QueueCaptureZProbe(SelectedArea.Center);
             Machine.Messages.Add(GCommand.G_SetZPosition(0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_SetPosition(Machine.Current.X, Machine.Current.Y, 0, 0, 0));

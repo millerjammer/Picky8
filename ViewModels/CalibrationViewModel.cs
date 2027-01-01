@@ -243,15 +243,13 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.Delay(500));
-            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.Target.UpperPad));
+            GCommand.QueueCaptureZProbe(machine.Cal.Target.UpperPad);
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             // Lower
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.LowerPad.X, machine.Cal.Target.LowerPad.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.Delay(500));
-            machine.Messages.Add(GCommand.GetZProbe(machine.Cal.Target.LowerPad));
+            GCommand.QueueCaptureZProbe(machine.Cal.Target.LowerPad);
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             // Update
             machine.Messages.Add(GCommand.CalculateZStepsPerMM());

@@ -82,9 +82,8 @@ namespace Picky8.ViewModels
         {
             if (project != null && part is PartModel partToPlace)
             {
-                double x = project.Board.Origin.X + (partToPlace.Placement.X * Constants.MIL_TO_MM);
-                double y = project.Board.Origin.Y + (partToPlace.Placement.Y * Constants.MIL_TO_MM);
-                machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+                Position3D camera = partToPlace.GetPlaceCameraPosition();
+                machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
             }
         }
 

@@ -52,7 +52,7 @@ namespace Picky8.Commands
             // Apply offset in mm to downward persepective, x, y swapped!
             nxt.target.x = machine.Current.X + offset_y_mm;
             nxt.target.y = machine.Current.Y - offset_x_mm;
-            nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y));
+            nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y);
             return true;
         }
     }

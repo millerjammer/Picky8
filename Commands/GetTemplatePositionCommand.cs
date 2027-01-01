@@ -65,7 +65,7 @@ namespace Picky8
                 MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
                 nxt.target.x = target_mm.X;
                 nxt.target.y = target_mm.Y;
-                nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y));
+                nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y);
                 return true;
             }
             return false;

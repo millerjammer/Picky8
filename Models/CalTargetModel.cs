@@ -269,7 +269,7 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.G_EndstopStates());
-                machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixUpper));
+                GCommand.QueueCaptureZProbe(machine.Cal.MMPerPixUpper);
                 QueueCalTargetSearch(upperTemplateFileName, ActualLocUpper, upperSettings, machine.Cal.MMPerPixUpper, 6.0);
                 machine.Messages.Add(GCommand.CalculatePixelsPerMM(ActualLocUpper, machine.Cal.MMPerPixUpper));
             }
@@ -281,7 +281,7 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.G_EndstopStates());
-                machine.Messages.Add(GCommand.GetZProbe(machine.Cal.MMPerPixLower));
+                GCommand.QueueCaptureZProbe(machine.Cal.MMPerPixLower);
                 QueueCalTargetSearch(lowerTemplateFileName, ActualLocLower, lowerSettings, machine.Cal.MMPerPixLower, 5);
                 machine.Messages.Add(GCommand.CalculatePixelsPerMM(ActualLocLower, machine.Cal.MMPerPixLower));
             }

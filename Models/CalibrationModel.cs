@@ -85,6 +85,27 @@ namespace Picky8
             set { stepsPerUnitZ = value; OnPropertyChanged(nameof(StepsPerUnitZ)); }
         }
 
+        private double stepsPerUnitA;
+        public double StepsPerUnitA
+        {
+            get { return stepsPerUnitA; }
+            set { stepsPerUnitA = value; OnPropertyChanged(nameof(StepsPerUnitA)); }
+        }
+
+        public Position3D GetCameraToHeadOffset()
+        {
+            /*--------------------------------------------------------------
+             * Camera-to-head XY used for tool attach/return and probing.
+             * Prefer the calibrated CamToTarget / ToolToTarget pair.
+             * Fall back to the mechanical constants when that pair is unset.
+             * ------------------------------------------------------------*/
+            double x = ToolToTarget.X - CamToTarget.X;
+            double y = ToolToTarget.Y - CamToTarget.Y;
+            if (Math.Abs(x) < 0.001 && Math.Abs(y) < 0.001)
+                return new Position3D(Constants.CAMERA_TO_HEAD_OFFSET_X_MM, Constants.CAMERA_TO_HEAD_OFFSET_Y_MM);
+            return new Position3D(x, y);
+        }
+
         private double calculatedStepsPerUnitX;
         public double CalculatedStepsPerUnitX
         {
