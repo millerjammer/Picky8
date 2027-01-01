@@ -192,6 +192,7 @@ namespace Picky8
                 {
                     Debug.WriteLine("Marlin probe close failed: " + ex.Message);
                 }
+                Thread.Sleep(50);
             }
         }
 
