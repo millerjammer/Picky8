@@ -187,24 +187,24 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
-            // Get Y Offset 
+            // Jog +X, touch the sheet, and record the tip image. This sample is the X scale.
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
-            machine.Messages.Add(GCommand.G_SetPosition(mm_x,0 , 0, 0, 0));
-            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_y));
-            machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            // Get X Offset
-            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
-            machine.Messages.Add(GCommand.G_SetPosition(-mm_x, -mm_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetPosition(mm_x, 0, 0, 0, 0));
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_x));
+            machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            // Return to center, jog +Y, touch the sheet, and record the tip image. This sample is the Y scale.
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
+            machine.Messages.Add(GCommand.G_SetPosition(-mm_x, mm_y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_y));
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.CalculateMMPerPix(center, mm_x, offset_x, mm_y, offset_y, machine.Cal.MMPerPixUpCam));
         }

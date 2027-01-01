@@ -344,29 +344,35 @@ namespace Picky8
 
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_GetStepsPerUnit());
-            ///FIXME: This is a hack to get the steps per unit, but it should be done in the GCommand.GetStepsPerUnit()
-            return;
             machine.Messages.Add(GCommand.SetCamera(gridSettings, machine.downCamera));
             machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
             // For the x = 0, y = 0 position
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X, GridOrigin.Y, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid00);
             machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_QueryPosition());
+            machine.Messages.Add(GCommand.CaptureMachineXY(grid00));
             // For the x = 0, y = 1 position
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X, GridOrigin.Y + GridOrigin.Height, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid01);
             machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_QueryPosition());
+            machine.Messages.Add(GCommand.CaptureMachineXY(grid01));
             //For the x = 1, y = 1 position
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X + GridOrigin.Width, GridOrigin.Y + GridOrigin.Height, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid11);
             machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Messages.Add(GCommand.G_QueryPosition());
+            machine.Messages.Add(GCommand.CaptureMachineXY(grid11));
             //For the x = 1, y = 0 position
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_SetPosition(GridOrigin.X + GridOrigin.Width, GridOrigin.Y, 0, 0, 0));
             QueueStepAlignment(5, template, search_roi, grid10);
             machine.Messages.Add(GCommand.G_FinishMoves());
-            
+            machine.Messages.Add(GCommand.G_QueryPosition());
+            machine.Messages.Add(GCommand.CaptureMachineXY(grid10));
+
             machine.Messages.Add(GCommand.CalculateMachineStepsPerMM());
         }
 
@@ -387,8 +393,8 @@ namespace Picky8
             {
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.Delay(500));
-                machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, roi, result));
-                machine.Messages.Add(GCommand.SetPositionFromPixelOffset(result, 0.85));
+                machine.Messages.Add(GCommand.FindTemplate(machine.downCamera, template, roi, result));
+                machine.Messages.Add(GCommand.SetPositionFromPixelOffset(result, 0.85, downCamera: true));
                 machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());
             }
@@ -439,11 +445,11 @@ namespace Picky8
             -------------------------------------------------------------------------------------*/
             MachineModel machine = MachineModel.Instance;
                         
-            double x_true_dist_mm = CalTargetModel.GRID_SPACING_X_MM;
+            double x_true_dist_mm = GridOrigin.Width > 1 ? GridOrigin.Width : CalTargetModel.GRID_SPACING_X_MM;
             double x_actual_mm = (grid10.X - grid00.X);
             Debug.WriteLine("X Delta - True Distance: " + x_true_dist_mm + " Delta: " + x_actual_mm + " ");
             
-            double y_true_dist_mm = CalTargetModel.GRID_SPACING_Y_MM;
+            double y_true_dist_mm = GridOrigin.Height > 1 ? GridOrigin.Height : CalTargetModel.GRID_SPACING_Y_MM;
             double y_actual_mm = (grid01.Y - grid00.Y);
             Debug.WriteLine("Y Delta - True Distance: " + y_true_dist_mm + " Delta: " + y_actual_mm + " ");
 
@@ -462,16 +468,47 @@ namespace Picky8
             Debug.WriteLine("00 " + grid00.ToString());
             Debug.WriteLine("11 " + grid11.ToString());
 
+            if (Math.Abs(x_actual_mm) < 1 || Math.Abs(y_actual_mm) < 1 || machine.Cal.StepsPerUnitX <= 0 || machine.Cal.StepsPerUnitY <= 0)
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    var failed = new ConfirmationDialog();
+                    failed.DataContext = new DialogViewModel
+                    {
+                        Title = "XY Steps Not Updated",
+                        BodyMessage = "The grid baseline was not measured. Set the grid origin and template, confirm the down camera sees the marks, and run Calibrate again.",
+                        Button1Text = "OK",
+                        Button1Command = new RelayCommand(() => failed.Close())
+                    };
+                    failed.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+                    failed.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                    failed.Show();
+                });
+                return;
+            }
+
+            double proposedX = machine.Cal.CalculatedStepsPerUnitX;
+            double proposedY = machine.Cal.CalculatedStepsPerUnitY;
             Application.Current.Dispatcher.Invoke(() =>
             {
                 var dialog = new ConfirmationDialog();
 
                 dialog.DataContext = new DialogViewModel
                 {
-                    Title = "Calibration Complete",
-                    BodyMessage = "Updated Steps/mm.  Review results, if acceptable, click 'Write to EEPROM'.",
-                    Button1Text = "OK",
-                    Button1Command = new RelayCommand(() => dialog.Close())
+                    Title = "XY Steps Measured",
+                    BodyMessage = string.Format(
+                        "Measured X {0:F3} mm over {1:F3} mm.\nMeasured Y {2:F3} mm over {3:F3} mm.\n\nProposed M92 X{4:F3} Y{5:F3}\nCurrent EEPROM X{6:F3} Y{7:F3}\n\nApply writes M92 and M500.",
+                        x_actual_mm, x_true_dist_mm, y_actual_mm, y_true_dist_mm, proposedX, proposedY, machine.Cal.StepsPerUnitX, machine.Cal.StepsPerUnitY),
+                    Button1Text = "Apply",
+                    Button1Command = new RelayCommand(() =>
+                    {
+                        machine.Messages.Add(GCommand.G_SetStepsPerUnit(proposedX, proposedY, machine.Cal.StepsPerUnitZ));
+                        machine.Messages.Add(GCommand.G_SaveSettings());
+                        machine.Messages.Add(GCommand.G_GetStepsPerUnit());
+                        dialog.Close();
+                    }),
+                    Button2Text = "Cancel",
+                    Button2Command = new RelayCommand(() => dialog.Close())
                 };
 
                 dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);

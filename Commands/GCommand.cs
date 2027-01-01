@@ -69,9 +69,15 @@ namespace Picky8
             return cmd.GetMessage();
         }
         
-        public static MachineMessage SetPositionFromPixelOffset(Position3D position, double scale = 1.0)
+        public static MachineMessage SetPositionFromPixelOffset(Position3D position, double scale = 1.0, bool downCamera = false)
         {
-            SetPositionFromPixelOffsetCommand cmd = new SetPositionFromPixelOffsetCommand(position, scale);
+            SetPositionFromPixelOffsetCommand cmd = new SetPositionFromPixelOffsetCommand(position, scale, downCamera);
+            return cmd.GetMessage();
+        }
+
+        public static MachineMessage CaptureMachineXY(Position3D destination)
+        {
+            CaptureMachineXYCommand cmd = new CaptureMachineXYCommand(destination);
             return cmd.GetMessage();
         }
 

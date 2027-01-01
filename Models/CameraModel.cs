@@ -356,6 +356,7 @@ namespace Picky8
 
                 foreach (var circle in circles)
                 {
+                    // Match-map coordinates are the top-left of the template. Callers add width/2 and height/2 for the center.
                     x = circle.Center.X + search_roi.X;
                     y = circle.Center.Y + search_roi.Y;
                     search_result.Add(new Position3D(x, y, 0, template.Width, template.Height));

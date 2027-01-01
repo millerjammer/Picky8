@@ -40,8 +40,20 @@ namespace Picky8
 
         public bool PostMessageCommand(MachineMessage msg)
         {
-            dest.X = x_mm / Math.Abs(center_pix.X - x_pix.X);
-            dest.Y = y_mm / Math.Abs(center_pix.Y - y_pix.Y);
+            // Use the full pixel travel. The up camera may rotate the machine axes onto either image axis.
+            double dx = center_pix.X - x_pix.X;
+            double dy = center_pix.Y - x_pix.Y;
+            double xTravel = Math.Sqrt((dx * dx) + (dy * dy));
+            dx = center_pix.X - y_pix.X;
+            dy = center_pix.Y - y_pix.Y;
+            double yTravel = Math.Sqrt((dx * dx) + (dy * dy));
+            if (xTravel < 1 || yTravel < 1)
+            {
+                Debug.WriteLine("MM/pix calibration failed: pixel travel too small.");
+                return true;
+            }
+            dest.X = Math.Abs(x_mm) / xTravel;
+            dest.Y = Math.Abs(y_mm) / yTravel;
             Debug.WriteLine("x: " + dest.X + " mm/pix " + center_pix.ToString() + " " + x_pix.ToString());
             Debug.WriteLine("y: " + dest.Y + " mm/pix " + center_pix.ToString() + " " + y_pix.ToString());
             return true;
