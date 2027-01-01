@@ -21,12 +21,14 @@ namespace Picky8.Commands
         public CameraModel cameraToUse;
         public MachineMessage msg;
         public Position3D Position;
-        public double Scale; 
+        public double Scale;
+        public bool DownCamera;
 
-        public SetPositionFromPixelOffsetCommand(Position3D position, double scale = 1.0)
+        public SetPositionFromPixelOffsetCommand(Position3D position, double scale = 1.0, bool downCamera = false)
         {
             Position = position;
             Scale = scale;
+            DownCamera = downCamera;
         }
         
         public MachineMessage GetMessage()
@@ -45,13 +47,26 @@ namespace Picky8.Commands
         public bool PostMessageCommand(MachineMessage msg)
         {
             MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
-            // Convert pixels to mm looking up.
-            double offset_x_mm = ((Position.X - (Constants.CAMERA_FRAME_WIDTH / 2)) * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL);
-            double offset_y_mm = ((Position.Y - (Constants.CAMERA_FRAME_HEIGHT / 2)) * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL);
-            Debug.WriteLine("Pix-to-mm Offset: " + offset_x_mm + "," + offset_y_mm);
-            // Apply offset in mm to downward persepective, x, y swapped!
-            nxt.target.x = machine.Current.X + offset_y_mm;
-            nxt.target.y = machine.Current.Y - offset_x_mm;
+            double pixelX = Position.X - (Constants.CAMERA_FRAME_WIDTH / 2.0);
+            double pixelY = Position.Y - (Constants.CAMERA_FRAME_HEIGHT / 2.0);
+            if (DownCamera)
+            {
+                var scale = machine.Cal.GetScaleMMPerPixAtZ(machine.Current.Z);
+                double scaleX = scale.xScale > 0 ? scale.xScale : Constants.DEFAULT_MM_PER_PIXEL;
+                double scaleY = scale.yScale > 0 ? scale.yScale : Constants.DEFAULT_MM_PER_PIXEL;
+                // Down camera: image +X is machine -X, image +Y is machine +Y.
+                nxt.target.x = machine.Current.X - (pixelX * Scale * scaleX);
+                nxt.target.y = machine.Current.Y + (pixelY * Scale * scaleY);
+            }
+            else
+            {
+                double offset_x_mm = pixelX * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL;
+                double offset_y_mm = pixelY * Scale * Constants.DEFAULT_UPCAM_MM_PER_PIXEL;
+                Debug.WriteLine("Pix-to-mm Offset: " + offset_x_mm + "," + offset_y_mm);
+                // Up camera looks at the underside of the sheet, so X and Y are swapped.
+                nxt.target.x = machine.Current.X + offset_y_mm;
+                nxt.target.y = machine.Current.Y - offset_x_mm;
+            }
             nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y);
             return true;
         }

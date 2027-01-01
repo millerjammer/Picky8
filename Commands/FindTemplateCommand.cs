@@ -23,6 +23,7 @@ namespace Picky8
         public Mat template;
         private ToolsTabViewModel? toolsTabVM;
         OpenCvSharp.Rect roi;
+        private int misses;
        
 
         public FindTemplateCommand(CameraModel cam, Mat _template, OpenCvSharp.Rect _roi, Position3D _result, ToolsTabViewModel? _toolsTabVM = null)
@@ -54,11 +55,26 @@ namespace Picky8
             if (cameraToUse.IsTemplateSearchActive() == false)
             {
                 List<Position3D> matches = cameraToUse.GetTemplateMatches();
-                
-                result.X = matches.ElementAt(0).X + (template.Width / 2);
-                result.Y = matches.ElementAt(0).Y + (template.Height / 2);
+                if (matches == null || matches.Count == 0)
+                {
+                    misses++;
+                    if (misses < 8)
+                    {
+                        cameraToUse.RequestTemplateSearch(template, roi);
+                        return false;
+                    }
+                    Debug.WriteLine("FindTemplate: no match after retries.");
+                    result.Quality = 0;
+                    return true;
+                }
+
+                // MatchTemplate reports the top-left of the template. Add half the template to get the center.
+                result.X = matches.ElementAt(0).X + (template.Width / 2.0);
+                result.Y = matches.ElementAt(0).Y + (template.Height / 2.0);
                 result.Z = matches.ElementAt(0).Z;
-                Cv2.DrawMarker(machine.upCamera.ColorImage, new OpenCvSharp.Point(result.X, result.Y), Scalar.Black, OpenCvSharp.MarkerTypes.Diamond, 50, 1);
+                result.Quality = 1;
+                if (cameraToUse.ColorImage != null && !cameraToUse.ColorImage.Empty())
+                    Cv2.DrawMarker(cameraToUse.ColorImage, new OpenCvSharp.Point(result.X, result.Y), Scalar.Black, OpenCvSharp.MarkerTypes.Diamond, 50, 1);
 
                 if (toolsTabVM?.IsPreviewToolTarget == true)
                 {
