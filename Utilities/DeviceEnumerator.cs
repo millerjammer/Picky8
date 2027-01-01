@@ -1,27 +1,47 @@
 using DirectShowLib;
 using System.Diagnostics;
 using System.IO.Ports;
+using System.Text.RegularExpressions;
 
 namespace Picky8
 {
     internal static class DeviceEnumerator
     {
+        public static string NormalizePortName(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+                return Constants.SERIAL_PORT;
+
+            Match match = Regex.Match(raw.Trim().Trim('\0'), @"COM\d+", RegexOptions.IgnoreCase);
+            if (match.Success)
+                return match.Value.ToUpperInvariant();
+
+            return raw.Trim().Trim('\0');
+        }
+
         public static List<string> GetSerialPorts(string? preferredPort = null)
         {
             List<string> ports = new List<string>();
             try
             {
-                ports.AddRange(SerialPort.GetPortNames().OrderBy(p => p, StringComparer.OrdinalIgnoreCase));
+                foreach (string name in SerialPort.GetPortNames())
+                {
+                    string normalized = NormalizePortName(name);
+                    if (!ports.Any(p => string.Equals(p, normalized, StringComparison.OrdinalIgnoreCase)))
+                        ports.Add(normalized);
+                }
+                ports = ports.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("Serial port enumeration failed: " + ex.Message);
             }
 
+            string preferred = NormalizePortName(preferredPort);
             if (!string.IsNullOrWhiteSpace(preferredPort) &&
-                !ports.Any(p => string.Equals(p, preferredPort, StringComparison.OrdinalIgnoreCase)))
+                !ports.Any(p => string.Equals(p, preferred, StringComparison.OrdinalIgnoreCase)))
             {
-                ports.Insert(0, preferredPort);
+                ports.Insert(0, preferred);
             }
 
             if (ports.Count == 0)

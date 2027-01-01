@@ -74,6 +74,7 @@ namespace Picky8
         {
             InitializeComponent();
             this.DataContext = this;
+            ApplyAssemblyVersionTitle();
                         
             /* Start the serial port and machine */
             machine = MachineModel.Instance;
@@ -110,6 +111,14 @@ namespace Picky8
             SelectedTab = Tabs.First();
 
         }
+        private void ApplyAssemblyVersionTitle()
+        {
+            Version? version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            string display = version == null ? "Picky8" : string.Format("Picky8 v{0}.{1}.{2}", version.Major, version.Minor, version.Build);
+            Title = display;
+            AppTitleText.Text = display;
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {

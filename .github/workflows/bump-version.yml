@@ -1,0 +1,58 @@
+name: Bump version
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: ${{ !contains(github.event.head_commit.message, '[skip version]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Skip when this push already changed Version
+        id: check
+        shell: bash
+        run: |
+          before="${{ github.event.before }}"
+          if [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff "$before" "${{ github.sha }}" -- Picky8.csproj | grep -q '^[+-].*<Version>'; then
+            echo "Version already updated in this push."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump patch version
+        if: steps.check.outputs.changed != 'true'
+        shell: bash
+        run: |
+          current=$(grep -oP '(?<=<Version>)[^<]+' Picky8.csproj | head -n 1)
+          IFS='.' read -r major minor patch <<< "$current"
+          patch=$((patch + 1))
+          next="${major}.${minor}.${patch}"
+          sed -i "s|<Version>${current}</Version>|<Version>${next}</Version>|" Picky8.csproj
+          sed -i "s|<AssemblyVersion>${current}</AssemblyVersion>|<AssemblyVersion>${next}</AssemblyVersion>|" Picky8.csproj
+          sed -i "s|<FileVersion>${current}</FileVersion>|<FileVersion>${next}</FileVersion>|" Picky8.csproj
+          sed -i "s|<InformationalVersion>${current}</InformationalVersion>|<InformationalVersion>${next}</InformationalVersion>|" Picky8.csproj
+          echo "Bumped ${current} -> ${next}"
+
+      - name: Commit bumped version
+        if: steps.check.outputs.changed != 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Picky8.csproj
+          git diff --cached --quiet && exit 0
+          git commit -m "Bump version for next release [skip version]"
+          git push
