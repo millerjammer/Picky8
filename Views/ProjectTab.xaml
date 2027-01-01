@@ -45,6 +45,12 @@
                 <TextBlock Text="Export Log" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
             </StackPanel>
         </ui:Button>
+        <ui:Button Command="{Binding ProjectOpenLogCommand}" VerticalAlignment="Stretch" Width="80" Margin="5 5 5 5">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Open Log" Style="{StaticResource ModernTextBlock}" FontSize="12"/>
+            </StackPanel>
+        </ui:Button>
 
 
     </StackPanel>

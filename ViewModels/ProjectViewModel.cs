@@ -319,6 +319,18 @@ namespace Picky8.ViewModels
             }
         }
 
+        public ICommand RenameBoardCommand => new RelayCommand(RenameBoard);
+        public void RenameBoard(object parameter)
+        {
+            project.RenameBoard();
+        }
+
+        public ICommand BrowsePickListCommand => new RelayCommand(BrowsePickList);
+        public void BrowsePickList(object parameter)
+        {
+            project.ImportPickNPlace();
+        }
+
         private void UpdateContentView()
             /*--------------------------------------
              * Called when an object is selected
