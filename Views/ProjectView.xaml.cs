@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Controls;
+using Picky8.Models;
 using Picky8.ViewModels;
 using Picky8.Views;
 using Picky8;
@@ -32,6 +33,18 @@ namespace Picky8.Views
                      
         }
                
+
+        private void ProjectStatusItem_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is not StackPanel panel || panel.DataContext is not ProjectStatusItem item)
+                return;
+
+            int index = ProjectModel.Instance.ProjectStatus.IndexOf(item);
+            if (index == 0 && Resources["BoardContextMenu"] is ContextMenu boardMenu)
+                panel.ContextMenu = boardMenu;
+            else if (index == 1 && Resources["PickListContextMenu"] is ContextMenu pickListMenu)
+                panel.ContextMenu = pickListMenu;
+        }
 
         private void TreeViewItem_Changed(object sender, RoutedPropertyChangedEventArgs<object> e)
         {  /* ----------------------------------------------

@@ -1,6 +1,9 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows;
+using Picky8.Dialogs;
 using Picky8.Utilities;
+using Picky8.ViewModels;
 
 
 namespace Picky8.Models
@@ -31,6 +34,26 @@ namespace Picky8.Models
                 
         public BoardModel()
         {
+        }
+
+        public void Rename()
+        {
+            var dialog = new EditDialog();
+            dialog.DataContext = new DialogViewModel
+            {
+                Title = "Rename Board",
+                BodyMessage = "Enter a new name for the board:",
+                InputText = Name,
+                Button1Text = "OK",
+                Button2Text = "Cancel",
+                Button1Command = new RelayCommand(() => dialog.DialogResult = true),
+                Button2Command = new RelayCommand(() => dialog.DialogResult = false),
+            };
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            if (dialog.ShowDialog() == true && dialog.DataContext is DialogViewModel vm && !string.IsNullOrWhiteSpace(vm.InputText))
+                Name = vm.InputText.Trim();
         }
 
         public StateFactory GetBoardPlacementStatus(ObservableCollection<PartModel> pickList)

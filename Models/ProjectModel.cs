@@ -215,8 +215,14 @@ namespace Picky8.Models
                 });
             }
 
+            if (ProjectStatus.Count > 0)
+                ProjectStatus.ElementAt(0).Text = $"Board: {Board.Name}";
+
             if (ProjectStatus.Count > 1 && !string.IsNullOrWhiteSpace(PickListFileName))
                 ProjectStatus.ElementAt(1).Text = $"Pick List: {PickListFileName}";
+
+            if (ProjectStatus.Count > 2)
+                ProjectStatus.ElementAt(2).Text = $"Log List: {Board.Name}";
 
             if (ProjectStatus.Count > 2)
                 ProjectStatus.ElementAt(2).State = StateFactory.CreateReady();
@@ -279,6 +285,18 @@ namespace Picky8.Models
             {
                 ProjectStatus.ElementAt(1).State = Board.GetBoardPlacementStatus(PickList);
             }
+        }
+
+        public void RenameBoard()
+        {
+            RepairProjectStatus();
+            string previous = Board.Name;
+            Board.Rename();
+            if (Board.Name == previous)
+                return;
+
+            RepairProjectStatus();
+            OnPropertyChanged(nameof(Board));
         }
 
         public void CloseProject()

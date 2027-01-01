@@ -160,6 +160,66 @@ namespace Picky8
             dialog.Show();
         }
 
+        public ICommand ProjectOpenLogCommand { get { return new RelayCommand(ProjectOpenLog); } }
+        private void ProjectOpenLog()
+        {
+            ProjectModel project = ProjectModel.Instance;
+            var dialog = new ConfirmationDialog();
+            try
+            {
+                string? target = FindProjectLogTarget(project);
+                if (target == null)
+                    throw new InvalidOperationException("There is no project log yet. Place parts with logging enabled, or export the log first.");
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = target,
+                    UseShellExecute = true
+                });
+                return;
+            }
+            catch (Exception ex)
+            {
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Couldn't Open Log",
+                    BodyMessage = ex.Message,
+                    Button1Text = "OK",
+                    Button1Command = new RelayCommand(() => dialog.Close())
+                };
+            }
+            dialog.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w.IsActive);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            dialog.Show();
+        }
+
+        private static string? FindProjectLogTarget(ProjectModel project)
+        {
+            if (string.IsNullOrWhiteSpace(project.Path) || !Directory.Exists(project.Path))
+                return null;
+
+            string logFolder = Path.Combine(project.Path, Constants.PROJECT_LOG_FOLDER_NAME);
+            string csv = Path.Combine(logFolder, "log.csv");
+            if (File.Exists(csv))
+                return csv;
+
+            if (Directory.Exists(logFolder))
+            {
+                string? exportedCsv = Directory.GetDirectories(logFolder, "Export-*")
+                    .Select(folder => Path.Combine(folder, "log.csv"))
+                    .Where(File.Exists)
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(exportedCsv))
+                    return exportedCsv;
+
+                if (Directory.EnumerateFileSystemEntries(logFolder).Any() || (project.LogList != null && project.LogList.Count > 0))
+                    return logFolder;
+            }
+
+            return null;
+        }
+
         public ICommand ProjectDeleteLogCommand { get { return new RelayCommand(ProjectDeleteLog); } }
         private void ProjectDeleteLog()
         {

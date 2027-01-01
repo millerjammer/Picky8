@@ -33,6 +33,16 @@
             <MenuItem Header="Rename" Command="{Binding Data.RenameCassetteCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Rename Cassette" />
         </ContextMenu>
 
+        <ContextMenu x:Key="BoardContextMenu">
+            <MenuItem Header="Board Options" IsEnabled="False" FontWeight="Bold"/>
+            <MenuItem Header="Rename Board..." Command="{Binding Data.RenameBoardCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Rename Board" />
+        </ContextMenu>
+
+        <ContextMenu x:Key="PickListContextMenu">
+            <MenuItem Header="Pick List Options" IsEnabled="False" FontWeight="Bold"/>
+            <MenuItem Header="Browse for Pick List..." Command="{Binding Data.BrowsePickListCommand, Source={StaticResource ProjectCommandProxy}}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.Name="Browse for Pick List" />
+        </ContextMenu>
+
         <ContextMenu x:Key="ToolContextMenu">
             <MenuItem Header="Tool Options" IsEnabled="False" FontWeight="Bold"/>
 
@@ -101,7 +111,7 @@
                         </HierarchicalDataTemplate>
 
                         <DataTemplate DataType="{x:Type local:ProjectStatusItem}" >
-                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Loaded="ProjectStatusItem_Loaded">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10"/>
                                 <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300"/>
                             </StackPanel>
