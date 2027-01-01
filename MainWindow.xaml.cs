@@ -173,16 +173,29 @@ namespace Picky8
             Close();
         }
 
+        private bool lastProjectRestoreAttempted;
+
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             var hWnd = new WindowInteropHelper(this).Handle;
             int style = GetWindowLong(hWnd, GWL_STYLE);
             SetWindowLong(hWnd, GWL_STYLE, style & ~WS_SYSMENU); // Remove Close button
 
+            if (lastProjectRestoreAttempted)
+                return;
+            lastProjectRestoreAttempted = true;
+
+            Debug.WriteLine("Startup restore: MainWindow Loaded fired.");
             if (ProjectTabViewModel.TryOpenLastProject(out string message))
+            {
                 RefreshProjectStatus();
+                Debug.WriteLine("Startup restore succeeded: " + StatusMessage);
+            }
             else if (!string.IsNullOrWhiteSpace(message))
+            {
                 StatusMessage = message;
+                Debug.WriteLine("Startup restore failed: " + message);
+            }
         }
 
         public void CloseSecondaryWindow()

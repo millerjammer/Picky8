@@ -67,7 +67,7 @@ namespace Picky8.Utilities
                 project.Name = Path.GetFileNameWithoutExtension(fullPath);
 
             RememberLastProject(fullPath);
-            Debug.WriteLine("Loaded project: " + fullPath);
+            Debug.WriteLine("Loaded project: " + fullPath + " Pick list parts: " + project.PickList.Count + " Pick list file: " + project.PickListFileName);
         }
 
         public static string Save(ProjectModel project, string? filePath = null)
@@ -98,10 +98,28 @@ namespace Picky8.Utilities
             return target;
         }
 
+        public static string LastProjectRecordPath()
+        {
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+            return Path.Combine(appDataPath, Constants.LAST_PROJECT_FILE_NAME);
+        }
+
         public static string? ReadLastProjectPath()
         {
+            string recordPath = LastProjectRecordPath();
+            Debug.WriteLine("Last project record: " + recordPath + " exists=" + File.Exists(recordPath));
+
+            if (File.Exists(recordPath))
+            {
+                string recorded = File.ReadAllText(recordPath).Trim();
+                Debug.WriteLine("Last project path read from record: " + recorded);
+                if (!string.IsNullOrWhiteSpace(recorded))
+                    return recorded;
+            }
+
             MachineModel machine = MachineModel.Instance;
             string? saved = machine.Settings?.LastProjectFile;
+            Debug.WriteLine("Last project path read from settings: " + (saved ?? "(null)"));
             if (string.IsNullOrWhiteSpace(saved))
                 return null;
             return saved.Trim();
@@ -109,21 +127,26 @@ namespace Picky8.Utilities
 
         public static void RememberLastProject(string filePath)
         {
-            MachineModel machine = MachineModel.Instance;
-            if (machine.Settings == null)
-                return;
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new InvalidOperationException("Cannot remember an empty project path.");
 
-            machine.Settings.LastProjectFile = filePath;
+            string fullPath = Path.GetFullPath(filePath.Trim());
+            MachineModel machine = MachineModel.Instance;
+            if (machine.Settings != null)
+                machine.Settings.LastProjectFile = fullPath;
+
+            string recordPath = LastProjectRecordPath();
+            Directory.CreateDirectory(Path.GetDirectoryName(recordPath)!);
+            File.WriteAllText(recordPath, fullPath);
+            Debug.WriteLine("Last project path written: " + fullPath + " -> " + recordPath);
+
             try
             {
-                string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
-                Directory.CreateDirectory(appDataPath);
-                string settingsPath = Path.Combine(appDataPath, Constants.SETTINGS_FILE_NAME);
-                File.WriteAllText(settingsPath, JsonConvert.SerializeObject(machine.Settings, SerializerSettings));
+                SettingsFile.Save(machine.Settings);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("Could not remember the last project: " + ex.Message);
+                Debug.WriteLine("Last project path was recorded, but settings.json could not be updated: " + ex.Message);
             }
         }
 

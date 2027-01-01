@@ -215,23 +215,47 @@ namespace Picky8
         public static bool TryOpenLastProject(out string message)
         {
             message = "";
-            string lastProject = ProjectFileStore.ReadLastProjectPath();
+            string? lastProject = null;
+            try
+            {
+                lastProject = ProjectFileStore.ReadLastProjectPath();
+            }
+            catch (Exception ex)
+            {
+                message = "Could not read the last project path: " + ex.Message;
+                Debug.WriteLine(message);
+                return false;
+            }
+
+            Debug.WriteLine("Startup last project path: " + (lastProject ?? "(none)"));
             if (string.IsNullOrWhiteSpace(lastProject))
             {
                 message = "No project file loaded";
+                Debug.WriteLine("Startup restore: no last project path was stored.");
+                return false;
+            }
+
+            bool exists = File.Exists(lastProject);
+            Debug.WriteLine("Startup last project exists: " + exists + " path=" + lastProject);
+            if (!exists)
+            {
+                message = "Could not open last project: " + lastProject + " (file not found)";
+                Debug.WriteLine(message);
                 return false;
             }
 
             try
             {
                 ProjectFileStore.Load(lastProject);
-                message = ProjectModel.Instance.GetStatusBarText();
+                ProjectModel project = ProjectModel.Instance;
+                message = project.GetStatusBarText();
+                Debug.WriteLine("Startup restore load result: success. Parts=" + project.PickList.Count + " PickListFileName=" + project.PickListFileName);
                 return true;
             }
             catch (Exception ex)
             {
                 message = "Could not open last project: " + lastProject + " (" + ex.Message + ")";
-                Debug.WriteLine(message);
+                Debug.WriteLine("Startup restore load result: " + ex);
                 return false;
             }
         }

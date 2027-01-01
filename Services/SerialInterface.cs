@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Timers;
 using System.Windows;
+using Picky8.Utilities;
 
 
 
@@ -453,14 +454,7 @@ namespace Picky8
             RunOnUi(() => machine.Settings.SerialPortName = portName);
             try
             {
-                string appDataPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
-                System.IO.Directory.CreateDirectory(appDataPath);
-                string filename = appDataPath + "\\" + Constants.SETTINGS_FILE_NAME;
-                System.IO.File.WriteAllText(filename, Newtonsoft.Json.JsonConvert.SerializeObject(machine.Settings, new Newtonsoft.Json.JsonSerializerSettings
-                {
-                    Formatting = Newtonsoft.Json.Formatting.Indented,
-                    ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
-                }));
+                SettingsFile.Save(machine.Settings);
             }
             catch (Exception ex)
             {
