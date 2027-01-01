@@ -8,6 +8,110 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <StackPanel Margin="20 16 20 0">
+            <DockPanel Margin="0 0 0 8">
+                <Button DockPanel.Dock="Right" Content="Stop" Width="90" Command="{Binding StopCalibrationCommand}"
+                        ToolTip="Stop the calibration moves that have not started yet."/>
+                <Label Content="Pick calibration" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"
+                       ToolTip="Run these in order. Each step touches the tool on the plastic sheet, then images the contact from below."/>
+            </DockPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="80"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.ZStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.ZStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="1. Z probe repeatability" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding machine.Cal.PendingZResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding machine.Cal.ZProbeSavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="0" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunZRepeatCommand}" ToolTip="Probe the sheet 5 times, reject outliers, and report mean and spread."/>
+                <Button Grid.Row="0" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveZRepeatCommand}" ToolTip="Save the Z mean after reviewing spread."/>
+
+                <TextBlock Grid.Row="1" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.XyStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.XyStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="2. XY steps" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding machine.Cal.XyStepsResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding machine.Cal.XyStepsSavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="1" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunXyStepsCommand}" ToolTip="Measure the grid with the down camera and propose M92 values."/>
+                <Button Grid.Row="1" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveXyStepsCommand}" ToolTip="Record that XY steps were reviewed. Apply in the result dialog writes M92 and M500."/>
+
+                <TextBlock Grid.Row="2" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.ScaleStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.ScaleStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="3. Up-camera scale" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding machine.Cal.PendingScaleResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding machine.Cal.UpCamScaleSavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="2" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunSheetScaleCommand}" ToolTip="Touch the sheet at several XY offsets and fit mm/pixel plus camera rotation."/>
+                <Button Grid.Row="2" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveSheetScaleCommand}" ToolTip="Save up-camera scale X, scale Y, and rotation."/>
+
+                <TextBlock Grid.Row="3" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.RunoutStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.RunoutStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="4. Tool runout" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding machine.Cal.PendingRunoutResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding machine.Cal.RunoutSavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="3" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunRunoutCommand}" ToolTip="Lift, rotate, and touch the sheet every 45 degrees, three times per angle."/>
+                <Button Grid.Row="3" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveRunoutCommand}" ToolTip="Save the runout circle for the selected tool."/>
+
+                <TextBlock Grid.Row="4" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.CamToolStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.CamToolStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="5. Camera to tool" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding machine.Cal.PendingCamToolResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding machine.Cal.CamToolSavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="4" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunCamToolCommand}" ToolTip="Touch the sheet, then find the same mark with the down camera."/>
+                <Button Grid.Row="4" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveCamToolCommand}" ToolTip="Save the camera-to-tool offset for the selected tool."/>
+
+                <TextBlock Grid.Row="5" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.VerifyStepColor}" VerticalAlignment="Center">
+                    <TextBlock.ToolTip>
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                            <TextBlock Text="{Binding machine.Cal.VerifyStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
+                        </ToolTip>
+                    </TextBlock.ToolTip>
+                </TextBlock>
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="6. Verify" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding machine.Cal.PendingVerifyResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding machine.Cal.VerifySavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="5" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunVerifyCommand}" ToolTip="Touch the sheet at 0, 90, and 180 degrees and compare with the saved runout."/>
+                <Button Grid.Row="5" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveVerifyCommand}" ToolTip="Save the verification result and date."/>
+            </Grid>
+        </StackPanel>
         <Grid Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -195,5 +299,6 @@
                     ToolTip="Move the tool to the up-camera origin using the stored camera-to-tool offset and touch the sheet."/>
   
             </Grid>
+      </StackPanel>
     </ScrollViewer>
 </UserControl>

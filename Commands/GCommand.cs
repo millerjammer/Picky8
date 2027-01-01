@@ -39,6 +39,36 @@ namespace Picky8
             return cmd.GetMessage();
         }
        
+        public static MachineMessage DetectSheetContact(CameraModel camera, Position3D contact, Position3D shadow)
+        {
+            return new DetectSheetContactCommand(camera, contact, shadow).GetMessage();
+        }
+
+        public static MachineMessage AppendZSample()
+        {
+            return new AppendZSampleCommand().GetMessage();
+        }
+
+        public static MachineMessage RecordScaleSample(Position3D contact)
+        {
+            return new RecordScaleSampleCommand(contact).GetMessage();
+        }
+
+        public static MachineMessage RecordRunoutSample(double angle, Position3D contact, Position3D shadow)
+        {
+            return new RecordRunoutSampleCommand(angle, contact, shadow).GetMessage();
+        }
+
+        public static MachineMessage RecordCamToolSample(string which, Position3D contact)
+        {
+            return new RecordCamToolSampleCommand(which, contact).GetMessage();
+        }
+
+        public static MachineMessage FinishCalibrationStep(string step)
+        {
+            return new FinishCalibrationStepCommand(step).GetMessage();
+        }
+
         public static MachineMessage FindTemplate(CameraModel _cam, Mat _template, OpenCvSharp.Rect _roi, Position3D _result, ToolsTabViewModel? _toolsTabVM = null)
         {
             FindTemplateCommand cmd = new FindTemplateCommand(_cam, _template, _roi, _result, _toolsTabVM);

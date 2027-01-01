@@ -114,6 +114,19 @@ namespace Picky8.Models
             set { toolCal = value; OnPropertyChanged(nameof(ToolCal)); }
         }
         
+        public bool RunoutSaved { get; set; }
+        public double RunoutCenterX { get; set; }
+        public double RunoutCenterY { get; set; }
+        public double RunoutRadiusPx { get; set; }
+        public double RunoutPhaseDeg { get; set; }
+        public string RunoutResult { get; set; }
+        public string RunoutSavedAt { get; set; }
+        public bool CamToToolSaved { get; set; }
+        public double CamToToolX { get; set; }
+        public double CamToToolY { get; set; }
+        public string CamToToolResult { get; set; }
+        public string CamToToolSavedAt { get; set; }
+
         public PickToolModel(string name)
         {
             Description = name;
@@ -218,36 +231,7 @@ namespace Picky8.Models
              * ------------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;
-            double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
-            double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            Mat template = Cv2.ImRead(ToolCal.ToolTemplateFileName, ImreadModes.Color);
-            toolCal.TipPoints = new List<Position3D>();
-            toolCal.TipPoints.Add(new Position3D { Angle = 0 });
-            toolCal.TipPoints.Add(new Position3D { Angle = 90 });
-            toolCal.TipPoints.Add(new Position3D { Angle = 180 });
-            toolCal.TipPoints.Add(new Position3D { Angle = 270 });
-
-            machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
-            machine.Messages.Add(GCommand.SetCamera(ToolCal.ImageSettings, machine.upCamera));
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y, 0, 0, 0));
-
-            // Get position at 4 points to get calibration circle and imagery
-            foreach (Position3D pos in toolCal.TipPoints)
-            {
-                machine.Messages.Add(GCommand.G_SetRotation(pos.Angle));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-                machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, ToolCal.toolROI, pos));
-                machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(false));
-                machine.Messages.Add(GCommand.G_SetZPosition(-10));
-                machine.Messages.Add(GCommand.G_SetAbsolutePositioningMode(true));
-                machine.Messages.Add(GCommand.G_FinishMoves());
-            }
-            machine.Messages.Add(GCommand.G_SetRotation(0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.SnapshotToolCalibration(this));
+            Picky8.CalibrationSteps.QueueRunout();
 
             // Get Length
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
@@ -271,34 +255,51 @@ namespace Picky8.Models
              * machine offset and the tool specific calibration.
              * --------------------------------------------------*/
             MachineModel machine = MachineModel.Instance;
-            double tipOffset_mm_x; double tipOffset_mm_y;
+            double tipPixX;
+            double tipPixY;
 
-            // Try to find a TipPoint that exactly matches the rotationDeg
-            var exactTip = ToolCal.TipPoints.FirstOrDefault(p => Math.Abs(p.Angle - rotationDeg) < 1e-6);  // use tolerance for floating point
-
-            if (exactTip != null)
+            if (RunoutSaved)
             {
-                // Use the exact point
-                tipOffset_mm_x = machine.Cal.MMPerPixUpCam.X * (exactTip.X - (Constants.CAMERA_FRAME_WIDTH / 2.0));
-                tipOffset_mm_y = machine.Cal.MMPerPixUpCam.Y * (exactTip.Y - (Constants.CAMERA_FRAME_HEIGHT / 2.0));
+                double rad = (rotationDeg + RunoutPhaseDeg) * Math.PI / 180.0;
+                tipPixX = RunoutCenterX + (RunoutRadiusPx * Math.Cos(rad));
+                tipPixY = RunoutCenterY + (RunoutRadiusPx * Math.Sin(rad));
+            }
+            else if (ToolCal?.TipPoints != null && ToolCal.TipPoints.Count > 0)
+            {
+                var exactTip = ToolCal.TipPoints.FirstOrDefault(p => Math.Abs(p.Angle - rotationDeg) < 1e-6);
+                if (exactTip != null)
+                {
+                    tipPixX = exactTip.X;
+                    tipPixY = exactTip.Y;
+                }
+                else
+                {
+                    var fit = CircleFitter.FitCircle(ToolCal.TipPoints, outlierThreshold: 5.0);
+                    ToolCal.CalCircle.X = fit.CenterX; ToolCal.CalCircle.Y = fit.CenterY; ToolCal.CalCircle.Radius = fit.Radius;
+                    (tipPixX, tipPixY) = fit.GetPointAtAngleDeg(rotationDeg);
+                }
             }
             else
             {
-                // No exact match — fall back to circle fit
-                var fit = CircleFitter.FitCircle(ToolCal.TipPoints, outlierThreshold: 5.0); ; // adjust threshold as needed
-                ToolCal.CalCircle.X = fit.CenterX; ToolCal.CalCircle.Y = fit.CenterY; ToolCal.CalCircle.Radius = fit.Radius;
-                (double tipPixX, double tipPixY) = fit.GetPointAtAngleDeg(rotationDeg);
-
-                tipOffset_mm_x = machine.Cal.MMPerPixUpCam.X * (tipPixX - (Constants.CAMERA_FRAME_WIDTH / 2.0));
-                tipOffset_mm_y = machine.Cal.MMPerPixUpCam.Y * (tipPixY - (Constants.CAMERA_FRAME_HEIGHT / 2.0));
+                tipPixX = Constants.CAMERA_FRAME_WIDTH / 2.0;
+                tipPixY = Constants.CAMERA_FRAME_HEIGHT / 2.0;
             }
 
-            // Add the DownCam-To-Tip offset in mm and the tipOffset
-            // Apply offset in mm to downward persepective, x, y swapped!
-            double x_offset = (machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X) + tipOffset_mm_y;
-            double y_offset = (machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y) - tipOffset_mm_x;
-            
-            return new Position3D { X = x_offset, Y = y_offset, Angle = rotationDeg };
+            var tipMm = Picky8.Utilities.UpCamGeometry.PixelOffsetToMachineMm(tipPixX, tipPixY, machine.Cal);
+            double baseX;
+            double baseY;
+            if (CamToToolSaved)
+            {
+                baseX = CamToToolX;
+                baseY = CamToToolY;
+            }
+            else
+            {
+                baseX = machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X;
+                baseY = machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y;
+            }
+
+            return new Position3D { X = baseX + tipMm.xMm, Y = baseY + tipMm.yMm, Angle = rotationDeg };
         }
     }
 }

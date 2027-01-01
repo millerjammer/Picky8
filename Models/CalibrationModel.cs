@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using OpenCvSharp;
+using Picky8.Models;
 using System.ComponentModel;
 
 namespace Picky8
@@ -269,6 +270,138 @@ namespace Picky8
             OpenCvSharp.Rect rect = new Rect(x, y, width, height);
             
             return rect;
+        }
+
+        public double UpCamRotationDeg { get; set; }
+        public bool UpCamRotationSaved { get; set; }
+        public string ZProbeSavedAt { get; set; }
+        public string XyStepsSavedAt { get; set; }
+        public string UpCamScaleSavedAt { get; set; }
+        public string RunoutSavedAt { get; set; }
+        public string CamToolSavedAt { get; set; }
+        public string VerifySavedAt { get; set; }
+        public double ZProbeMean { get; set; }
+        public double ZProbeSpread { get; set; }
+        public string ZProbeResult { get; set; }
+        public string XyStepsResult { get; set; }
+        public string UpCamScaleResult { get; set; }
+        public string RunoutResult { get; set; }
+        public string CamToolResult { get; set; }
+        public string VerifyResult { get; set; }
+
+        [JsonIgnore] public List<double> ZProbeSamples { get; } = new List<double>();
+        [JsonIgnore] public List<(double machineX, double machineY, double pixX, double pixY)> UpCamScaleSamples { get; } = new List<(double, double, double, double)>();
+        [JsonIgnore] public List<Position3D> RunoutSamples { get; } = new List<Position3D>();
+        [JsonIgnore] public double PendingZMean { get; set; }
+        [JsonIgnore] public double PendingZSpread { get; set; }
+        [JsonIgnore] public bool PendingZReady { get; set; }
+        [JsonIgnore] public string PendingZResult { get; set; }
+        [JsonIgnore] public double PendingScaleX { get; set; }
+        [JsonIgnore] public double PendingScaleY { get; set; }
+        [JsonIgnore] public double PendingScaleRotation { get; set; }
+        [JsonIgnore] public double PendingScaleResidual { get; set; }
+        [JsonIgnore] public bool PendingScaleReady { get; set; }
+        [JsonIgnore] public string PendingScaleResult { get; set; }
+        [JsonIgnore] public double PendingRunoutCenterX { get; set; }
+        [JsonIgnore] public double PendingRunoutCenterY { get; set; }
+        [JsonIgnore] public double PendingRunoutRadius { get; set; }
+        [JsonIgnore] public double PendingRunoutPhase { get; set; }
+        [JsonIgnore] public double PendingLightingBias { get; set; }
+        [JsonIgnore] public bool PendingRunoutReady { get; set; }
+        [JsonIgnore] public string PendingRunoutResult { get; set; }
+        [JsonIgnore] public PickToolModel PendingRunoutTool { get; set; }
+        [JsonIgnore] public double CamToolTouchX { get; set; }
+        [JsonIgnore] public double CamToolTouchY { get; set; }
+        [JsonIgnore] public double CamToolContactX { get; set; }
+        [JsonIgnore] public double CamToolContactY { get; set; }
+        [JsonIgnore] public bool CamToolContactFound { get; set; }
+        [JsonIgnore] public double CamToolCameraX { get; set; }
+        [JsonIgnore] public double CamToolCameraY { get; set; }
+        [JsonIgnore] public double CamToolMarkX { get; set; }
+        [JsonIgnore] public double CamToolMarkY { get; set; }
+        [JsonIgnore] public bool CamToolMarkFound { get; set; }
+        [JsonIgnore] public double PendingCamToolX { get; set; }
+        [JsonIgnore] public double PendingCamToolY { get; set; }
+        [JsonIgnore] public bool PendingCamToolReady { get; set; }
+        [JsonIgnore] public string PendingCamToolResult { get; set; }
+        [JsonIgnore] public bool PendingVerifyReady { get; set; }
+        [JsonIgnore] public string PendingVerifyResult { get; set; }
+
+        private string zStepColor = "LightGray";
+        public string ZStepColor { get { return zStepColor; } set { zStepColor = value; OnPropertyChanged(nameof(ZStepColor)); } }
+        private string zStepTip = "Z probe repeatability has not been run.";
+        public string ZStepTip { get { return zStepTip; } set { zStepTip = value; OnPropertyChanged(nameof(ZStepTip)); } }
+        private string xyStepColor = "LightGray";
+        public string XyStepColor { get { return xyStepColor; } set { xyStepColor = value; OnPropertyChanged(nameof(XyStepColor)); } }
+        private string xyStepTip = "XY steps have not been saved.";
+        public string XyStepTip { get { return xyStepTip; } set { xyStepTip = value; OnPropertyChanged(nameof(XyStepTip)); } }
+        private string scaleStepColor = "LightGray";
+        public string ScaleStepColor { get { return scaleStepColor; } set { scaleStepColor = value; OnPropertyChanged(nameof(ScaleStepColor)); } }
+        private string scaleStepTip = "Up-camera scale at the sheet has not been saved.";
+        public string ScaleStepTip { get { return scaleStepTip; } set { scaleStepTip = value; OnPropertyChanged(nameof(ScaleStepTip)); } }
+        private string runoutStepColor = "LightGray";
+        public string RunoutStepColor { get { return runoutStepColor; } set { runoutStepColor = value; OnPropertyChanged(nameof(RunoutStepColor)); } }
+        private string runoutStepTip = "Tool runout has not been saved.";
+        public string RunoutStepTip { get { return runoutStepTip; } set { runoutStepTip = value; OnPropertyChanged(nameof(RunoutStepTip)); } }
+        private string camToolStepColor = "LightGray";
+        public string CamToolStepColor { get { return camToolStepColor; } set { camToolStepColor = value; OnPropertyChanged(nameof(CamToolStepColor)); } }
+        private string camToolStepTip = "Camera-to-tool offset has not been saved.";
+        public string CamToolStepTip { get { return camToolStepTip; } set { camToolStepTip = value; OnPropertyChanged(nameof(CamToolStepTip)); } }
+        private string verifyStepColor = "LightGray";
+        public string VerifyStepColor { get { return verifyStepColor; } set { verifyStepColor = value; OnPropertyChanged(nameof(VerifyStepColor)); } }
+        private string verifyStepTip = "Pick verification has not been run.";
+        public string VerifyStepTip { get { return verifyStepTip; } set { verifyStepTip = value; OnPropertyChanged(nameof(VerifyStepTip)); } }
+
+        public void RefreshStepStatus()
+        {
+            SetStep(string.IsNullOrWhiteSpace(ZProbeSavedAt), PendingZReady, ZProbeResult ?? PendingZResult, "Run 5 sheet probes and save the mean.", v => ZStepColor = v, t => ZStepTip = t);
+            SetStep(string.IsNullOrWhiteSpace(XyStepsSavedAt), CalculatedStepsPerUnitX > 0, XyStepsResult, "Measure the grid baseline and apply M92.", v => XyStepColor = v, t => XyStepTip = t);
+            SetStep(!UpCamRotationSaved, PendingScaleReady, UpCamScaleResult ?? PendingScaleResult, "Touch the sheet at several XY points and save scale and rotation.", v => ScaleStepColor = v, t => ScaleStepTip = t);
+            PickToolModel tool = MachineModel.Instance.AttachedTool ?? MachineModel.Instance.SelectedPickTool;
+            bool runoutSaved = tool != null && tool.RunoutSaved;
+            SetStep(!runoutSaved, PendingRunoutReady, tool?.RunoutResult ?? PendingRunoutResult, "Select a tool, then touch the sheet every 45 degrees.", v => RunoutStepColor = v, t => RunoutStepTip = t);
+            bool camSaved = tool != null && tool.CamToToolSaved;
+            SetStep(!camSaved, PendingCamToolReady, tool?.CamToToolResult ?? PendingCamToolResult, "Touch the sheet, then locate the same mark with the down camera.", v => CamToolStepColor = v, t => CamToolStepTip = t);
+            SetStep(string.IsNullOrWhiteSpace(VerifySavedAt), PendingVerifyReady, VerifyResult ?? PendingVerifyResult, "Save Z, scale, runout, and camera-to-tool, then verify.", v => VerifyStepColor = v, t => VerifyStepTip = t);
+            OnPropertyChanged(nameof(ZProbeResult));
+            OnPropertyChanged(nameof(UpCamScaleResult));
+            OnPropertyChanged(nameof(RunoutResult));
+            OnPropertyChanged(nameof(CamToolResult));
+            OnPropertyChanged(nameof(VerifyResult));
+            OnPropertyChanged(nameof(PendingZResult));
+            OnPropertyChanged(nameof(PendingScaleResult));
+            OnPropertyChanged(nameof(PendingRunoutResult));
+            OnPropertyChanged(nameof(PendingCamToolResult));
+            OnPropertyChanged(nameof(PendingVerifyResult));
+            if (string.IsNullOrWhiteSpace(PendingZResult)) PendingZResult = ZProbeResult;
+            if (string.IsNullOrWhiteSpace(PendingScaleResult)) PendingScaleResult = UpCamScaleResult;
+            if (string.IsNullOrWhiteSpace(PendingRunoutResult)) PendingRunoutResult = RunoutResult;
+            if (string.IsNullOrWhiteSpace(PendingCamToolResult)) PendingCamToolResult = CamToolResult;
+            if (string.IsNullOrWhiteSpace(PendingVerifyResult)) PendingVerifyResult = VerifyResult;
+            OnPropertyChanged(nameof(PendingZResult));
+            OnPropertyChanged(nameof(PendingScaleResult));
+            OnPropertyChanged(nameof(PendingRunoutResult));
+            OnPropertyChanged(nameof(PendingCamToolResult));
+            OnPropertyChanged(nameof(PendingVerifyResult));
+        }
+
+        private static void SetStep(bool missingSave, bool pending, string result, string missingTip, Action<string> setColor, Action<string> setTip)
+        {
+            if (!missingSave)
+            {
+                setColor("LightGreen");
+                setTip(string.IsNullOrWhiteSpace(result) ? "Saved." : result);
+            }
+            else if (pending)
+            {
+                setColor("LightYellow");
+                setTip((result ?? "Result ready.") + " Review the residual, then Save.");
+            }
+            else
+            {
+                setColor("Orange");
+                setTip(missingTip);
+            }
         }
 
         /* Default Send Notification boilerplate - properties that notify use OnPropertyChanged */
