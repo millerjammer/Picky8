@@ -32,8 +32,21 @@ namespace Picky8.ViewModels
         public MessageTabViewModel()
         {
             machine = MachineModel.Instance;
-            playPauseText = "Pause";
-            playPauseIcon = Constants.PAUSE_ICON;
+            SyncPlayPauseFromMachine();
+        }
+
+        private void SyncPlayPauseFromMachine()
+        {
+            if (machine.isMachinePaused)
+            {
+                playPauseText = "Play";
+                playPauseIcon = Constants.PLAY_ICON;
+            }
+            else
+            {
+                playPauseText = "Pause";
+                playPauseIcon = Constants.PAUSE_ICON;
+            }
         }
 
         public ICommand MessagesStepCommand { get { return new RelayCommand(OnNext); } }
@@ -57,19 +70,7 @@ namespace Picky8.ViewModels
         private void OnPlayPause()
         {
             machine.isMachinePaused = !machine.isMachinePaused;
-
-            if (playPauseText == "Play")
-            {
-                playPauseText = "Pause";
-                playPauseIcon = Constants.PAUSE_ICON;
-                machine.isMachinePaused = false;
-            }
-            else
-            {
-                playPauseText = "Play";
-                playPauseIcon = Constants.PLAY_ICON;
-                
-            }
+            SyncPlayPauseFromMachine();
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

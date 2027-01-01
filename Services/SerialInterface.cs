@@ -182,10 +182,7 @@ namespace Picky8
                 serialPort.DiscardInBuffer();
                 serialPort.DiscardOutBuffer();
                 serialPort.ReadExisting();
-                s_in = 0;
-                Array.Clear(serial_buffer, 0, serial_buffer.Length);
-                awaitingKeepaliveOk = false;
-                machine.IsHomed = false;
+                ResetQueueAfterConnect();
                 if (openedBaud != requestedBaud)
                     ComPortStatus = string.Format("Connected: {0} @ {1} after {2} did not open", portName, openedBaud, requestedBaud);
                 else
@@ -303,6 +300,30 @@ namespace Picky8
             msg.state = MachineMessage.MessageState.Timeout;
             machine.isMachinePaused = true;
             machine.IsHomed = false;
+
+            if (machine.RxMessageCount == 0)
+            {
+                try
+                {
+                    if (serialPort.IsOpen)
+                        serialPort.Close();
+                }
+                catch (Exception exc)
+                {
+                    Debug.WriteLine("Serial close after startup timeout failed: " + exc.Message);
+                }
+                msgTimer.Interval = Constants.OPEN_PORT_INTERVAL;
+            }
+        }
+
+        private void ResetQueueAfterConnect()
+        {
+            s_in = 0;
+            Array.Clear(serial_buffer, 0, serial_buffer.Length);
+            awaitingKeepaliveOk = false;
+            machine.IsHomed = false;
+            machine.isMachinePaused = false;
+            machine.advanceNextMessage = false;
         }
 
         private bool TryResolveMarlinPort(string savedPort, int baudRate, out string portName)
