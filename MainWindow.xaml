@@ -13,7 +13,8 @@
 
     <!-- Custom WindowChrome -->
     <WindowChrome.WindowChrome>
-        <wc:WindowChrome CaptionHeight="2" CornerRadius="0" GlassFrameThickness="10" ResizeBorderThickness="4"/>
+        <wc:WindowChrome CaptionHeight="30" CornerRadius="0" GlassFrameThickness="0" ResizeBorderThickness="4" />
+       <!-- <wc:WindowChrome CaptionHeight="2" CornerRadius="0" GlassFrameThickness="10" ResizeBorderThickness="4"/> -->
     </WindowChrome.WindowChrome>
 
     <Grid Background="#222222">
