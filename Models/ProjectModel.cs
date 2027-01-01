@@ -253,7 +253,9 @@ namespace Picky8.Models
             if (!string.IsNullOrWhiteSpace(PickListFileName) && PickListFileName != "none")
                 projectText += "  |  Pick & Place: " + PickListFileName;
 
-            if (Board != null && Board.AlignmentPoints != null && Board.AlignmentPoints.Count > 0)
+            if (Board != null && !string.IsNullOrWhiteSpace(Board.AlignmentSummary) && Board.AlignmentSummary.Contains("pts"))
+                projectText += "  |  " + Board.AlignmentSummary;
+            else if (Board != null && Board.AlignmentSummary != null && Board.AlignmentSummary.Contains("1 point"))
                 projectText += "  |  " + Board.AlignmentSummary;
 
             return projectText;

@@ -82,18 +82,40 @@ namespace Picky8
             PlacementTour.Stop();
         }
 
-        public ICommand ClearBoardAlignmentCommand { get { return new RelayCommand(ClearBoardAlignment); } }
-        private void ClearBoardAlignment()
+        public bool IsTwoPointAlignment
         {
-            project.Board.ClearAlignment();
+            get { return project.Board.AlignmentPointCount == 2; }
+            set { if (value) SetAlignmentMode(2); }
+        }
+
+        public bool IsThreePointAlignment
+        {
+            get { return project.Board.AlignmentPointCount == 3; }
+            set { if (value) SetAlignmentMode(3); }
+        }
+
+        public bool IsFourPointAlignment
+        {
+            get { return project.Board.AlignmentPointCount == 4; }
+            set { if (value) SetAlignmentMode(4); }
+        }
+
+        private void SetAlignmentMode(int count)
+        {
+            project.Board.SetAlignmentPointCount(count, project.PickList);
+            OnPropertyChanged(nameof(IsTwoPointAlignment));
+            OnPropertyChanged(nameof(IsThreePointAlignment));
+            OnPropertyChanged(nameof(IsFourPointAlignment));
         }
 
         public ICommand GoToAlign1Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align1Designator)); } }
         public ICommand GoToAlign2Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align2Designator)); } }
         public ICommand GoToAlign3Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align3Designator)); } }
+        public ICommand GoToAlign4Command { get { return new RelayCommand(() => GoToAlign(project.Board.Align4Designator)); } }
         public ICommand MarkAlign1Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align1Designator)); } }
         public ICommand MarkAlign2Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align2Designator)); } }
         public ICommand MarkAlign3Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align3Designator)); } }
+        public ICommand MarkAlign4Command { get { return new RelayCommand(() => MarkAlign(project.Board.Align4Designator)); } }
 
         private void GoToAlign(string designator)
         {
