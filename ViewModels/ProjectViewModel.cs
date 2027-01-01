@@ -351,7 +351,7 @@ namespace Picky8.ViewModels
            
             else if (SelectedItem is PickToolModel pickToolModel)
             {
-                Debug.WriteLine("tool");
+                pickToolModel.EnsureCalibration();
                 CurrentView = new PickToolView(pickToolModel);
                 machine.SelectedPickTool = pickToolModel;
                 machine.SelectedPickTool.ToolCal.LoadToolOffsetTemplateImage();

@@ -9,7 +9,6 @@ using Picky8.ViewModels;
 using Picky8.Views;
 using Picky8;
 using System.Windows;
-using System.Diagnostics;
 using System.Windows.Data;
 
 namespace Picky8.Views
@@ -79,11 +78,6 @@ namespace Picky8.Views
 
                         if (bindingExpression != null)
                         {
-                            // Debug to show current binding details
-                            Debug.WriteLine($"Binding Path: {bindingExpression.ParentBinding.Path.Path}");
-                            Debug.WriteLine($"Binding Source: {bindingExpression.ParentBinding.Source}");
-                            Debug.WriteLine($"Binding Mode: {bindingExpression.ParentBinding.Mode}");
-
                             string input = bindingExpression.ParentBinding.Path.Path;
                             string result = input.Contains('.') ? input.Substring(input.IndexOf('.') + 1) : input;
 
