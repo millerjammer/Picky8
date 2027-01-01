@@ -38,6 +38,13 @@ namespace Picky8
         public bool advanceNextMessage = false;
         public bool isMachinePaused { get; set; }
         public bool IsSerialMessageResetRequested { get; set; }
+
+        private bool isHomed = false;
+        public bool IsHomed
+        {
+            get { return isHomed; }
+            set { if (isHomed != value) { isHomed = value; OnPropertyChanged(nameof(IsHomed)); } }
+        }
        
         /* Calibration */
         public CalibrationModel Cal { get; set; }

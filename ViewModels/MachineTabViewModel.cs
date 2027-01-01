@@ -27,7 +27,7 @@ namespace Picky8
         {
            // machine.downCamera.StartVideoCaptureStream();
             machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FindMachineHome());
+            GCommand.QueueFindMachineHome();
         }
 
         /**** X, Y, Z *******************************************************/

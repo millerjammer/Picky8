@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Ports;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,6 +17,8 @@ namespace Picky8
         
         MachineModel machine;
         private static MachineMessage.Pos lastPos = new MachineMessage.Pos();
+        private long lastStepperEnableMs = 0;
+        private bool awaitingKeepaliveOk = false;
 
         private string comPortStatus;
         public string ComPortStatus
@@ -41,7 +44,7 @@ namespace Picky8
             /* Create Serial Port */
             serialPort = new SerialPort();
             serialPort.PortName = ComPortName;
-            serialPort.BaudRate = 115200;
+            serialPort.BaudRate = GetConfiguredBaudRate();
             /* The following is critial! Or no RX for you */
             serialPort.RtsEnable = true;
             serialPort.DtrEnable = true;
@@ -64,10 +67,17 @@ namespace Picky8
 
         }
 
+        private int GetConfiguredBaudRate()
+        {
+            int baud = machine?.Settings?.SerialBaudRate ?? 0;
+            return baud > 0 ? baud : Constants.SERIAL_BAUD;
+        }
+
         private bool StartSerialPortCommunication()
         {
             try
             {
+                serialPort.BaudRate = GetConfiguredBaudRate();
                 serialPort.Open();
             }
             catch (Exception exc)
@@ -81,6 +91,10 @@ namespace Picky8
                 serialPort.DiscardInBuffer();
                 serialPort.DiscardOutBuffer();
                 serialPort.ReadExisting();
+                s_in = 0;
+                Array.Clear(serial_buffer, 0, serial_buffer.Length);
+                awaitingKeepaliveOk = false;
+                machine.IsHomed = false;
                 ComPortStatus = string.Format("Connected: {0}", ComPortName);
                 Debug.WriteLine("machine Serial Port Opened. " + System.Environment.CurrentDirectory);
             }
@@ -90,6 +104,8 @@ namespace Picky8
             {
                 machine.RxMessageCount = 0;
                 machine.Messages.Clear();
+                machine.Messages.Add(GCommand.G_EnableSteppers(0, true));
+                machine.Messages.Add(GCommand.G_SetStepperIdleTimeout(0));
                 machine.Messages.Add(GCommand.G_SetAutoPositionReporting(true));
                 machine.Messages.Add(GCommand.G_EnableIlluminator(true));
                 machine.Messages.Add(GCommand.G_EnablePump(false));
@@ -111,6 +127,7 @@ namespace Picky8
                 // Handle the disconnection if the DCD or DSR pins change state
                 Debug.WriteLine("Serial port disconnected.");
                 ComPortStatus = string.Format("Disconnected: {0}", ComPortName);
+                machine.IsHomed = false;
                 // Perform cleanup or reconnection logic as necessary
                 if (serialPort.IsOpen)
                 {
@@ -138,11 +155,13 @@ namespace Picky8
             if (serialPort.IsOpen)
             {
                 ServiceInboundMessages();
+                CheckPendingTimeout();
                 if (machine.Messages.Count() > 0 && machine.Messages.Count() > machine.RxMessageCount)
                 {
                     MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
                     ServiceOutboundMessage(msg);
                 }
+                MaybeSendStepperKeepalive();
             }
             else
             // Port not open try to re-open on slower tapeInterval
@@ -158,6 +177,259 @@ namespace Picky8
             }
         }
 
+        private void CheckPendingTimeout()
+        {
+            if (machine.Messages.Count == 0 || machine.Messages.Count <= machine.RxMessageCount)
+                return;
+
+            MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
+            if (msg.state != MachineMessage.MessageState.PendingOK)
+                return;
+            if (msg.expectedOkCount <= 0)
+                return;
+            if (msg.timeout <= 0 || msg.start_time <= 0)
+                return;
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            if (now - msg.start_time <= msg.timeout)
+                return;
+
+            Debug.WriteLine("Timeout waiting for ok: " + msg.cmdString);
+            msg.state = MachineMessage.MessageState.Timeout;
+            machine.isMachinePaused = true;
+            machine.IsHomed = false;
+        }
+
+        private void MaybeSendStepperKeepalive()
+        {
+            if (!serialPort.IsOpen || awaitingKeepaliveOk)
+                return;
+            if (machine.Messages.Count > machine.RxMessageCount)
+            {
+                MachineMessage current = machine.Messages.ElementAt(machine.RxMessageCount);
+                if (current.state == MachineMessage.MessageState.PendingOK)
+                    return;
+            }
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            if (lastStepperEnableMs > 0 && now - lastStepperEnableMs < Constants.STEPPER_KEEPALIVE_MS)
+                return;
+
+            try
+            {
+                serialPort.Write("M17\n");
+                awaitingKeepaliveOk = true;
+                lastStepperEnableMs = now;
+            }
+            catch (Exception exc)
+            {
+                Debug.WriteLine("Stepper keepalive failed: " + exc.Message);
+            }
+        }
+
+        private int FindNewlineIndex()
+        {
+            int limit = Math.Min(s_in, serial_buffer.Length);
+            for (int i = 0; i < limit; i++)
+            {
+                if (serial_buffer[i] == (byte)'\n')
+                    return i;
+            }
+            return -1;
+        }
+
+        private void ConsumeLine(int length)
+        {
+            int remaining = s_in - length;
+            if (remaining < 0)
+                remaining = 0;
+            if (remaining > 0)
+                Buffer.BlockCopy(serial_buffer, length, serial_buffer, 0, remaining);
+            if (remaining < serial_buffer.Length)
+                Array.Clear(serial_buffer, remaining, serial_buffer.Length - remaining);
+            s_in = remaining;
+        }
+
+        private string CurrentLineText(int length)
+        {
+            return Encoding.UTF8.GetString(serial_buffer, 0, length);
+        }
+
+        private bool LineStartsWithOk(int length)
+        {
+            if (length < 2)
+                return false;
+            return serial_buffer[0] == (byte)'o' && serial_buffer[1] == (byte)'k';
+        }
+
+        private void ParseStepsPerUnit(string line)
+        {
+            Match x = Regex.Match(line, @"X([-+]?\d+(?:\.\d+)?)", RegexOptions.IgnoreCase);
+            Match y = Regex.Match(line, @"Y([-+]?\d+(?:\.\d+)?)", RegexOptions.IgnoreCase);
+            Match z = Regex.Match(line, @"Z([-+]?\d+(?:\.\d+)?)", RegexOptions.IgnoreCase);
+            Match a = Regex.Match(line, @"A([-+]?\d+(?:\.\d+)?)", RegexOptions.IgnoreCase);
+
+            if (x.Success && GCodeFormat.TryParseDouble(x.Groups[1].Value, out double sx))
+                machine.Cal.StepsPerUnitX = sx;
+            if (y.Success && GCodeFormat.TryParseDouble(y.Groups[1].Value, out double sy))
+                machine.Cal.StepsPerUnitY = sy;
+            if (z.Success && GCodeFormat.TryParseDouble(z.Groups[1].Value, out double sz))
+                machine.Cal.StepsPerUnitZ = sz;
+            if (a.Success && GCodeFormat.TryParseDouble(a.Groups[1].Value, out double sa))
+                machine.Cal.StepsPerUnitA = sa;
+        }
+
+        private void CompleteCurrentMessage(MachineMessage msg)
+        {
+            msg.state = MachineMessage.MessageState.Complete;
+            machine.RxMessageCount++;
+        }
+
+        private bool HandleOkForMessage(MachineMessage msg)
+        {
+            msg.receivedOkCount++;
+            if (msg.expectedOkCount > 0 && msg.receivedOkCount < msg.expectedOkCount)
+                return false;
+
+            // Parse Steps per Unit
+            if (msg.cmdString.StartsWith("M92") || msg.cmdString.StartsWith("M503") || msg.cmdString.StartsWith("M119"))
+            {
+                // The OK comes out AFTER the result - result parsed below
+                CompleteCurrentMessage(msg);
+            }
+            // Parse Down Illuminator Status
+            else if (msg.cmdString.StartsWith("M260"))
+            {
+                string pattern = @"B(\d{1,3})";     // Find first B0 (device) then capture the value
+                Regex regex = new Regex(pattern);
+                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                if (matches.Count > 2 && matches[1].Value == "B0" && matches[2].Value == "B128")
+                {
+                    Debug.WriteLine("down illuminator off");
+                    machine.backIlluminatorActive(false);
+                }
+                else if (matches.Count > 2 && matches[1].Value == "B0" && matches[2].Value == "B178")
+                {
+                    Debug.WriteLine("down illuminator on");
+                    machine.backIlluminatorActive(true);
+                }
+                // Ack all I2C messages
+                CompleteCurrentMessage(msg);
+            }
+            // Parse Up Illuminator Status
+            else if (msg.cmdString.StartsWith("M150"))
+            {
+                string pattern = @"S\d";
+                Regex regex = new Regex(pattern);
+                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                if (matches.Count > 0)
+                {
+                    Debug.WriteLine("up/cal illuminator off");
+                    machine.backCalIlluminatorActive(false);
+                }
+                else
+                {
+                    Debug.WriteLine("up/cal illuminator on");
+                    machine.backCalIlluminatorActive(true);
+                }
+                // Ack all I2C messages
+                CompleteCurrentMessage(msg);
+            }
+            // Parse Fan Status
+            else if (msg.cmdString.StartsWith("M106"))
+            {
+                string pattern = @"(?<=[P|S])\d+";     // Find first P[device] then capture S[value]
+                Regex regex = new Regex(pattern);
+                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                CompleteCurrentMessage(msg);
+                if (matches.Count > 1 && matches[0].Value == "0" && matches[1].Value == "0")
+                {
+                    Debug.WriteLine("vent off");
+                    machine.backValveActive(false);
+                }
+                else if (matches.Count > 1 && matches[0].Value == "0" && matches[1].Value == "255")
+                {
+                    Debug.WriteLine("vent on");
+                    machine.backValveActive(true);
+                }
+            }
+            // Parse Servo Status
+            else if (msg.cmdString.StartsWith("M280"))
+            {
+                string pattern = @"(?<=[P|S])\d+";     // Find first P[device] then capture S[value]
+                Regex regex = new Regex(pattern);
+                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                CompleteCurrentMessage(msg);
+                if (matches.Count > 1 && matches[0].Value == "0" && matches[1].Value == "68")
+                {
+                    Debug.WriteLine("tools open");
+                    machine.backToolStorageOpen(true);
+                }
+                else if (matches.Count > 1 && matches[0].Value == "0" && matches[1].Value == "9")
+                {
+                    Debug.WriteLine("tools closed");
+                    machine.backToolStorageOpen(false);
+                }
+            }
+            // Parse Pin Set State Command
+            else if (msg.cmdString.StartsWith("M42 "))
+            {
+                string pattern = @"(?<=[P|S])\d+";
+                Regex regex = new Regex(pattern);
+                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
+                CompleteCurrentMessage(msg);
+                if (matches.Count > 1 && matches[0].Value == "203")
+                {
+                    if (matches[1].Value == "0")
+                    {
+                        Debug.WriteLine("valve off");
+                        machine.backValveActive(false);
+                    }
+                    else
+                    {
+                        Debug.WriteLine("valve on");
+                        machine.backValveActive(true);
+                    }
+                }
+                else if (matches.Count > 1 && matches[0].Value == "207")
+                {
+                    if (matches[1].Value == "0")
+                    {
+                        Debug.WriteLine("pump off");
+                        machine.backPumpActive(false);
+                    }
+                    else
+                    {
+                        Debug.WriteLine("pump on");
+                        machine.backPumpActive(true);
+                    }
+                }
+            }
+            else if (msg.cmdString.StartsWith("G90") || msg.cmdString.StartsWith("G91"))
+            {
+                CompleteCurrentMessage(msg);
+            }
+            else if (msg.cmdString.StartsWith("J102*"))
+            {
+                //Custom G-code - process PostMessage
+                if (msg.messageCommand.PostMessageCommand(msg) == true)
+                    CompleteCurrentMessage(msg);
+            }
+            else
+            {
+                if (msg.cmdString.StartsWith("M17"))
+                    lastStepperEnableMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                if (msg.cmdString.StartsWith("M18") || msg.cmdString.StartsWith("M84"))
+                {
+                    if (!msg.cmdString.Contains("S0"))
+                        machine.IsHomed = false;
+                }
+                //Some message we don't care about, mark it complete
+                CompleteCurrentMessage(msg);
+            }
+            return true;
+        }
+
         private void ServiceInboundMessages()
         /********************************************************************
          * Checks and processes serial data from the machine.
@@ -165,25 +437,43 @@ namespace Picky8
          *********************************************************************/
         {
 
-            int length, i, j, k;
+            int length, j;
             int bytes_read;
             MachineMessage msg;
-            byte[] sbuf = new byte[4096]; ;
+            byte[] sbuf = new byte[Constants.MAX_BUFFER_SIZE];
 
+            int available = serialPort.BytesToRead;
+            if (available <= 0)
+                return;
+            if (available > sbuf.Length)
+                available = sbuf.Length;
 
             /**** Read the port, stick it at end of the main buffer *****/
-            bytes_read = serialPort.Read(sbuf, 0, serialPort.BytesToRead);
-            for (i = 0; i < bytes_read; i++)
+            bytes_read = serialPort.Read(sbuf, 0, available);
+            for (int i = 0; i < bytes_read; i++)
+            {
+                if (s_in >= Constants.MAX_BUFFER_SIZE)
+                {
+                    Debug.WriteLine("Serial buffer overflow; dropping unread bytes.");
+                    s_in = 0;
+                    Array.Clear(serial_buffer, 0, serial_buffer.Length);
+                    break;
+                }
                 serial_buffer[s_in++] = sbuf[i];
+            }
 
             //Try to read messages if we got a \n in the buffer
-            while (Array.IndexOf(serial_buffer, (byte)'\n') >= 0)
+            while (FindNewlineIndex() >= 0)
             {
-                length = Array.IndexOf(serial_buffer, (byte)'\n') + 1;
+                length = FindNewlineIndex() + 1;
+                string line = CurrentLineText(length);
 
-                //There are enough bytes to parse a message, first, write what we got
-                //for (j = 0; j < length; j++)
-                //Debug.Write((char)serial_buffer[j]);
+                if (awaitingKeepaliveOk && LineStartsWithOk(length))
+                {
+                    awaitingKeepaliveOk = false;
+                    ConsumeLine(length);
+                    continue;
+                }
 
                 //Check return message, OK message is always the last to send
                 if (machine.Messages.Count > 0 && machine.Messages.Count > machine.RxMessageCount)
@@ -191,212 +481,63 @@ namespace Picky8
                     msg = machine.Messages.ElementAt(machine.RxMessageCount);
                     if (msg.state == MachineMessage.MessageState.PendingOK)
                     {
-                        if (serial_buffer[0] == (byte)'o' && serial_buffer[1] == (byte)'k')
+                        if (LineStartsWithOk(length))
                         {
                             for (j = 0; j < length; j++)
                                 Debug.Write((char)serial_buffer[j]);
-                            // Parse Steps per Unit
-                            if (msg.cmdString.StartsWith("M92") || msg.cmdString.StartsWith("M503") || msg.cmdString.StartsWith("M119"))
-                            {
-                                // The OK comes out AFTER the result - result parsed below
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
-                            // Parse Down Illuminator Status
-                            else if (msg.cmdString.StartsWith("M260"))
-                            {
-                                string pattern = @"B(\d{1,3})";     // Find first B0 (device) then capture the value
-                                Regex regex = new Regex(pattern);
-                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
-                                if (matches[1].Value == "B0" && matches[2].Value == "B128")
-                                {
-                                    Debug.WriteLine("down illuminator off");
-                                    machine.backIlluminatorActive(false);
-                                }
-                                else if (matches[1].Value == "B0" && matches[2].Value == "B178")
-                                {
-                                    Debug.WriteLine("down illuminator on");
-                                    machine.backIlluminatorActive(true);
-                                }
-                                // Ack all I2C messages
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
-                            // Parse Up Illuminator Status
-                            else if (msg.cmdString.StartsWith("M150"))
-                            {
-                                string pattern = @"S\d";
-                                Regex regex = new Regex(pattern);
-                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
-                                if (matches.Count > 0)
-                                {
-                                    Debug.WriteLine("up/cal illuminator off");
-                                    machine.backCalIlluminatorActive(false);
-                                }
-                                else
-                                {
-                                    Debug.WriteLine("up/cal illuminator on");
-                                    machine.backCalIlluminatorActive(true);
-                                }
-                                // Ack all I2C messages
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
-                            // Parse Fan Status
-                            else if (msg.cmdString.StartsWith("M106"))
-                            {
-                                string pattern = @"(?<=[P|S])\d+";     // Find first P[device] then capture S[value]
-                                Regex regex = new Regex(pattern);
-                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                                if (matches[0].Value == "0" && matches[1].Value == "0")
-                                {
-                                    Debug.WriteLine("vent off");
-                                    machine.backValveActive(false);
-                                }
-                                else if (matches[0].Value == "0" && matches[1].Value == "255")
-                                {
-                                    Debug.WriteLine("vent on");
-                                    machine.backValveActive(true);
-                                }
-                            }
-                            // Parse Servo Status
-                            else if (msg.cmdString.StartsWith("M280"))
-                            {
-                                string pattern = @"(?<=[P|S])\d+";     // Find first P[device] then capture S[value]
-                                Regex regex = new Regex(pattern);
-                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                                if (matches[0].Value == "0" && matches[1].Value == "68")
-                                {
-                                    Debug.WriteLine("tools open");
-                                    machine.backToolStorageOpen(true);
-                                }
-                                else if (matches[0].Value == "0" && matches[1].Value == "9")
-                                {
-                                    Debug.WriteLine("tools closed");
-                                    machine.backToolStorageOpen(false);
-                                }
-                            }
-                            // Parse Pin Set State Command
-                            else if (msg.cmdString.StartsWith("M42 "))
-                            {
-                                string pattern = @"(?<=[P|S])\d+";
-                                Regex regex = new Regex(pattern);
-                                MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(msg.cmd));
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                                if (matches[0].Value == "203")
-                                {
-                                    if (matches[1].Value == "0")
-                                    {
-                                        Debug.WriteLine("valve off");
-                                        machine.backValveActive(false);
-                                    }
-                                    else
-                                    {
-                                        Debug.WriteLine("valve on");
-                                        machine.backValveActive(true);
-                                    }
-                                }
-                                else if (matches[0].Value == "207")
-                                {
-                                    if (matches[1].Value == "0")
-                                    {
-                                        Debug.WriteLine("pump off");
-                                        machine.backPumpActive(false);
-                                    }
-                                    else
-                                    {
-                                        Debug.WriteLine("pump on");
-                                        machine.backPumpActive(true);
-                                    }
-                                }
-                            }
-                            else if (msg.cmdString.StartsWith("G90"))
-                            {
-
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
-                            else if (msg.cmdString.StartsWith("G91"))
-                            {
-
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
-                            else if (msg.cmdString.StartsWith("J102*"))
-                            {
-                                //Custom G-code - process PostMessage
-                                if (msg.messageCommand.PostMessageCommand(msg) == true)
-                                {
-                                    msg.state = MachineMessage.MessageState.Complete;
-                                    machine.RxMessageCount++;
-                                }
-                            }
-                            else
-                            {
-                                //Some message we don't care about, mark it complete
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
+                            HandleOkForMessage(msg);
                         }
                         // Handle commands do not output an OK to the serial port - these are mostly camera commands
                         else if (msg.cmdString.StartsWith("J102"))
                         {
                             if (msg.messageCommand.PostMessageCommand(msg) == true)
-                            {
-                                msg.state = MachineMessage.MessageState.Complete;
-                                machine.RxMessageCount++;
-                            }
+                                CompleteCurrentMessage(msg);
                         }
                         //Message ("M503") output comes before OK ends with ok
                         else if (msg.cmdString.StartsWith("M503"))
                         {
-                            machine.Settings.Response += Encoding.UTF8.GetString(serial_buffer, 0, Array.IndexOf(serial_buffer, (byte)'\n') + 1);
+                            machine.Settings.Response += line;
                         }
                         // Get Parse Endstop Status ("M119") ok comes AFTER DATA
                         else if (msg.cmdString.StartsWith("M119"))
                         {
                             string pattern = @"z_probe:\s*(\w+)";
                             Regex regex = new Regex(pattern);
-                            MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(serial_buffer));
-                            machine.IsZProbeAtLimit = matches[0].Value == "z_probe: open" ? true : false;
-                            msg.cmdString = string.Format("Z_PROBE Endpoint Status") + msg.cmdString.Substring(4);  // Ignore this command
+                            MatchCollection matches = regex.Matches(line);
+                            if (matches.Count > 0)
+                            {
+                                machine.IsZProbeAtLimit = matches[0].Value == "z_probe: open" ? true : false;
+                                msg.cmdString = string.Format("Z_PROBE Endpoint Status") + msg.cmdString.Substring(4);  // Ignore this command
+                            }
+                        }
+                        else if (line.StartsWith("Error:", StringComparison.OrdinalIgnoreCase) || line.StartsWith("!!"))
+                        {
+                            Debug.WriteLine("Firmware error: " + line);
+                            msg.state = MachineMessage.MessageState.Failed;
+                            machine.isMachinePaused = true;
+                            machine.IsHomed = false;
                         }
                     }
                     // Messages waiting for valid position = Target position
                     if (msg.state == MachineMessage.MessageState.PendingPosition && isPositionGood(msg))
                     {
-                        msg.state = MachineMessage.MessageState.Complete;
-                        machine.RxMessageCount++;
+                        CompleteCurrentMessage(msg);
                     }
                     //Get Steps Response from query ("M92") ok comes AFTER DATA
-                    else if (serial_buffer[2] == (byte)'M' && serial_buffer[3] == (byte)'9' && serial_buffer[4] == (byte)'2')
+                    else if (msg.cmdString.StartsWith("M92") && line.IndexOf("M92", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        string pattern = @"(\d+\.\d+)";     // Define a regular expression pattern for extracting doubles
-                        Regex regex = new Regex(pattern);
-                        MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(serial_buffer));
-                        machine.Cal.StepsPerUnitX = double.Parse(matches[0].Value);
-                        machine.Cal.StepsPerUnitY = double.Parse(matches[1].Value);
-                        machine.Cal.StepsPerUnitZ = double.Parse(matches[2].Value);
+                        ParseStepsPerUnit(line);
                     }
                 }
 
                 //Handle Unsolicited Messages
-                if (serial_buffer[0] == (byte)'X' && serial_buffer[1] == (byte)':')
+                if ((serial_buffer[0] == (byte)'X' && serial_buffer[1] == (byte)':') ||
+                    (line.IndexOf("X:", StringComparison.Ordinal) >= 0 && line.IndexOf("Z:", StringComparison.Ordinal) >= 0))
                 {
-                    getPositionFromMessage();
+                    getPositionFromMessage(line);
                 }
 
-                //Fixup the byte buffer by moving unread bytes and the pointer
-                for (k = 0; k < Constants.MAX_BUFFER_SIZE - length; k++)
-                {
-                    serial_buffer[k] = serial_buffer[k + length];
-                }
-                s_in = Array.IndexOf(serial_buffer, (byte)'\n') + 1;
+                ConsumeLine(length);
             }
             return;
 
@@ -413,6 +554,10 @@ namespace Picky8
         {
 
             if (msg.state == MachineMessage.MessageState.Complete)
+                return;
+            if (msg.state == MachineMessage.MessageState.Timeout || msg.state == MachineMessage.MessageState.Failed)
+                return;
+            if (awaitingKeepaliveOk)
                 return;
             if (msg.state == MachineMessage.MessageState.ReadyToSend)
             {
@@ -436,6 +581,7 @@ namespace Picky8
                     // Set message start time
                     DateTimeOffset now = DateTimeOffset.UtcNow;
                     msg.start_time = now.ToUnixTimeMilliseconds();
+                    msg.receivedOkCount = 0;
                     // Send Message, if this is a G-Code
                     if ((msg.cmd[0] == 'G') || (msg.cmd[0] == 'M'))
                     {
@@ -461,7 +607,7 @@ namespace Picky8
             return;
         }
 
-        private bool getPositionFromMessage()
+        private bool getPositionFromMessage(string line)
         /********************************************************************
          * Helper - Updates current position and message
          *********************************************************************/
@@ -469,23 +615,21 @@ namespace Picky8
             // Define a regular expression pattern for extracting doubles
 
             bool isInMotion = false;
-            string pattern = @"(?<=:)([-+]?\d+(?:\.\d+)?)";
-            double x, y, z, a, b, p;
-            Regex regex = new Regex(pattern);
-
-            // Match the pattern in the input string
-            MatchCollection matches = regex.Matches(Encoding.UTF8.GetString(serial_buffer));
+            double x, y, z, a = machine.CurrentA, p = machine.CurrentP;
 
             try
             {
-                x = double.Parse(matches[0].Value);
-                y = double.Parse(matches[1].Value);
-                z = double.Parse(matches[2].Value);
-                a = double.Parse(matches[3].Value);
-                p = (double.Parse(matches[4].Value) / 65535) * Constants.PRESSURE_SENSOR_RANGE_MAX;
+                if (!TryParseAxis(line, "X", out x) ||
+                    !TryParseAxis(line, "Y", out y) ||
+                    !TryParseAxis(line, "Z", out z))
+                    return true;
+                if (TryParseAxis(line, "A", out double parsedA))
+                    a = parsedA;
+                if (TryParseAxis(line, "P", out double rawP))
+                    p = (rawP / 65535) * Constants.PRESSURE_SENSOR_RANGE_MAX;
             }catch (Exception e)
             {
-                Debug.WriteLine("This Buffer: " + Encoding.UTF8.GetString(serial_buffer));
+                Debug.WriteLine("This Buffer: " + line);
                 Debug.WriteLine("Parse Exception: " + e.ToString());
                 return true;
             }
@@ -518,6 +662,15 @@ namespace Picky8
 
 
             return true;
+        }
+
+        private static bool TryParseAxis(string line, string axis, out double value)
+        {
+            value = 0;
+            Match match = Regex.Match(line, axis + @":([-+]?\d+(?:\.\d+)?)");
+            if (!match.Success)
+                return false;
+            return GCodeFormat.TryParseDouble(match.Groups[1].Value, out value);
         }
 
         private bool isPositionGood(MachineMessage msg)
@@ -554,5 +707,3 @@ namespace Picky8
         }
     }
 }
-
-

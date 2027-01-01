@@ -131,8 +131,9 @@ namespace Picky8
         {
             //Go to tool
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
-            double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
-            double y = Machine.SelectedPickTool.ToolStorage.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
+            Position3D offset = Machine.Cal.GetCameraToHeadOffset();
+            double x = Machine.SelectedPickTool.ToolStorage.X + offset.X;
+            double y = Machine.SelectedPickTool.ToolStorage.Y + offset.Y;
             Machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0)); Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_ProbeZ(Machine.SelectedPickTool.ToolStorage.Z));
             Machine.Messages.Add(GCommand.G_FinishMoves());
@@ -148,8 +149,9 @@ namespace Picky8
         private void ReturnTool()
         {
             //Move to Camera Position
-            double x = Machine.SelectedPickTool.ToolStorage.X + Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
-            double y = Machine.SelectedPickTool.ToolStorage.Y + Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
+            Position3D offset = Machine.Cal.GetCameraToHeadOffset();
+            double x = Machine.SelectedPickTool.ToolStorage.X + offset.X;
+            double y = Machine.SelectedPickTool.ToolStorage.Y + offset.Y;
             Machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_OpenToolStorage(true));

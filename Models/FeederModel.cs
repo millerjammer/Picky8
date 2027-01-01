@@ -83,7 +83,7 @@ namespace Picky8.Models
         public Position3D NextPartPickLocation
         {
             get { return nextPartPickLocation; }
-            set { nextPartOpticalLocation = value; OnPropertyChanged(nameof(NextPartPickLocation)); }
+            set { nextPartPickLocation = value; OnPropertyChanged(nameof(NextPartPickLocation)); }
         }
               
 
@@ -187,7 +187,12 @@ namespace Picky8.Models
              * if the calibration changes this might need to change.
              * --------------------------------------------------------*/
 
-            if ((machine.AttachedTool.Description != PickTool.Description) || (machine.AttachedTool == null))
+            if (!machine.IsHomed)
+            {
+                Debug.WriteLine("PickPart blocked: machine is not homed.");
+                return;
+            }
+            if (machine.AttachedTool == null || PickTool == null || machine.AttachedTool.Description != PickTool.Description)
             {
                 Debug.WriteLine("Error: The Attached Tip doesn't match the Assigned Tip");
                 return;
@@ -201,6 +206,7 @@ namespace Picky8.Models
                 TapeCapacity--;
             }
             machine.Messages.Add(GCommand.G_SetPosition(Origin.X, Origin.Y, 0, 0, 0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
             if (machine.IsPreviewNoVac == false)
             {
                 machine.Messages.Add(GCommand.G_EnablePump(true));

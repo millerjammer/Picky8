@@ -42,13 +42,15 @@ namespace Picky8.Commands
 
         public bool PostMessageCommand(MachineMessage msg)
         {
-            double x = project.Board.Origin.X + (part.Placement.X * Constants.MIL_TO_MM);
-            double y = project.Board.Origin.Y + (part.Placement.Y * Constants.MIL_TO_MM);
+            Position3D camera = part.GetPlaceCameraPosition();
             var offset = part.AssignedFeeder.PickTool.GetToolTipOffsetAtR(part.Placement.Rotation);
-            x += offset.X;
-            y += offset.Y;
+            double x = camera.X + offset.X;
+            double y = camera.Y + offset.Y;
             MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
-            nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} A{2}\n", x, y, part.Placement.Rotation));
+            nxt.target.x = x;
+            nxt.target.y = y;
+            nxt.target.a = part.Placement.Rotation;
+            nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} A{2}\n", x, y, part.Placement.Rotation);
             return true;
         }
     }

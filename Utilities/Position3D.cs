@@ -108,7 +108,7 @@ namespace Picky8
 
         public Position3D(double x, double y, double angle)
         {
-            this.Z = x;
+            this.X = x;
             this.Y = y;
             this.Angle = angle;
         }

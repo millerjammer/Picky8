@@ -53,7 +53,7 @@ namespace Picky8.Commands
                 return false;
            
             MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
-            nxt.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1}\n", feeder.NextPartPickLocation.X, feeder.NextPartPickLocation.Y));
+            nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", feeder.NextPartPickLocation.X, feeder.NextPartPickLocation.Y);
             return true;
         }
     }

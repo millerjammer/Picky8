@@ -57,6 +57,32 @@ namespace Picky8
             project.Board.Origin = new Position3D(machine.Current.X, machine.Current.Y);
         }
 
+        public ICommand VerifyPlacementsCommand { get { return new RelayCommand(VerifyPlacements); } }
+        private void VerifyPlacements()
+        {
+            if (!machine.IsHomed)
+            {
+                Debug.WriteLine("Verify placements blocked: machine is not homed.");
+                return;
+            }
+            if (project.PickList == null || project.PickList.Count == 0)
+            {
+                Debug.WriteLine("Verify placements: pick list is empty.");
+                return;
+            }
+
+            Debug.WriteLine("Verify placements: moving camera over each place location.");
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            foreach (PartModel part in project.PickList)
+            {
+                Position3D camera = part.GetPlaceCameraPosition();
+                machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
+                machine.Messages.Add(GCommand.G_FinishMoves());
+                machine.Messages.Add(GCommand.Delay(800));
+            }
+        }
+
         public ICommand OnBoardPlayPauseCommand { get { return new RelayCommand(OnBoardPlayPause); } }
         private void OnBoardPlayPause()
         {

@@ -35,7 +35,33 @@ namespace Picky8
         public byte[] cmd 
         {
             get { return _cmd; }
-            set { _cmd = value; cmdString = System.Text.Encoding.ASCII.GetString(_cmd); cmdString = cmdString.Substring(0, cmdString.Length - 1); }
+            set
+            {
+                _cmd = value;
+                cmdString = System.Text.Encoding.ASCII.GetString(_cmd);
+                if (cmdString.Length > 0)
+                    cmdString = cmdString.Substring(0, cmdString.Length - 1);
+                expectedOkCount = CountExpectedOk(cmdString);
+                receivedOkCount = 0;
+            }
+        }
+
+        private static int CountExpectedOk(string command)
+        {
+            if (string.IsNullOrWhiteSpace(command))
+                return 0;
+            if (command.StartsWith("J102*"))
+                return 1;
+            if (command.StartsWith("J102"))
+                return 0;
+
+            int count = 0;
+            foreach (string line in command.Split('\n'))
+            {
+                if (!string.IsNullOrWhiteSpace(line.Trim('\r')))
+                    count++;
+            }
+            return count;
         }
         private string _cmdString;
         public string cmdString
@@ -61,6 +87,8 @@ namespace Picky8
         public int timeout { get; set; }
         public int delay { get; set; }
         public long start_time { get; set; }
+        public int expectedOkCount { get; set; }
+        public int receivedOkCount { get; set; }
         private long _actual_duration;
         public long actual_duration { get { return _actual_duration; } set { _actual_duration = value; OnPropertyChanged(nameof(actual_duration)); } }
         
@@ -69,7 +97,7 @@ namespace Picky8
             cmd = new byte[64];
             state = MessageState.ReadyToSend;
             delay = 0;
-            timeout = 4000;
+            timeout = Constants.DEFAULT_COMMAND_TIMEOUT_MS;
                         
             MachineModel mm = MachineModel.Instance;
             index = mm.Messages.Count();

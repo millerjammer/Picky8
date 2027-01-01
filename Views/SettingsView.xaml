@@ -24,6 +24,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
@@ -53,6 +54,9 @@
                 <Label Grid.Row="5" Grid.Column="0" Content="Feeder Drive" Margin="10" VerticalContentAlignment="Center"/>
                 <TextBox Grid.Row="5" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.FeederRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
 
+                <Label Grid.Row="6" Grid.Column="0" Content="Serial Baud" Margin="10" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Row="6" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding Settings.SerialBaudRate, StringFormat={}{0},UpdateSourceTrigger=PropertyChanged}"/>
+
                 
                 <Border Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="4" Background="#444444" />
                 <Label Grid.Row="1" Grid.Column="3" Content="Cal Illuminator" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
@@ -64,8 +68,8 @@
 
               
 
-                <Border Grid.Row="6" Grid.ColumnSpan="8" Background="#444444" />
-                <Label Grid.Row="6" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
+                <Border Grid.Row="7" Grid.ColumnSpan="8" Background="#444444" />
+                <Label Grid.Row="7" Grid.Column="0" Content="Region Definition" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold" ToolTip="Set Home, then use up camera to center pick, then click 'use current'Fixed offset set by physical construction."/>
             </Grid>
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>

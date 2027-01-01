@@ -45,6 +45,13 @@ namespace Picky8
             set { rotationRate = value; OnPropertyChanged(nameof(RotationRate)); }
         }
 
+        private int serialBaudRate = Constants.SERIAL_BAUD;
+        public int SerialBaudRate
+        {
+            get { return serialBaudRate; }
+            set { serialBaudRate = value; OnPropertyChanged(nameof(SerialBaudRate)); }
+        }
+
         private string response;
         public string Response
         {
@@ -111,6 +118,8 @@ namespace Picky8
             deserial_complete = true;
             if (Areas == null)
                 SetDefaultAreas();
+            if (SerialBaudRate <= 0)
+                SerialBaudRate = Constants.SERIAL_BAUD;
         }
                 
         public AreaDefinition GetArea(string areaName)

@@ -142,6 +142,14 @@ namespace Picky8.Models
             Debug.WriteLine("File: " + TemplateFileName);
             Placement = new Position3D(0, 0, 0);
         }
+
+        public Position3D GetPlaceCameraPosition()
+        {
+            /* Board origin is the camera pose over the PCB origin mark. */
+            return new Position3D(
+                project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM),
+                project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM));
+        }
         
         public void PlacePart()
         {
@@ -151,6 +159,11 @@ namespace Picky8.Models
              * --------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;
+            if (!machine.IsHomed)
+            {
+                Debug.WriteLine("PlacePart blocked: machine is not homed.");
+                return;
+            }
             // Correct for board orgin & off to pick tip
             double partThickness = AssignedFeeder.Part.Thickness;
             double z = machine.Cal.Target.LowerPad.Z - AssignedFeeder.PickTool.Length - project.Board.Thickness - partThickness;
@@ -160,6 +173,7 @@ namespace Picky8.Models
             machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.G_ProbeZ(z, machine.Settings.ProbeRate));
+            machine.Messages.Add(GCommand.G_FinishMoves());
             if (machine.IsPreviewNoVac == false)
             {
                 machine.Messages.Add(GCommand.G_EnableVacuum(false));
@@ -167,11 +181,10 @@ namespace Picky8.Models
                 machine.Messages.Add(GCommand.G_EnablePump(false));
             }
             machine.Messages.Add(GCommand.G_SetZPosition(0));
-            // This is for logging
+            // Photograph the placed pad with the camera, not the tip.
             machine.Messages.Add(GCommand.G_FinishMoves());
-            double x = project.Board.Origin.X + (Placement.X * Constants.MIL_TO_MM);
-            double y = project.Board.Origin.Y + (Placement.Y * Constants.MIL_TO_MM);
-            machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
+            Position3D camera = GetPlaceCameraPosition();
+            machine.Messages.Add(GCommand.G_SetPosition(camera.X, camera.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.LogSnapshot(Description, machine.downCamera));
             

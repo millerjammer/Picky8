@@ -86,7 +86,7 @@ namespace Picky8
         private void ButtonXYHome()
         {
             machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FindMachineHome());
+            GCommand.QueueFindMachineHome();
         }
 
         /**  Z-Axis *******************************/

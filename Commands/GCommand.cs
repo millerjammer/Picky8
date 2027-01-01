@@ -173,7 +173,8 @@ namespace Picky8
             SettingsModel settings = MachineModel.Instance.Settings;
             MachineMessage msg = new MachineMessage();
             msg.target.z = z;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G38.4 F{0} Z{1}\n", settings.ProbeRate, z));
+            msg.timeout = Constants.BLOCKING_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G38.4 F{0} Z{1}\n", settings.ProbeRate, z);
             return msg;
 
         }
@@ -182,7 +183,8 @@ namespace Picky8
         {
             MachineMessage msg = new MachineMessage();
             msg.target.z = z;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G38.4 F{0} Z{1}\n", feed_rate, z));
+            msg.timeout = Constants.BLOCKING_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G38.4 F{0} Z{1}\n", feed_rate, z);
             return msg;
 
         }
@@ -195,7 +197,7 @@ namespace Picky8
             */
 
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M425 F0.00\n\r"));
+            msg.cmd = GCodeFormat.Bytes("M425 F0.00\n");
             Debug.WriteLine("Backlash command: " + Encoding.UTF8.GetString(msg.cmd));
             return msg;
         }
@@ -207,7 +209,8 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
             MachineMessage msg = new MachineMessage();
             msg.target.z = z;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 Z{0} F{1}\n", z, machine.Settings.ProbeRate));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 Z{0} F{1}\n", z, machine.Settings.ProbeRate);
             return msg;
         }
 
@@ -219,8 +222,8 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
             MachineMessage msg = new MachineMessage();
             msg.target.a = a; 
-
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 A{0} F{1}\n", a, machine.Settings.RotationRate));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 A{0} F{1}\n", a, machine.Settings.RotationRate);
             return msg;
         }
 
@@ -231,8 +234,8 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
             MachineMessage msg = new MachineMessage();
             msg.target.x = x; msg.target.y = y;
-            
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} F{2}\n", x, y, machine.Settings.RateXY));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} F{2}\n", x, y, machine.Settings.RateXY);
             return msg;
         }
 
@@ -243,8 +246,8 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
             MachineMessage msg = new MachineMessage();
             msg.target.x = x; msg.target.y = y;
-                      
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} F{2}\n", x, y, feed_rate));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} F{2}\n", x, y, feed_rate);
             return msg;
         }
 
@@ -255,8 +258,8 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
             MachineMessage msg = new MachineMessage();
             msg.target.x = pos.X; msg.target.y = pos.Y;
-
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} F{2}\n", pos.X, pos.Y, machine.Settings.RateXY));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} F{2}\n", pos.X, pos.Y, machine.Settings.RateXY);
             return msg;
         }
 
@@ -268,29 +271,29 @@ namespace Picky8
             msg.target.x = x; msg.target.y = y;
             msg.target.z = z; msg.target.a = a;
             msg.target.b = b;
-
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G0 X{0} Y{1} Z{2} A{3} F{4}\n", x, y, z, a, machine.Settings.RateXY));
+            msg.timeout = Constants.MOTION_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} Z{2} A{3} F{4}\n", x, y, z, a, machine.Settings.RateXY);
             return msg;
         }
                
         public static MachineMessage G_ReportSettings()
         {
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M503\n"));
+            msg.cmd = GCodeFormat.Bytes("M503\n");
             return msg;
         }
 
         public static MachineMessage G_EndstopStates()
         {
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M119\n"));
+            msg.cmd = GCodeFormat.Bytes("M119\n");
             return msg;
         }
 
         public static MachineMessage G_SaveSettings()
         {
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M500\n"));
+            msg.cmd = GCodeFormat.Bytes("M500\n");
             return msg;
         }
 
@@ -299,9 +302,16 @@ namespace Picky8
             MachineMessage msg = new MachineMessage();
             
             if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M17\n"));
+                msg.cmd = GCodeFormat.Bytes("M17\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M18\n"));
+                msg.cmd = GCodeFormat.Bytes("M18\n");
+            return msg;
+        }
+
+        public static MachineMessage G_SetStepperIdleTimeout(int seconds)
+        {
+            MachineMessage msg = new MachineMessage();
+            msg.cmd = GCodeFormat.Bytes("M84 S{0}\n", seconds);
             return msg;
         }
 
@@ -319,9 +329,9 @@ namespace Picky8
             MachineMessage msg = new MachineMessage();
             
             if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B0\nM260 B178 S1\n"));
+                msg.cmd = GCodeFormat.Bytes("M260 A8 B33\nM260 B0\nM260 B178 S1\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B0\nM260 B128 S1\n"));
+                msg.cmd = GCodeFormat.Bytes("M260 A8 B33\nM260 B0\nM260 B128 S1\n");
             return msg;
         }
 
@@ -335,9 +345,9 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
 
             if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W{0} I0\nM150 W{1} I1\nM150 W{2} I2\n", machine.Settings.LED0, machine.Settings.LED1, machine.Settings.LED2));
+                msg.cmd = GCodeFormat.Bytes("M150 W{0} I0\nM150 W{1} I1\nM150 W{2} I2\n", machine.Settings.LED0, machine.Settings.LED1, machine.Settings.LED2);
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M150 W0 S0\n"));
+                msg.cmd = GCodeFormat.Bytes("M150 W0 S0\n");
             return msg;
         }
 
@@ -351,7 +361,7 @@ namespace Picky8
              * --------------------------------------------------------------*/
             
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M260 A8 B33\nM260 B1\nM260 B{0} S1\n", (duration + 128) ));
+            msg.cmd = GCodeFormat.Bytes("M260 A8 B33\nM260 B1\nM260 B{0} S1\n", (duration + 128));
             return msg;
         }              
 
@@ -361,9 +371,9 @@ namespace Picky8
 
             // Pump is on Pin 2.7 which is a PWM channel 0 - off, 255 - on
             if (enable == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P207 S255 T1\n"));
+                msg.cmd = GCodeFormat.Bytes("M42 I1 P207 S255 T1\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M42 I1 P207 S0 T1\n"));
+                msg.cmd = GCodeFormat.Bytes("M42 I1 P207 S0 T1\n");
             MachineModel machine = MachineModel.Instance;
             machine.IsPumpActive = enable;
             return msg;
@@ -384,12 +394,12 @@ namespace Picky8
             if (enable == true)
                 if (machine.IsValveVacuumActive == true)
                     // Suck Config
-                    msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S255\nM42 I1 P204 S255 T1\n"));
+                    msg.cmd = GCodeFormat.Bytes("M106 P0 S255\nM42 I1 P204 S255 T1\n");
                 else
                     // Blow Config
-                    msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+                    msg.cmd = GCodeFormat.Bytes("M106 P0 S0\nM42 I1 P204 S0 T1\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+                msg.cmd = GCodeFormat.Bytes("M106 P0 S0\nM42 I1 P204 S0 T1\n");
             return msg;
         }
 
@@ -399,10 +409,10 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;           
             if (enable == true)
                 // Suck
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S255\nM42 I1 P204 S255 T1\n"));
+                msg.cmd = GCodeFormat.Bytes("M106 P0 S255\nM42 I1 P204 S255 T1\n");
             else
                 // Blow
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M106 P0 S0\nM42 I1 P204 S0 T1\n"));
+                msg.cmd = GCodeFormat.Bytes("M106 P0 S0\nM42 I1 P204 S0 T1\n");
             machine.IsValveVacuumActive = enable;
             return msg;
         }
@@ -412,9 +422,9 @@ namespace Picky8
             MachineMessage msg = new MachineMessage();
 
             if (open == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M280 P0 S68\n"));
+                msg.cmd = GCodeFormat.Bytes("M280 P0 S68\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M280 P0 S9\n"));
+                msg.cmd = GCodeFormat.Bytes("M280 P0 S9\n");
             MachineModel machine = MachineModel.Instance;
             machine.IsToolStorageOpen = open;
             return msg;
@@ -424,7 +434,7 @@ namespace Picky8
         {
             MachineMessage msg = new MachineMessage();
             msg.delay = 1000;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M92\n"));
+            msg.cmd = GCodeFormat.Bytes("M92\n");
             return msg;
         }
 
@@ -432,7 +442,7 @@ namespace Picky8
         {
             MachineMessage msg = new MachineMessage();
             msg.delay = 1000;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M700 S1 T{0}\n", threshold_delta));
+            msg.cmd = GCodeFormat.Bytes("M700 S1 T{0}\n", threshold_delta);
             return msg;
         }
 
@@ -440,7 +450,7 @@ namespace Picky8
         {
             MachineMessage msg = new MachineMessage();
             msg.delay = 1000;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M92 X{0} Y{1} Z{2}\n", x_steps_per_unit, y_steps_per_unit, z_steps_per_unit));
+            msg.cmd = GCodeFormat.Bytes("M92 X{0} Y{1} Z{2}\n", x_steps_per_unit, y_steps_per_unit, z_steps_per_unit);
             return msg;
         }
                
@@ -450,21 +460,41 @@ namespace Picky8
 
             MachineMessage msg = new MachineMessage();
             if(enabled == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M154 S1\n"));
+                msg.cmd = GCodeFormat.Bytes("M154 S1\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("M154 S0\n"));
+                msg.cmd = GCodeFormat.Bytes("M154 S0\n");
             return msg;
         }
 
-        public static MachineMessage G_FindMachineHome()
+        public static MachineMessage G_HomeAxis(char axis)
         {
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("G28 Z\nG28 A\nG28 Y\nG28 X\n"));
-            msg.target.y = 0;
-            msg.target.x = 0;
-            msg.target.a = 0;
-            msg.target.z = 0;
+            msg.timeout = Constants.HOMING_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("G28 {0}\n", axis);
+            if (axis == 'X') msg.target.x = 0;
+            if (axis == 'Y') msg.target.y = 0;
+            if (axis == 'Z') msg.target.z = 0;
+            if (axis == 'A') msg.target.a = 0;
             return msg;
+        }
+
+        public static void QueueFindMachineHome()
+        {
+            /*--------------------------------------------------------------
+             * Home one axis per queued command so each G28 waits for its
+             * own 'ok'. A single multi-line G28 message would complete on
+             * the first axis and let later oks finish unrelated commands.
+             * ------------------------------------------------------------*/
+            MachineModel machine = MachineModel.Instance;
+            machine.IsHomed = false;
+            machine.Messages.Add(G_EnableSteppers(0, true));
+            machine.Messages.Add(G_HomeAxis('Z'));
+            machine.Messages.Add(G_HomeAxis('A'));
+            machine.Messages.Add(G_HomeAxis('Y'));
+            machine.Messages.Add(G_HomeAxis('X'));
+            machine.Messages.Add(G_FinishMoves());
+            MarkHomedCommand homed = new MarkHomedCommand();
+            machine.Messages.Add(homed.GetMessage());
         }
         
        
@@ -481,7 +511,7 @@ namespace Picky8
                 angle = (angle % 360) * 360;
             if (angle > 180)
                 angle -= 180;
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M280 P2 S{0}\n", angle));
+            msg.cmd = GCodeFormat.Bytes("M280 P2 S{0}\n", angle);
             return msg;
         }
 
@@ -490,9 +520,9 @@ namespace Picky8
             MachineMessage msg = new MachineMessage();
             msg.delay = 0;
             if (enabled == true)
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("G90\n"));
+                msg.cmd = GCodeFormat.Bytes("G90\n");
             else
-                msg.cmd = Encoding.UTF8.GetBytes(string.Format("G91\n"));
+                msg.cmd = GCodeFormat.Bytes("G91\n");
             return msg;
 
         }
@@ -500,7 +530,8 @@ namespace Picky8
         public static MachineMessage G_FinishMoves()
         {
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M400\n"));
+            msg.timeout = Constants.BLOCKING_COMMAND_TIMEOUT_MS;
+            msg.cmd = GCodeFormat.Bytes("M400\n");
             return msg;
         }
 
@@ -508,10 +539,26 @@ namespace Picky8
         {
 
             MachineMessage msg = new MachineMessage();
-            msg.cmd = Encoding.UTF8.GetBytes(string.Format("M114_DETAIL D\n"));
+            msg.cmd = GCodeFormat.Bytes("M114_DETAIL D\n");
             msg.delay = 1000;
             msg.timeout = 5000;
             return msg;
+        }
+
+        public static MachineMessage G_QueryPosition()
+        {
+            MachineMessage msg = new MachineMessage();
+            msg.cmd = GCodeFormat.Bytes("M114\n");
+            msg.timeout = Constants.DEFAULT_COMMAND_TIMEOUT_MS;
+            return msg;
+        }
+
+        public static void QueueCaptureZProbe(Position3D z_pos_to_update, double z_offset = 0)
+        {
+            MachineModel machine = MachineModel.Instance;
+            machine.Messages.Add(G_FinishMoves());
+            machine.Messages.Add(G_QueryPosition());
+            machine.Messages.Add(GetZProbe(z_pos_to_update, z_offset));
         }
    }
 }
