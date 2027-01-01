@@ -124,7 +124,7 @@ namespace Picky8
         public static int MAX_BUFFER_SIZE = 4096;
         public static int QUEUE_SERVICE_INTERVAL = 100;     //100mS
         public static int OPEN_PORT_INTERVAL = 3000;        //2 Sec
-        public static string SERIAL_PORT = "COM12";
+        public static string SERIAL_PORT = "COM3";
 
         /* Constants */
         public static double MIL_TO_MM = 0.0254;

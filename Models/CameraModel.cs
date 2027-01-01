@@ -1,13 +1,14 @@
 ﻿using OpenCvSharp;
 using OpenCvSharp.WpfExtensions;
-using System.ComponentModel;
-using Image = System.Windows.Controls.Image;
 using Picky8;
-using System.Diagnostics;
-using System.Windows;
-using System.Windows.Media.Imaging;
 using Picky8.Models;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Image = System.Windows.Controls.Image;
 
 
 namespace Picky8
@@ -79,6 +80,7 @@ namespace Picky8
         public VideoCapture Capture { get; set; }
 
         private BackgroundWorker bkgWorker;
+        private WriteableBitmap videoBitmap;
 
         public CameraModel(int cameraIndex, MachineModel mm)
         {
@@ -104,7 +106,7 @@ namespace Picky8
 
             if (Capture.IsOpened())
             {
-                Debug.WriteLine("Camera Opened Successfully.");
+                Debug.WriteLine("Camera Opened Successfully.  Now Loading...");
             }
             
             // This is your warning - don't change the order of these settings if you need 5M resolution at 15fps us DShow API
@@ -274,8 +276,71 @@ namespace Picky8
 
         }
 
-
         private bool FindTemplateInImage(Mat template, OpenCvSharp.Rect search_roi, List<Position3D> search_result)
+        {
+            double x, y;
+
+            try
+            {
+                // Convert Template to Gray
+                Cv2.CvtColor(template, grayTemplateImage, ColorConversionCodes.BGR2GRAY);
+
+                using var roiImage = new Mat(GrayImage, search_roi);
+
+                using var res_32f = new Mat(
+                    roiImage.Rows - template.Rows + 1,
+                    roiImage.Cols - template.Cols + 1,
+                    MatType.CV_32FC1);
+
+                Cv2.MatchTemplate(roiImage, grayTemplateImage, res_32f, TemplateMatchModes.CCoeffNormed);
+
+                // Convert result
+                res_32f.ConvertTo(MatchImage, MatType.CV_8U, 255.0);
+
+                int size = ((template.Cols + template.Rows) / 4) * 2 + 1;
+
+                using var mImage = new Mat();
+                Cv2.AdaptiveThreshold(MatchImage, mImage, 255,
+                    AdaptiveThresholdTypes.MeanC,
+                    ThresholdTypes.Binary,
+                    size,
+                    Settings.TemplateThreshold);
+
+                using var kernel = Cv2.GetStructuringElement(MorphShapes.Rect, new OpenCvSharp.Size(10, 10));
+
+                Cv2.MorphologyEx(mImage, MatchThresholdImage, MorphTypes.Dilate, kernel);
+
+                search_result.Clear();
+
+                var circles = Cv2.HoughCircles(
+                    MatchThresholdImage,
+                    HoughModes.GradientAlt,
+                    dp: 1,
+                    minDist: 30,
+                    param1: Settings.CircleDetectorP1,
+                    param2: Settings.CircleDetectorP2,
+                    minRadius: 5,
+                    maxRadius: 100);
+
+                foreach (var circle in circles)
+                {
+                    x = circle.Center.X + search_roi.X;
+                    y = circle.Center.Y + search_roi.Y;
+                    search_result.Add(new Position3D(x, y, 0, template.Width, template.Height));
+                }
+
+                return search_result.Count > 0;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Exception Find Template: " + ex);
+                return false;
+            }
+        }
+
+
+
+        private bool FindTemplateInImage2(Mat template, OpenCvSharp.Rect search_roi, List<Position3D> search_result)
         {
             /****************************************************************************
              * Private function for things based on a Template
@@ -434,7 +499,9 @@ namespace Picky8
                     {
                         if (frameImage != null)
                         {
-                            frameImage.Source = selectedViewMat.ToWriteableBitmap();
+                            // Replace leaky call with non-leaky call
+                            frameImage.Source = MatToWriteableBitmap(selectedViewMat);
+                            //frameImage.Source = selectedViewMat.ToWriteableBitmap();
                         }
                     }
                     catch (Exception ex)
@@ -450,5 +517,36 @@ namespace Picky8
                 e.Cancel = true;
             }
         }
+        private WriteableBitmap MatToWriteableBitmap(Mat mat)
+        {
+            if (mat.Empty())
+                return null;
+
+            int width = mat.Width;
+            int height = mat.Height;
+            int channels = mat.Channels();
+
+            PixelFormat format = channels switch
+            {
+                1 => PixelFormats.Gray8,
+                3 => PixelFormats.Bgr24,
+                4 => PixelFormats.Bgra32,
+                _ => throw new NotSupportedException("Unsupported Mat format")
+            };
+
+            int stride = (int)mat.Step();
+            int bufferSize = stride * height;
+
+            // Create once or recreate if size/format changes
+            if (videoBitmap == null || videoBitmap.PixelWidth != width || videoBitmap.PixelHeight != height || videoBitmap.Format != format)
+            {
+                videoBitmap = new WriteableBitmap( width, height, 96, 96, format, null);
+            }
+
+            videoBitmap.WritePixels( new Int32Rect(0, 0, width, height), mat.Data, bufferSize, stride);
+
+            return videoBitmap;
+        }
+
     }
 }
