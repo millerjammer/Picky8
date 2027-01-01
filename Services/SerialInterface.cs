@@ -36,6 +36,7 @@ namespace Picky8
 
         private SerialPort serialPort;
         System.Timers.Timer msgTimer;
+        private volatile bool reconnectRequested;
 
         public SerialInterface()
         {
@@ -43,6 +44,7 @@ namespace Picky8
 
             /* Create Serial Port */
             serialPort = new SerialPort();
+            ComPortName = GetConfiguredPortName();
             serialPort.PortName = ComPortName;
             serialPort.BaudRate = GetConfiguredBaudRate();
             /* The following is critial! Or no RX for you */
@@ -73,10 +75,48 @@ namespace Picky8
             return baud > 0 ? baud : Constants.SERIAL_BAUD;
         }
 
+        private string GetConfiguredPortName()
+        {
+            string port = machine?.Settings?.SerialPortName;
+            return string.IsNullOrWhiteSpace(port) ? Constants.SERIAL_PORT : port;
+        }
+
+        public void RequestReconnect()
+        {
+            reconnectRequested = true;
+        }
+
+        private void ApplyReconnect()
+        {
+            reconnectRequested = false;
+            try
+            {
+                if (serialPort.IsOpen)
+                    serialPort.Close();
+            }
+            catch (Exception exc)
+            {
+                Debug.WriteLine("Serial close during reconnect failed: " + exc.Message);
+            }
+
+            ComPortName = GetConfiguredPortName();
+            serialPort.PortName = ComPortName;
+            serialPort.BaudRate = GetConfiguredBaudRate();
+            machine.IsHomed = false;
+            ComPortStatus = string.Format("Reconnecting: {0}", ComPortName);
+
+            if (StartSerialPortCommunication())
+                msgTimer.Interval = Constants.QUEUE_SERVICE_INTERVAL;
+            else
+                msgTimer.Interval = Constants.OPEN_PORT_INTERVAL;
+        }
+
         private bool StartSerialPortCommunication()
         {
             try
             {
+                ComPortName = GetConfiguredPortName();
+                serialPort.PortName = ComPortName;
                 serialPort.BaudRate = GetConfiguredBaudRate();
                 serialPort.Open();
             }
@@ -152,6 +192,12 @@ namespace Picky8
          * complete message in the queue to process. 
          * **********************************************************/
         {
+            if (reconnectRequested)
+            {
+                ApplyReconnect();
+                return;
+            }
+
             if (serialPort.IsOpen)
             {
                 ServiceInboundMessages();
