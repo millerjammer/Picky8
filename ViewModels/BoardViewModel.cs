@@ -57,6 +57,8 @@ namespace Picky8
             Debug.WriteLine("Set As PCB Origin");
             project.Board.ClearAlignment();
             project.Board.Origin = new Position3D(machine.Current.X, machine.Current.Y);
+            project.Board.OriginDefined = true;
+            project.UpdateBoardStatus();
         }
 
         public ICommand VerifyPlacementsCommand { get { return new RelayCommand(VerifyPlacements); } }
@@ -103,6 +105,7 @@ namespace Picky8
         private void SetAlignmentMode(int count)
         {
             project.Board.SetAlignmentPointCount(count, project.PickList);
+            project.UpdateBoardStatus();
             OnPropertyChanged(nameof(IsTwoPointAlignment));
             OnPropertyChanged(nameof(IsThreePointAlignment));
             OnPropertyChanged(nameof(IsFourPointAlignment));
@@ -145,6 +148,7 @@ namespace Picky8
             }
 
             project.Board.MarkAlignment(part.Designator, part.Placement.X, part.Placement.Y, machine.Current.X, machine.Current.Y);
+            project.UpdateBoardStatus();
         }
 
         public ICommand OnBoardPlayPauseCommand { get { return new RelayCommand(OnBoardPlayPause); } }

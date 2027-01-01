@@ -54,8 +54,25 @@ namespace Picky8.Models
                     machine.AttachedTool = null;
                 StateColor = stateColorMap[state];
                 OnPropertyChanged(nameof(State));
-                OnPropertyChanged(nameof(StateColor)); 
+                OnPropertyChanged(nameof(StateColor));
+                OnPropertyChanged(nameof(StatusTip));
             } //Notify listeners
+        }
+
+        public string StatusTip
+        {
+            get
+            {
+                if (State == TipStates.READY)
+                    return "Tool ready.";
+                if (State == TipStates.LOADED)
+                    return "Tool loaded.";
+                if (State == TipStates.STORED)
+                    return "Tool stored. Not calibrated for placement.";
+                if (State == TipStates.ERROR)
+                    return "Tool error.";
+                return "Tool not calibrated.";
+            }
         }
 
 

@@ -130,6 +130,11 @@ namespace Picky8.Models
             get { return getCurrentFeederState(); }
         }
 
+        public string StatusTip
+        {
+            get { return GetStatusTip(); }
+        }
+
         [JsonIgnore]
         private static List<Position3D> _opticalSamples = new List<Position3D>();
 
@@ -148,6 +153,20 @@ namespace Picky8.Models
             if (!string.IsNullOrEmpty(PickTool?.Description) && TapeCapacity > 0 && !string.IsNullOrEmpty(QRCode)) 
                 return StateFactory.CreateReady();
             return StateFactory.CreateNotReady();
+        }
+
+        public string GetStatusTip()
+        {
+            var missing = new List<string>();
+            if (string.IsNullOrEmpty(PickTool?.Description))
+                missing.Add("No pick tool assigned");
+            if (TapeCapacity <= 0)
+                missing.Add("Tape capacity is not set");
+            if (string.IsNullOrEmpty(QRCode))
+                missing.Add("No QR code");
+            if (missing.Count == 0)
+                return "Feeder ready: tool, tape capacity, and QR code are set.";
+            return string.Join(". ", missing) + ".";
         }
         
         public void Rename()
