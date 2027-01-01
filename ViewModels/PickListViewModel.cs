@@ -104,16 +104,6 @@ namespace Picky8.ViewModels
             PlacementTour.Start(parts, "Align placement");
         }
 
-        public ICommand CaptureAlignmentPointCommand => new RelayCommand(CaptureAlignmentPoint);
-        public void CaptureAlignmentPoint(object part)
-        {
-            PartModel? selected = GetParts(part).FirstOrDefault() ?? SelectedParts.FirstOrDefault() ?? machine.SelectedPickListPart;
-            if (selected == null)
-                return;
-
-            project.Board.CaptureAlignmentPoint(selected, machine.Current.X, machine.Current.Y);
-        }
-
         public ICommand StopPlacementTourCommand => new RelayCommand(StopPlacementTour);
         public void StopPlacementTour(object parameter)
         {

@@ -65,70 +65,153 @@ namespace Picky8.Models
         {
         }
 
+        private string align1Designator = "";
+        public string Align1Designator
+        {
+            get { return align1Designator; }
+            set { align1Designator = value ?? ""; OnPropertyChanged(nameof(Align1Designator)); }
+        }
+
+        private string align2Designator = "";
+        public string Align2Designator
+        {
+            get { return align2Designator; }
+            set { align2Designator = value ?? ""; OnPropertyChanged(nameof(Align2Designator)); }
+        }
+
+        private string align3Designator = "";
+        public string Align3Designator
+        {
+            get { return align3Designator; }
+            set { align3Designator = value ?? ""; OnPropertyChanged(nameof(Align3Designator)); }
+        }
+
+        private double translationX;
+        private double translationY;
+        private double boardCenterX;
+        private double boardCenterY;
+        private double machineCenterX;
+        private double machineCenterY;
+
         public Position3D MapPartToMachine(double partXMils, double partYMils)
         {
-            if (AlignmentPoints != null && AlignmentPoints.Count >= 2)
+            List<BoardAlignmentPoint> marked = MarkedPoints();
+            double boardX = partXMils * Constants.MIL_TO_MM;
+            double boardY = partYMils * Constants.MIL_TO_MM;
+
+            if (marked.Count >= 2)
             {
-                BoardAlignmentPoint first = AlignmentPoints[0];
-                double localX = (partXMils - first.PartX) * Constants.MIL_TO_MM;
-                double localY = (partYMils - first.PartY) * Constants.MIL_TO_MM;
+                double localX = boardX - boardCenterX;
+                double localY = boardY - boardCenterY;
                 double radians = RotationDegrees * Math.PI / 180.0;
                 double cos = Math.Cos(radians);
                 double sin = Math.Sin(radians);
                 return new Position3D(
-                    first.MachineX + (localX * cos) - (localY * sin),
-                    first.MachineY + (localX * sin) + (localY * cos));
+                    machineCenterX + (localX * cos) - (localY * sin),
+                    machineCenterY + (localX * sin) + (localY * cos));
             }
 
-            if (AlignmentPoints != null && AlignmentPoints.Count == 1)
+            if (marked.Count == 1)
             {
-                BoardAlignmentPoint point = AlignmentPoints[0];
-                double originX = point.MachineX - (point.PartX * Constants.MIL_TO_MM);
-                double originY = point.MachineY - (point.PartY * Constants.MIL_TO_MM);
                 return new Position3D(
-                    originX + (partXMils * Constants.MIL_TO_MM),
-                    originY + (partYMils * Constants.MIL_TO_MM));
+                    boardX + translationX,
+                    boardY + translationY);
             }
 
             return new Position3D(
-                Origin.X + (partXMils * Constants.MIL_TO_MM),
-                Origin.Y + (partYMils * Constants.MIL_TO_MM));
+                Origin.X + boardX,
+                Origin.Y + boardY);
         }
 
         public void CaptureAlignmentPoint(PartModel part, double machineX, double machineY)
         {
             if (part == null)
                 return;
+            MarkAlignment(part.Designator, part.Placement.X, part.Placement.Y, machineX, machineY);
+        }
+
+        public void MarkAlignment(string designator, double partX, double partY, double machineX, double machineY)
+        {
             if (AlignmentPoints == null)
                 AlignmentPoints = new ObservableCollection<BoardAlignmentPoint>();
 
             BoardAlignmentPoint? existing = AlignmentPoints.FirstOrDefault(point =>
-                string.Equals(point.Designator, part.Designator, StringComparison.OrdinalIgnoreCase));
-            if (existing != null)
-                AlignmentPoints.Remove(existing);
-            else if (AlignmentPoints.Count >= 2)
-                AlignmentPoints.RemoveAt(0);
-
-            AlignmentPoints.Add(new BoardAlignmentPoint
+                string.Equals(point.Designator, designator, StringComparison.OrdinalIgnoreCase));
+            if (existing == null)
             {
-                Designator = part.Designator ?? "",
-                PartX = part.Placement.X,
-                PartY = part.Placement.Y,
-                MachineX = machineX,
-                MachineY = machineY
-            });
+                existing = new BoardAlignmentPoint { Designator = designator ?? "" };
+                AlignmentPoints.Add(existing);
+            }
+
+            existing.PartX = partX;
+            existing.PartY = partY;
+            existing.MachineX = machineX;
+            existing.MachineY = machineY;
+            existing.IsMarked = true;
             RecomputeAlignment();
         }
 
         public void ClearAlignment()
         {
-            AlignmentPoints?.Clear();
+            if (AlignmentPoints != null)
+            {
+                foreach (BoardAlignmentPoint point in AlignmentPoints)
+                {
+                    point.IsMarked = false;
+                    point.ResidualMm = 0;
+                }
+            }
             RecomputeAlignment();
+        }
+
+        public void PreselectAlignmentParts(IEnumerable<PartModel> pickList)
+        {
+            List<PartModel> parts = pickList?.Where(part => part?.Placement != null).ToList() ?? new List<PartModel>();
+            if (parts.Count == 0)
+                return;
+            if (!string.IsNullOrWhiteSpace(Align1Designator) || !string.IsNullOrWhiteSpace(Align2Designator) || !string.IsNullOrWhiteSpace(Align3Designator))
+                return;
+
+            List<PartModel> chosen = ChooseSpreadParts(parts);
+            if (chosen.Count > 0) Align1Designator = chosen[0].Designator;
+            if (chosen.Count > 1) Align2Designator = chosen[1].Designator;
+            if (chosen.Count > 2) Align3Designator = chosen[2].Designator;
+        }
+
+        public void MigrateAlignmentPoints()
+        {
+            if (AlignmentPoints == null)
+                return;
+
+            foreach (BoardAlignmentPoint point in AlignmentPoints)
+            {
+                if (!point.IsMarked && (Math.Abs(point.MachineX) > 0.0001 || Math.Abs(point.MachineY) > 0.0001))
+                    point.IsMarked = true;
+            }
+
+            List<BoardAlignmentPoint> marked = AlignmentPoints.Where(point => point.IsMarked).ToList();
+            if (string.IsNullOrWhiteSpace(Align1Designator) && marked.Count > 0)
+                Align1Designator = marked[0].Designator;
+            if (string.IsNullOrWhiteSpace(Align2Designator) && marked.Count > 1)
+                Align2Designator = marked[1].Designator;
+            if (string.IsNullOrWhiteSpace(Align3Designator) && marked.Count > 2)
+                Align3Designator = marked[2].Designator;
+        }
+
+        public PartModel? FindAlignPart(IEnumerable<PartModel> pickList, string designator)
+        {
+            if (pickList == null || string.IsNullOrWhiteSpace(designator))
+                return null;
+            return pickList.FirstOrDefault(part => string.Equals(part.Designator, designator, StringComparison.OrdinalIgnoreCase));
         }
 
         public void RecomputeAlignment()
         {
-            if (AlignmentPoints == null || AlignmentPoints.Count == 0)
+            List<BoardAlignmentPoint> marked = MarkedPoints();
+            foreach (BoardAlignmentPoint point in AlignmentPoints ?? Enumerable.Empty<BoardAlignmentPoint>())
+                point.ResidualMm = 0;
+
+            if (marked.Count == 0)
             {
                 RotationDegrees = 0;
                 ScaleErrorPercent = 0;
@@ -137,44 +220,154 @@ namespace Picky8.Models
                 return;
             }
 
-            if (AlignmentPoints.Count == 1)
+            if (marked.Count == 1)
             {
-                BoardAlignmentPoint point = AlignmentPoints[0];
-                Origin = new Position3D(
-                    point.MachineX - (point.PartX * Constants.MIL_TO_MM),
-                    point.MachineY - (point.PartY * Constants.MIL_TO_MM));
+                BoardAlignmentPoint point = marked[0];
+                translationX = point.MachineX - (point.PartX * Constants.MIL_TO_MM);
+                translationY = point.MachineY - (point.PartY * Constants.MIL_TO_MM);
+                Origin = new Position3D(translationX, translationY);
                 RotationDegrees = 0;
                 ScaleErrorPercent = 0;
                 AlignmentSummary = "Board alignment: 1 point, translation only";
-                Debug.WriteLine(AlignmentSummary + " origin " + Origin.X.ToString("0.000") + ", " + Origin.Y.ToString("0.000"));
+                Debug.WriteLine(AlignmentSummary);
                 return;
             }
 
-            BoardAlignmentPoint first = AlignmentPoints[0];
-            BoardAlignmentPoint second = AlignmentPoints[1];
-            double boardDx = (second.PartX - first.PartX) * Constants.MIL_TO_MM;
-            double boardDy = (second.PartY - first.PartY) * Constants.MIL_TO_MM;
-            double machineDx = second.MachineX - first.MachineX;
-            double machineDy = second.MachineY - first.MachineY;
-            double boardLength = Math.Sqrt((boardDx * boardDx) + (boardDy * boardDy));
-            double machineLength = Math.Sqrt((machineDx * machineDx) + (machineDy * machineDy));
-            if (boardLength < 0.001 || machineLength < 0.001)
+            boardCenterX = marked.Average(point => point.PartX * Constants.MIL_TO_MM);
+            boardCenterY = marked.Average(point => point.PartY * Constants.MIL_TO_MM);
+            machineCenterX = marked.Average(point => point.MachineX);
+            machineCenterY = marked.Average(point => point.MachineY);
+
+            double dot = 0;
+            double cross = 0;
+            double boardRms = 0;
+            double machineRms = 0;
+            foreach (BoardAlignmentPoint point in marked)
+            {
+                double bx = (point.PartX * Constants.MIL_TO_MM) - boardCenterX;
+                double by = (point.PartY * Constants.MIL_TO_MM) - boardCenterY;
+                double mx = point.MachineX - machineCenterX;
+                double my = point.MachineY - machineCenterY;
+                dot += (bx * mx) + (by * my);
+                cross += (bx * my) - (by * mx);
+                boardRms += (bx * bx) + (by * by);
+                machineRms += (mx * mx) + (my * my);
+            }
+
+            if (boardRms < 0.000001 || machineRms < 0.000001)
             {
                 AlignmentSummary = "Board alignment: points are too close together";
                 Debug.WriteLine(AlignmentSummary);
                 return;
             }
 
-            double rotation = (Math.Atan2(machineDy, machineDx) - Math.Atan2(boardDy, boardDx)) * 180.0 / Math.PI;
-            RotationDegrees = rotation;
-            ScaleErrorPercent = ((machineLength / boardLength) - 1.0) * 100.0;
-            Position3D mappedOrigin = MapPartToMachine(0, 0);
-            Origin = mappedOrigin;
+            RotationDegrees = Math.Atan2(cross, dot) * 180.0 / Math.PI;
+            ScaleErrorPercent = ((Math.Sqrt(machineRms) / Math.Sqrt(boardRms)) - 1.0) * 100.0;
+
+            double maxResidual = 0;
+            foreach (BoardAlignmentPoint point in marked)
+            {
+                Position3D predicted = MapPartToMachine(point.PartX, point.PartY);
+                double dx = predicted.X - point.MachineX;
+                double dy = predicted.Y - point.MachineY;
+                point.ResidualMm = Math.Sqrt((dx * dx) + (dy * dy));
+                if (point.ResidualMm > maxResidual)
+                    maxResidual = point.ResidualMm;
+            }
+
+            Origin = MapPartToMachine(0, 0);
             AlignmentSummary = string.Format(
-                "Board alignment: rotation {0:0.000} deg, scale error {1:0.000}% (scale not applied)",
+                "Board alignment: {0} pts, rotation {1:0.000} deg, scale error {2:0.000}%, max residual {3:0.000} mm (rigid)",
+                marked.Count,
                 RotationDegrees,
-                ScaleErrorPercent);
+                ScaleErrorPercent,
+                maxResidual);
             Debug.WriteLine(AlignmentSummary);
+        }
+
+        private List<BoardAlignmentPoint> MarkedPoints()
+        {
+            if (AlignmentPoints == null)
+                return new List<BoardAlignmentPoint>();
+            return AlignmentPoints.Where(point => point.IsMarked).ToList();
+        }
+
+        private static List<PartModel> ChooseSpreadParts(List<PartModel> parts)
+        {
+            List<PartModel> fiducials = parts.Where(IsFiducial).ToList();
+            List<PartModel> candidates = fiducials.Count >= 3
+                ? fiducials
+                : parts.Where(part => !IsPcbFeature(part) || IsFiducial(part)).ToList();
+            if (candidates.Count < 3)
+                candidates = parts;
+            if (candidates.Count <= 3)
+                return candidates;
+
+            if (candidates.Count > 40)
+                candidates = ExtremeParts(candidates);
+
+            PartModel? bestA = null;
+            PartModel? bestB = null;
+            PartModel? bestC = null;
+            double bestArea = -1;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                for (int j = i + 1; j < candidates.Count; j++)
+                {
+                    for (int k = j + 1; k < candidates.Count; k++)
+                    {
+                        double area = TriangleArea(candidates[i], candidates[j], candidates[k]);
+                        if (area > bestArea)
+                        {
+                            bestArea = area;
+                            bestA = candidates[i];
+                            bestB = candidates[j];
+                            bestC = candidates[k];
+                        }
+                    }
+                }
+            }
+
+            return new[] { bestA, bestB, bestC }.Where(part => part != null).Cast<PartModel>().ToList();
+        }
+
+        private static List<PartModel> ExtremeParts(List<PartModel> parts)
+        {
+            var extremes = new List<PartModel>();
+            void Add(PartModel? part)
+            {
+                if (part != null && !extremes.Contains(part))
+                    extremes.Add(part);
+            }
+
+            Add(parts.OrderBy(part => part.Placement.X).First());
+            Add(parts.OrderByDescending(part => part.Placement.X).First());
+            Add(parts.OrderBy(part => part.Placement.Y).First());
+            Add(parts.OrderByDescending(part => part.Placement.Y).First());
+            Add(parts.OrderBy(part => part.Placement.X + part.Placement.Y).First());
+            Add(parts.OrderByDescending(part => part.Placement.X + part.Placement.Y).First());
+            Add(parts.OrderBy(part => part.Placement.X - part.Placement.Y).First());
+            Add(parts.OrderByDescending(part => part.Placement.X - part.Placement.Y).First());
+            return extremes;
+        }
+
+        private static double TriangleArea(PartModel a, PartModel b, PartModel c)
+        {
+            return Math.Abs(
+                ((b.Placement.X - a.Placement.X) * (c.Placement.Y - a.Placement.Y)) -
+                ((c.Placement.X - a.Placement.X) * (b.Placement.Y - a.Placement.Y))) / 2.0;
+        }
+
+        private static bool IsFiducial(PartModel part)
+        {
+            string text = ((part.Designator ?? "") + " " + (part.Description ?? "") + " " + (part.Comment ?? "")).ToUpperInvariant();
+            return text.Contains("FID") || text.Contains("FIDUCIAL");
+        }
+
+        private static bool IsPcbFeature(PartModel part)
+        {
+            string text = ((part.Description ?? "") + " " + (part.Comment ?? "") + " " + (part.Footprint ?? "")).ToUpperInvariant();
+            return text.Contains("PCB FEATURE");
         }
 
         public void Rename()

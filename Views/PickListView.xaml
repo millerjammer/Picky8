@@ -19,7 +19,6 @@
                                              CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" 
                                              AutomationProperties.Name="AddAllToFeeder" />
             <MenuItem Header="Align Placement" Command="{Binding Data.AlignPlacementCommand, Source={StaticResource PickListCommandProxy}}" CommandParameter="{Binding SelectedItems, RelativeSource={RelativeSource AncestorType=DataGrid}}" AutomationProperties.Name="AlignComponent" />
-            <MenuItem Header="Capture Alignment Point" Command="{Binding Data.CaptureAlignmentPointCommand, Source={StaticResource PickListCommandProxy}}" CommandParameter="{Binding}" AutomationProperties.Name="CaptureAlignmentPoint" />
             <MenuItem Header="Stop Placement Tour" Command="{Binding Data.StopPlacementTourCommand, Source={StaticResource PickListCommandProxy}}" AutomationProperties.Name="StopPlacementTour" />
             <MenuItem Header="Place Component" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.GoToPlacementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />
              <MenuItem Header="Pick and Place" IsEnabled="{Binding IsAssigned}" Command="{Binding DataContext.PickPlaceComponentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" AutomationProperties.Name="PickAndPlaceComponent" />

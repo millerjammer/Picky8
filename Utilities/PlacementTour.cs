@@ -40,10 +40,16 @@ namespace Picky8.Utilities
         public static void Stop()
         {
             MachineModel machine = MachineModel.Instance;
-            foreach (MachineMessage message in queued.ToList())
+            foreach (MachineMessage message in queued.OrderByDescending(item => machine.Messages.IndexOf(item)).ToList())
             {
-                if (machine.Messages.Contains(message))
-                    machine.Messages.Remove(message);
+                int index = machine.Messages.IndexOf(message);
+                if (index < 0)
+                    continue;
+                // Only drop commands that have not started. Removing a completed
+                // command would leave RxMessageCount past the remaining queue.
+                if (index < machine.RxMessageCount)
+                    continue;
+                machine.Messages.RemoveAt(index);
             }
             queued.Clear();
             Debug.WriteLine("Placement tour stopped.");

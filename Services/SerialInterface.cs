@@ -345,9 +345,11 @@ namespace Picky8
             MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
             if (msg.state != MachineMessage.MessageState.PendingOK)
                 return;
-            if (!msg.cmdString.StartsWith("J102*"))
+            // Host-only J102 steps do not receive a firmware ok. Poll them here so a
+            // quiet serial port cannot leave the rest of the queue in ReadyToSend.
+            if (!msg.cmdString.StartsWith("J102"))
                 return;
-            if (msg.expectedOkCount > 0 && msg.receivedOkCount < msg.expectedOkCount)
+            if (msg.cmdString.StartsWith("J102*") && msg.expectedOkCount > 0 && msg.receivedOkCount < msg.expectedOkCount)
                 return;
             if (msg.messageCommand != null && msg.messageCommand.PostMessageCommand(msg))
                 CompleteCurrentMessage(msg);
