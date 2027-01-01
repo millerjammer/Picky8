@@ -40,7 +40,15 @@ namespace Picky8.Models
             { TipStates.ERROR, "IndianRed" }
         };
 
-        public string StateColor { get; set; }
+        public string StateColor
+        {
+            get
+            {
+                if (stateColorMap.TryGetValue(state, out string color) && !string.IsNullOrWhiteSpace(color))
+                    return color;
+                return "LightGray";
+            }
+        }
 
         private TipStates state;
         public TipStates State
@@ -52,7 +60,6 @@ namespace Picky8.Models
                     machine.AttachedTool = this;
                 else if (state == TipStates.UNKNOWN || state == TipStates.STORED)
                     machine.AttachedTool = null;
-                StateColor = stateColorMap[state];
                 OnPropertyChanged(nameof(State));
                 OnPropertyChanged(nameof(StateColor));
                 OnPropertyChanged(nameof(StatusTip));
@@ -71,7 +78,7 @@ namespace Picky8.Models
                     return "Tool stored. Not calibrated for placement.";
                 if (State == TipStates.ERROR)
                     return "Tool error.";
-                return "Tool not calibrated.";
+                return "Not calibrated.";
             }
         }
 
@@ -107,11 +114,20 @@ namespace Picky8.Models
             set { if (length != value) { length = value; OnPropertyChanged(nameof(Length)); } }
         }
         
-        private PickToolCalPosition toolCal;
+        private PickToolCalPosition toolCal = new PickToolCalPosition();
         public PickToolCalPosition ToolCal
         {
-            get { return toolCal; }
-            set { toolCal = value; OnPropertyChanged(nameof(ToolCal)); }
+            get
+            {
+                if (toolCal == null)
+                    toolCal = new PickToolCalPosition();
+                return toolCal;
+            }
+            set
+            {
+                toolCal = value ?? new PickToolCalPosition();
+                OnPropertyChanged(nameof(ToolCal));
+            }
         }
         
         public bool RunoutSaved { get; set; }
@@ -119,13 +135,13 @@ namespace Picky8.Models
         public double RunoutCenterY { get; set; }
         public double RunoutRadiusPx { get; set; }
         public double RunoutPhaseDeg { get; set; }
-        public string RunoutResult { get; set; }
-        public string RunoutSavedAt { get; set; }
+        public string RunoutResult { get; set; } = "";
+        public string RunoutSavedAt { get; set; } = "";
         public bool CamToToolSaved { get; set; }
         public double CamToToolX { get; set; }
         public double CamToToolY { get; set; }
-        public string CamToToolResult { get; set; }
-        public string CamToToolSavedAt { get; set; }
+        public string CamToToolResult { get; set; } = "";
+        public string CamToToolSavedAt { get; set; } = "";
 
         public PickToolModel(string name)
         {
@@ -137,6 +153,7 @@ namespace Picky8.Models
                 UniqueID = DateTime.Now.ToString("HHmmss-dd-MM-yy");
             }
             ToolStorage = new Position3D();
+            ToolCal = new PickToolCalPosition();
             state = TipStates.UNKNOWN;
 
             TipList = new List<TipStyle>
@@ -153,8 +170,21 @@ namespace Picky8.Models
         private void OnDeserialized(StreamingContext context)
         {
             // We have to manually set a combo box because the object reference is different on load
-            SelectedTip = TipList.FirstOrDefault(t => t.TipName == SelectedTip?.TipName);
-            
+            if (TipList == null || TipList.Count == 0)
+            {
+                TipList = new List<TipStyle>
+                {
+                    new TipStyle("28GA <Fine>", 1.2),
+                    new TipStyle("24GA <Small>", 1.5),
+                    new TipStyle("20GA <Medium>", 2.2),
+                    new TipStyle("18GA <Large>", 3.5),
+                };
+            }
+            SelectedTip = TipList.FirstOrDefault(t => t.TipName == SelectedTip?.TipName) ?? TipList.FirstOrDefault();
+            if (ToolStorage == null)
+                ToolStorage = new Position3D();
+            EnsureCalibration();
+
             double height = Constants.CAMERA_FRAME_HEIGHT/2;
             double width = Constants.CAMERA_FRAME_WIDTH/2;
             double x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
@@ -167,6 +197,20 @@ namespace Picky8.Models
         private void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        public void EnsureCalibration()
+        {
+            if (toolCal == null)
+                toolCal = new PickToolCalPosition();
+            if (toolCal.TipPoints == null)
+                toolCal.TipPoints = new List<Position3D>();
+            if (toolCal.CalCircle == null)
+                toolCal.CalCircle = new Position3D();
+            RunoutResult ??= "";
+            RunoutSavedAt ??= "";
+            CamToToolResult ??= "";
+            CamToToolSavedAt ??= "";
         }
 
         public void Rename()

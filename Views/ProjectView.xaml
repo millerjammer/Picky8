@@ -147,7 +147,7 @@
                         <DataTemplate DataType="{x:Type local:PickToolModel}" >
                             <StackPanel>
                                 <TextBlock Text="{Binding Description}" />
-                                <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor}">
+                                <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor, FallbackValue=LightGray, TargetNullValue=LightGray}">
                                     <TextBlock.ToolTip>
                                         <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
                                             <TextBlock Text="{Binding StatusTip, Converter={StaticResource StatusTipConverter}}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>

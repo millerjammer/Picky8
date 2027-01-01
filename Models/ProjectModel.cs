@@ -269,6 +269,9 @@ namespace Picky8.Models
             if (Cassettes == null || Tools == null)
                 return;
 
+            foreach (var tool in Tools)
+                tool?.EnsureCalibration();
+
             foreach (var cassette in Cassettes)
             {
                 if (cassette?.Feeders == null)

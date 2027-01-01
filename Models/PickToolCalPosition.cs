@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
+using System.Runtime.Serialization;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Reflection.PortableExecutable;
@@ -79,6 +80,17 @@ namespace Picky8
         
         public PickToolCalPosition()
         {
+            tipPoints = new List<Position3D>();
+            calCircle = new Position3D();
+        }
+
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext context)
+        {
+            if (tipPoints == null)
+                tipPoints = new List<Position3D>();
+            if (calCircle == null)
+                calCircle = new Position3D();
         }                 
 
         public void LoadToolOffsetTemplateImage()
