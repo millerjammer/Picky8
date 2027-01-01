@@ -314,6 +314,7 @@ namespace Picky8
         private void ServiceOpenPort()
         {
             ServiceInboundMessages();
+            CompleteReadyCustomCommands();
             CheckPendingTimeout();
             if (machine.Messages.Count() > 0 && machine.Messages.Count() > machine.RxMessageCount)
             {
@@ -321,6 +322,34 @@ namespace Picky8
                 ServiceOutboundMessage(msg);
             }
             MaybeSendStepperKeepalive();
+        }
+
+        private static bool IsMotionCommand(string command)
+        {
+            if (string.IsNullOrWhiteSpace(command))
+                return false;
+            string text = command.TrimStart();
+            if (text.StartsWith("J102*"))
+                text = text.Substring(5);
+            return text.StartsWith("G0") || text.StartsWith("G1") || text.StartsWith("G2") ||
+                   text.StartsWith("G3") || text.StartsWith("G28") || text.StartsWith("G38") ||
+                   text.StartsWith("M400");
+        }
+
+        private void CompleteReadyCustomCommands()
+        {
+            if (machine.Messages.Count == 0 || machine.Messages.Count <= machine.RxMessageCount)
+                return;
+
+            MachineMessage msg = machine.Messages.ElementAt(machine.RxMessageCount);
+            if (msg.state != MachineMessage.MessageState.PendingOK)
+                return;
+            if (!msg.cmdString.StartsWith("J102*"))
+                return;
+            if (msg.expectedOkCount > 0 && msg.receivedOkCount < msg.expectedOkCount)
+                return;
+            if (msg.messageCommand != null && msg.messageCommand.PostMessageCommand(msg))
+                CompleteCurrentMessage(msg);
         }
 
         private void CheckPendingTimeout()
@@ -347,10 +376,20 @@ namespace Picky8
             if (machine.RxMessageCount == 0)
                 ComPortStatus = string.Format("No response from {0} - is this the Picky board?", ComPortName);
             msg.state = MachineMessage.MessageState.Timeout;
-            machine.isMachinePaused = true;
-            machine.IsHomed = false;
+            bool startupTimeout = machine.RxMessageCount == 0;
 
-            if (machine.RxMessageCount == 0)
+            if (IsMotionCommand(msg.cmdString))
+            {
+                machine.isMachinePaused = true;
+                machine.IsHomed = false;
+            }
+            else
+            {
+                // A settings command that already timed out should not unhome or freeze the queue.
+                machine.RxMessageCount++;
+            }
+
+            if (startupTimeout)
             {
                 try
                 {
@@ -434,11 +473,7 @@ namespace Picky8
             if (!serialPort.IsOpen || awaitingKeepaliveOk)
                 return;
             if (machine.Messages.Count > machine.RxMessageCount)
-            {
-                MachineMessage current = machine.Messages.ElementAt(machine.RxMessageCount);
-                if (current.state == MachineMessage.MessageState.PendingOK)
-                    return;
-            }
+                return;
 
             long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (lastStepperEnableMs > 0 && now - lastStepperEnableMs < Constants.STEPPER_KEEPALIVE_MS)
@@ -717,7 +752,7 @@ namespace Picky8
                             HandleOkForMessage(msg);
                         }
                         // Handle commands do not output an OK to the serial port - these are mostly camera commands
-                        else if (msg.cmdString.StartsWith("J102"))
+                        else if (msg.cmdString.StartsWith("J102") && !msg.cmdString.StartsWith("J102*"))
                         {
                             if (msg.messageCommand.PostMessageCommand(msg) == true)
                                 CompleteCurrentMessage(msg);
