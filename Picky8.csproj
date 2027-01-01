@@ -10,10 +10,10 @@
     <LangVersion>latest</LangVersion>
     <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
     <ApplicationIcon>Fatcow-Farm-Fresh-Hummingbird.ico</ApplicationIcon>
-    <Version>8.0.3</Version>
-    <AssemblyVersion>8.0.3</AssemblyVersion>
-    <FileVersion>8.0.3</FileVersion>
-    <InformationalVersion>8.0.3</InformationalVersion>
+    <Version>8.0.4</Version>
+    <AssemblyVersion>8.0.4</AssemblyVersion>
+    <FileVersion>8.0.4</FileVersion>
+    <InformationalVersion>8.0.4</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
