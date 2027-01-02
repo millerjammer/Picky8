@@ -107,6 +107,13 @@ namespace Picky8
             return new Position3D(x, y);
         }
 
+        public bool UsesFallbackCameraToHeadOffset()
+        {
+            double x = ToolToTarget.X - CamToTarget.X;
+            double y = ToolToTarget.Y - CamToTarget.Y;
+            return Math.Abs(x) < 0.001 && Math.Abs(y) < 0.001;
+        }
+
         private double calculatedStepsPerUnitX;
         public double CalculatedStepsPerUnitX
         {
@@ -326,6 +333,11 @@ namespace Picky8
         [JsonIgnore] public string PendingCamToolResult { get; set; }
         [JsonIgnore] public bool PendingVerifyReady { get; set; }
         [JsonIgnore] public string PendingVerifyResult { get; set; }
+        [JsonIgnore] public double CamToolCommandedX { get; set; }
+        [JsonIgnore] public double CamToolCommandedY { get; set; }
+        [JsonIgnore] public double CamToolOffsetX { get; set; }
+        [JsonIgnore] public double CamToolOffsetY { get; set; }
+        [JsonIgnore] public string CamToolOffsetSource { get; set; }
 
         private string zStepColor = "LightGray";
         public string ZStepColor { get { return zStepColor; } set { zStepColor = value; OnPropertyChanged(nameof(ZStepColor)); } }
