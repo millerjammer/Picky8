@@ -88,7 +88,31 @@ namespace Picky8.Models
         public TipStyle SelectedTip
         {
             get { return selectedTip; }
-            set { selectedTip = value; OnPropertyChanged(nameof(SelectedTip)); } //Notify listeners
+            set
+            {
+                selectedTip = value;
+                if (selectedTip != null)
+                    Diameter = selectedTip.TipDia;
+                OnPropertyChanged(nameof(SelectedTip));
+            }
+        }
+
+        private double diameter;
+        public double Diameter
+        {
+            get
+            {
+                if (diameter > 0)
+                    return diameter;
+                return selectedTip?.TipDia ?? 1.2;
+            }
+            set
+            {
+                if (diameter == value)
+                    return;
+                diameter = value;
+                OnPropertyChanged(nameof(Diameter));
+            }
         }
 
         public string UniqueID { get; set; }
@@ -164,6 +188,7 @@ namespace Picky8.Models
                 new TipStyle("18GA <Large>", 3.5),
             };
             SelectedTip = TipList.FirstOrDefault();
+            Diameter = SelectedTip?.TipDia ?? 1.2;
         }
 
         [OnDeserialized]
@@ -180,7 +205,12 @@ namespace Picky8.Models
                     new TipStyle("18GA <Large>", 3.5),
                 };
             }
+            double savedDiameter = diameter;
             SelectedTip = TipList.FirstOrDefault(t => t.TipName == SelectedTip?.TipName) ?? TipList.FirstOrDefault();
+            if (savedDiameter > 0)
+                Diameter = savedDiameter;
+            else if (diameter <= 0)
+                Diameter = SelectedTip?.TipDia ?? 1.2;
             if (ToolStorage == null)
                 ToolStorage = new Position3D();
             EnsureCalibration();
@@ -247,7 +277,9 @@ namespace Picky8.Models
             MachineModel machine = MachineModel.Instance;
             double offset_to_head_x = Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
             double offset_to_head_y = Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
-            Mat template = Cv2.ImRead(ToolCal.ToolTemplateFileName, ImreadModes.Color);
+            Mat template = ImageFile.TryRead(ToolCal.ToolTemplateFileName);
+            if (template == null)
+                return;
             Position3D calPixPos = new Position3D();
            
             // Down Camera
@@ -275,19 +307,23 @@ namespace Picky8.Models
              * ------------------------------------------------------------*/
 
             MachineModel machine = MachineModel.Instance;
+            machine.SelectedPickTool = this;
             Picky8.CalibrationSteps.QueueRunout();
 
             // Get Length
-            machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
-            machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            machine.Messages.Add(GCommand.G_FinishMoves());
-            machine.Messages.Add(GCommand.CalculateToolLength(this, machine.Cal.Target.UpperPad));
-            machine.Messages.Add(GCommand.G_SetZPosition(0));
-            machine.Messages.Add(GCommand.G_FinishMoves());
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_FinishMoves());
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.CalculateToolLength(this, machine.Cal.Target.UpperPad));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_FinishMoves());
+
+            // Measure the camera-to-tool offset for this tool after runout.
+            Picky8.CalibrationSteps.QueueCamToTool(restart: false);
 
             // Finish
-            machine.Messages.Add(GCommand.SetToolState(machine.SelectedPickTool, TipStates.READY));
-            machine.Messages.Add(GCommand.G_EnableCalIlluminator(false));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.SetToolState(this, TipStates.READY));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(false));
         }
               
 

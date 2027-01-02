@@ -376,7 +376,6 @@ namespace Picky8.ViewModels
             }
             else
             {
-                Debug.WriteLine(SelectedItem.GetType().Name);
                 CurrentView = null; // Or another default view
             }
         }

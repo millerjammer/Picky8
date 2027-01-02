@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Reflection.PortableExecutable;
 using System.Windows.Media.Media3D;
 using Picky8.Utilities;
+
 using System.Windows.Controls;
 
 
@@ -95,30 +96,24 @@ namespace Picky8
 
         public void LoadToolOffsetTemplateImage()
         {
-            try
+            using Mat img = ImageFile.TryRead(ToolTemplateFileName);
+            if (img == null)
             {
-                Mat img = Cv2.ImRead(ToolTemplateFileName, ImreadModes.Color);
-                ToolTemplateImage = BitmapSource.Create(img.Width, img.Height, 96, 96, PixelFormats.Bgr24, null, img.Data, (int)(img.Step() * img.Height), (int)img.Step());
+                ToolTemplateImage = null;
+                return;
             }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("No Template to load. " + ex.ToString());
-            }
-
+            ToolTemplateImage = BitmapSource.Create(img.Width, img.Height, 96, 96, PixelFormats.Bgr24, null, img.Data, (int)(img.Step() * img.Height), (int)img.Step());
         }
 
         public void LoadToolCalImage()
         {
-            try
+            using Mat img = ImageFile.TryRead(ToolCalFileName);
+            if (img == null)
             {
-                Mat img = Cv2.ImRead(ToolCalFileName, ImreadModes.Color);
-                ToolCalImage = BitmapSource.Create(img.Width, img.Height, 96, 96, PixelFormats.Bgr24, null, img.Data, (int)(img.Step() * img.Height), (int)img.Step());
+                ToolCalImage = null;
+                return;
             }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("No Tool Cal to load. " + ex.ToString());
-            }
-
+            ToolCalImage = BitmapSource.Create(img.Width, img.Height, 96, 96, PixelFormats.Bgr24, null, img.Data, (int)(img.Step() * img.Height), (int)img.Step());
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

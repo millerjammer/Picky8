@@ -322,7 +322,9 @@ namespace Picky8
             double mm_y = (Constants.UPCAM_CAL_SQUARE_MM / 3);
 
             // Load Template
-            Mat template = Cv2.ImRead(machine.Cal.UpCamTemplateFileName, ImreadModes.Color);
+            Mat template = ImageFile.TryRead(machine.Cal.UpCamTemplateFileName);
+            if (template == null)
+                return;
 
             // Search Area 
             int width = (int)(Constants.CAMERA_FRAME_WIDTH / 2);

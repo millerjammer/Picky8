@@ -11,6 +11,7 @@ using Picky8.Dialogs;
 using Picky8.ViewModels;
 using System.Windows;
 using Picky8.Models;
+using Picky8.Utilities;
 using System.Reflection.PortableExecutable;
 
 
@@ -186,7 +187,9 @@ namespace Picky8
             MachineModel machine = MachineModel.Instance;
 
             /* Upper Search Area */
-            Mat upperTemplate = Cv2.ImRead(UpperTemplateFileName, ImreadModes.Color);
+            Mat upperTemplate = ImageFile.TryRead(UpperTemplateFileName);
+            if (upperTemplate == null)
+                return;
             int width = (int)(roi_factor * upperTemplate.Width);
             int height = (int)(roi_factor * upperTemplate.Height);
             int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
@@ -194,7 +197,9 @@ namespace Picky8
             Position3D roi_upper = new Position3D(x, y, machine.Cal.MMPerPixUpper.Z, width, height);
 
             /* Lower Search Area */
-            Mat lowerTemplate = Cv2.ImRead(LowerTemplateFileName, ImreadModes.Color);
+            Mat lowerTemplate = ImageFile.TryRead(LowerTemplateFileName);
+            if (lowerTemplate == null)
+                return;
             width = (int)(roi_factor * lowerTemplate.Width);
             height = (int)(roi_factor * lowerTemplate.Height);
             x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
@@ -250,8 +255,10 @@ namespace Picky8
         {
             MachineModel machine = MachineModel.Instance;
 
-            upperTemplate = Cv2.ImRead(UpperTemplateFileName, ImreadModes.Color);
-            lowerTemplate = Cv2.ImRead(LowerTemplateFileName, ImreadModes.Color);
+            upperTemplate = ImageFile.TryRead(UpperTemplateFileName);
+            lowerTemplate = ImageFile.TryRead(LowerTemplateFileName);
+            if ((calibrationUpper && upperTemplate == null) || (!calibrationUpper && lowerTemplate == null))
+                return;
 
             /* Search Area - middle quarter */
             int width = (int)(Constants.CAMERA_FRAME_WIDTH / 3);
@@ -298,7 +305,9 @@ namespace Picky8
              * ------------------------------------------------------------*/
             
             MachineModel machine = MachineModel.Instance;
-            Mat template = Cv2.ImRead(templateFile, ImreadModes.Color);
+            Mat template = ImageFile.TryRead(templateFile);
+            if (template == null)
+                return;
 
             /* Search Area */
             int width = (int)(roi_factor * template.Width);
@@ -330,7 +339,9 @@ namespace Picky8
 
             // Load template to use
             MachineModel machine = MachineModel.Instance;
-            Mat template = Cv2.ImRead(GridTemplateFileName, ImreadModes.Color);
+            Mat template = ImageFile.TryRead(GridTemplateFileName);
+            if (template == null)
+                return;
 
             // Search Area 
             int width = (int)(roi_factor * template.Width);

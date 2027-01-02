@@ -130,6 +130,16 @@ namespace Picky8.Models
             get { return getCurrentFeederState(); }
         }
 
+        public string Status
+        {
+            get { return getCurrentFeederState()?.Name ?? "Not Ready"; }
+        }
+
+        public bool IsAssigned
+        {
+            get { return Part != null; }
+        }
+
         public string StatusTip
         {
             get { return string.IsNullOrWhiteSpace(GetStatusTip()) ? "Status unavailable" : GetStatusTip(); }

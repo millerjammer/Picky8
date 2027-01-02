@@ -627,7 +627,6 @@ namespace Picky8
                 }
                 else if (matches.Count > 1 && matches[0].Value == "0" && matches[1].Value == "9")
                 {
-                    Debug.WriteLine("tools closed");
                     machine.backToolStorageOpen(false);
                 }
             }
