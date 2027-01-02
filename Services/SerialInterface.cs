@@ -769,6 +769,13 @@ namespace Picky8
                                 msg.cmdString = string.Format("Z_PROBE Endpoint Status") + msg.cmdString.Substring(4);  // Ignore this command
                             }
                         }
+                        else if (msg.cmdString.StartsWith("G38") && line.IndexOf("Failed to reach target", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            // G38.4 probe travelled its full distance without the pressure sensor
+                            // triggering. That is a normal "no contact" result (e.g. a Z jog in
+                            // free air), not a fault: don't pause or un-home the machine.
+                            Debug.WriteLine("Probe: no contact before target (" + msg.cmdString.Trim() + ")");
+                        }
                         else if (line.StartsWith("Error:", StringComparison.OrdinalIgnoreCase) || line.StartsWith("!!"))
                         {
                             Debug.WriteLine("Firmware error: " + line);
