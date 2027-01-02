@@ -352,6 +352,7 @@ namespace Picky8
         [JsonIgnore] public double CamToolGuessX { get; set; }
         [JsonIgnore] public double CamToolGuessY { get; set; }
         [JsonIgnore] public bool CamToolAngleDone { get; set; }
+        [JsonIgnore] public bool CamToolAverageOppositeAngles { get; set; }
         [JsonIgnore] public int CamToolIterations { get; set; }
         [JsonIgnore] public double CamToolResidualMm { get; set; }
         [JsonIgnore] public string CamToolWarning { get; set; }

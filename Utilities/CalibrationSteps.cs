@@ -115,7 +115,7 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("scale"));
         }
 
-        public static void QueueRunout()
+        public static void QueueRunout(bool restart = true, bool touchAtCamToolHead = false)
         {
             MachineModel machine = MachineModel.Instance;
             Mat tipTemplate = LoadTipTemplate(out string missingTip);
@@ -129,13 +129,23 @@ namespace Picky8
             machine.Cal.CamToolTemplate = tipTemplate;
             var tipRoi = TipSearchRoi(tipTemplate);
 
-            CalibrationTour.Begin();
+            if (restart)
+                CalibrationTour.Begin();
             machine.Cal.RunoutSamples.Clear();
             double ox = machine.Cal.ToolUpCamOrigin.X;
             double oy = machine.Cal.ToolUpCamOrigin.Y;
             CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(true));
             CalibrationTour.Queue(GCommand.SetCamera(machine.Cal.upCamSettings ?? machine.upCamera.Settings, machine.upCamera));
-            CalibrationTour.MoveXY(ox, oy);
+            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+            if (touchAtCamToolHead)
+            {
+                CalibrationTour.Queue(GCommand.PrepareCamToolHeadTouch());
+                CalibrationTour.MoveXY(0, 0);
+            }
+            else
+            {
+                CalibrationTour.MoveXY(ox, oy);
+            }
             for (int angle = 0; angle < 360; angle += 45)
             {
                 CalibrationTour.Queue(GCommand.G_SetZPosition(0));
@@ -160,7 +170,7 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("runout"));
         }
 
-        public static void QueueCamToTool(bool restart = true)
+        public static bool QueueCamToTool(bool restart = true, bool averageOppositeAngles = false)
         {
             MachineModel machine = MachineModel.Instance;
             CalibrationModel cal = machine.Cal;
@@ -168,12 +178,14 @@ namespace Picky8
             if (restart)
                 CalibrationTour.Begin();
 
+            cal.CamToolAverageOppositeAngles = averageOppositeAngles;
+
             if (LoadTipTemplate(out string missingTip) == null)
             {
                 cal.PendingCamToolReady = false;
                 cal.PendingCamToolResult = missingTip;
                 cal.RefreshStepStatus();
-                return;
+                return false;
             }
 
             bool targetUnset = Math.Abs(cal.CamToTarget.X) < 0.001 && Math.Abs(cal.CamToTarget.Y) < 0.001;
@@ -182,10 +194,10 @@ namespace Picky8
             {
                 cal.PendingCamToolReady = false;
                 cal.PendingCamToolResult = targetUnset
-                    ? "Set Down Camera-to-Surface Tool Target first, then run camera-to-tool."
-                    : "Surface target template is missing. Apply the upper calibration target so the down camera can find it.";
+                    ? "Set Down Camera-to-Surface Tool Target on the Calibration tab first, then calibrate the tool."
+                    : "Surface target template is missing. Apply the upper calibration target on the Calibration tab so the down camera can find it.";
                 cal.RefreshStepStatus();
-                return;
+                return false;
             }
 
             cal.CamToolTemplate = template;
@@ -199,9 +211,9 @@ namespace Picky8
             if (template.Width > Constants.CAMERA_FRAME_WIDTH || template.Height > Constants.CAMERA_FRAME_HEIGHT)
             {
                 cal.PendingCamToolReady = false;
-                cal.PendingCamToolResult = "Surface target template is larger than the camera frame. Recapture the template with Apply.";
+                cal.PendingCamToolResult = "Surface target template is larger than the camera frame. Recapture the template with Apply on the Calibration tab.";
                 cal.RefreshStepStatus();
-                return;
+                return false;
             }
 
             int width = Math.Min(Constants.CAMERA_FRAME_WIDTH, Math.Max(template.Width * 3, template.Width));
@@ -214,9 +226,9 @@ namespace Picky8
                 height = Constants.CAMERA_FRAME_HEIGHT - y;
             var roi = new OpenCvSharp.Rect(x, y, width, height);
 
+            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             CalibrationTour.Queue(GCommand.G_EnableIlluminator(true));
             CalibrationTour.Queue(GCommand.SetCamera(cal.Target.upperSettings ?? machine.downCamera.Settings, machine.downCamera));
-            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             CalibrationTour.MoveXY(cal.CamToTarget.X, cal.CamToTarget.Y);
             CalibrationTour.Queue(GCommand.G_FinishMoves());
             CalibrationTour.Queue(GCommand.Delay(300));
@@ -225,7 +237,7 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(
                 cal.CamToolTemplateHit,
                 string.Format(
-                    "Surface target not found by the down camera. Check the target is in view at CamToTarget ({0:F3},{1:F3}), lighting/camera settings match when the template was captured, or recapture the template with Apply.",
+                    "Surface target not found by the down camera. Set or recapture Down Camera-to-Surface Tool Target on the Calibration tab. Check the target is in view at CamToTarget ({0:F3},{1:F3}), and that lighting/camera settings match when the template was captured.",
                     cal.CamToTarget.X, cal.CamToTarget.Y)));
             CalibrationTour.Queue(GCommand.SetPositionFromPixelOffset(cal.CamToolTemplateHit, 1.0, downCamera: true));
             CalibrationTour.Queue(GCommand.G_SetPosition(0, 0, 0, 0, 0));
@@ -233,7 +245,7 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.G_QueryPosition());
             CalibrationTour.Queue(GCommand.RecordUpCamCenter());
 
-            double[] angles = tool != null && tool.RunoutSaved ? new[] { 0.0 } : new[] { 0.0, 180.0 };
+            double[] angles = !averageOppositeAngles && tool != null && tool.RunoutSaved ? new[] { 0.0 } : new[] { 0.0, 180.0 };
             CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(true));
             Mat tipTemplate = LoadTipTemplate(out _);
             cal.CamToolTemplate = tipTemplate;
@@ -265,6 +277,71 @@ namespace Picky8
             }
             CalibrationTour.Queue(GCommand.G_SetRotation(0));
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("camtool"));
+            return true;
+        }
+
+        public static void QueueToolCalibration(PickToolModel tool)
+        {
+            /*--------------------------------------------------------------
+             * Tool-page calibrate. First motion is the saved surface target.
+             * Camera-to-tool averages 0 and 180 deg so H is the rotation axis
+             * without needing a prior runout. Runout and length then touch at H.
+             * ------------------------------------------------------------*/
+            MachineModel machine = MachineModel.Instance;
+            CalibrationModel cal = machine.Cal;
+            machine.SelectedPickTool = tool;
+
+            if (LoadTipTemplate(out string missingTip) == null)
+            {
+                FailToolCalibration(missingTip);
+                return;
+            }
+
+            bool targetUnset = cal.CamToTarget == null
+                || (Math.Abs(cal.CamToTarget.X) < 0.001 && Math.Abs(cal.CamToTarget.Y) < 0.001);
+            if (targetUnset)
+            {
+                FailToolCalibration("Set Down Camera-to-Surface Tool Target on the Calibration tab first, then calibrate the tool.");
+                return;
+            }
+
+            if (ImageFile.TryRead(cal.Target.UpperTemplateFileName) == null)
+            {
+                FailToolCalibration("Surface target template is missing. Apply the upper calibration target on the Calibration tab so the down camera can find it.");
+                return;
+            }
+
+            CalibrationTour.Begin();
+            if (!QueueCamToTool(restart: false, averageOppositeAngles: true))
+                return;
+
+            CalibrationTour.Queue(GCommand.AbortIfCamToolNotReady());
+            QueueRunout(restart: false, touchAtCamToolHead: true);
+
+            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+            CalibrationTour.Queue(GCommand.G_SetRotation(0));
+            CalibrationTour.Queue(GCommand.PrepareCamToolHeadTouch());
+            CalibrationTour.MoveXY(0, 0);
+            CalibrationTour.Queue(GCommand.G_FinishMoves());
+            CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+            CalibrationTour.Queue(GCommand.G_FinishMoves());
+            CalibrationTour.Queue(GCommand.CalculateToolLength(tool, machine.Cal.Target.UpperPad));
+            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+            CalibrationTour.Queue(GCommand.G_FinishMoves());
+
+            CalibrationTour.Queue(GCommand.SetToolState(tool, PickToolModel.TipStates.READY));
+            CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(false));
+            CalibrationTour.Queue(GCommand.FinishToolCalibration(tool));
+        }
+
+        private static void FailToolCalibration(string message)
+        {
+            CalibrationModel cal = MachineModel.Instance.Cal;
+            cal.PendingCamToolReady = false;
+            cal.PendingRunoutReady = false;
+            cal.PendingCamToolResult = message;
+            cal.PendingRunoutResult = message;
+            cal.RefreshStepStatus();
         }
 
         public static void QueueVerify()
@@ -460,7 +537,7 @@ namespace Picky8
             double headY = cal.CamToolHeadSamples.Average(p => p.Y);
             PickToolModel tool = machine.AttachedTool ?? machine.SelectedPickTool;
             string axisNote = "Averaged head position at 0 and 180 deg.";
-            if (tool != null && tool.RunoutSaved)
+            if (!cal.CamToolAverageOppositeAngles && tool != null && tool.RunoutSaved)
             {
                 var tipMm = UpCamGeometry.PixelOffsetToMachineMm(
                     tool.RunoutCenterX + (tool.RunoutRadiusPx * Math.Cos(tool.RunoutPhaseDeg * Math.PI / 180.0)),
