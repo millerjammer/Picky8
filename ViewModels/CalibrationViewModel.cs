@@ -39,8 +39,6 @@ namespace Picky8
         public ICommand SaveSheetScaleCommand { get { return new RelayCommand(() => SaveStep("scale")); } }
         public ICommand RunRunoutCommand { get { return new RelayCommand(() => CalibrationSteps.QueueRunout()); } }
         public ICommand SaveRunoutCommand { get { return new RelayCommand(() => SaveStep("runout")); } }
-        public ICommand RunCamToolCommand { get { return new RelayCommand(() => CalibrationSteps.QueueCamToTool()); } }
-        public ICommand SaveCamToolCommand { get { return new RelayCommand(() => SaveStep("camtool")); } }
         public ICommand RunVerifyCommand { get { return new RelayCommand(() => CalibrationSteps.QueueVerify()); } }
         public ICommand SaveVerifyCommand { get { return new RelayCommand(() => SaveStep("verify")); } }
         public ICommand StopCalibrationCommand { get { return new RelayCommand(() => CalibrationTour.Stop()); } }
@@ -295,21 +293,16 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
             machine.Messages.Add(GCommand.SetCamera(machine.Cal.upCamSettings, machine.upCamera));
-            // The surface target is offset from the up-camera center.
-            // upCamCenter = CamToTarget - UPCAM_CENTER_TO_SURFACE_TARGET.
-            double upCamX = machine.Cal.CamToTarget.X - Constants.UPCAM_CENTER_TO_SURFACE_TARGET_X_MM;
-            double upCamY = machine.Cal.CamToTarget.Y - Constants.UPCAM_CENTER_TO_SURFACE_TARGET_Y_MM;
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CamToTarget.X, machine.Cal.CamToTarget.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
 
             machine.Messages.Add(GCommand.Delay(2000));
 
-            double x = upCamX;
-            double y = upCamY;
-            // Get the tool offset for this part and apply
+            // Head that centers the down camera on the surface target, plus camera-to-tip,
+            // puts the tip over the up camera. cameraToTip already includes the 0.915 in constant.
             var offset = machine.AttachedTool.GetToolTipOffsetAtR(0);
-            x += offset.X;
-            y += offset.Y;
+            double x = machine.Cal.CamToTarget.X + offset.X;
+            double y = machine.Cal.CamToTarget.Y + offset.Y;
             machine.Messages.Add(GCommand.G_SetPosition(x, y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.Delay(2000));

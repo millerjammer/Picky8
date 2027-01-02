@@ -34,7 +34,7 @@ namespace Picky8
                 return true;
             }
 
-            string body = (cal.PendingRunoutResult ?? "") + "\n\n" + (cal.PendingCamToolResult ?? "") + "\n\nSave this tool calibration?";
+            string body = (cal.PendingCamToolResult ?? cal.PendingRunoutResult ?? "") + "\n\nSave this tool calibration?";
             Application.Current?.Dispatcher?.Invoke(() =>
             {
                 var dialog = new ConfirmationDialog();
@@ -69,12 +69,14 @@ namespace Picky8
             tool.RunoutResult = cal.PendingRunoutResult;
             tool.RunoutSaved = true;
             tool.RunoutSavedAt = now;
+            tool.TipOffsetXmm = cal.PendingCamToolX;
+            tool.TipOffsetYmm = cal.PendingCamToolY;
+            tool.TipOffsetSaved = true;
             tool.CamToToolX = cal.PendingCamToolX;
             tool.CamToToolY = cal.PendingCamToolY;
             tool.CamToToolResult = cal.PendingCamToolResult;
             tool.CamToToolSaved = true;
             tool.CamToToolSavedAt = now;
-            cal.ToolUpCamOrigin = new Position3D(cal.CamToolHeadX, cal.CamToolHeadY, cal.ToolUpCamOrigin.Z);
             tool.MarkCalibrationValid();
         }
 

@@ -180,6 +180,9 @@ namespace Picky8.Models
         public bool CamToToolSaved { get; set; }
         public double CamToToolX { get; set; }
         public double CamToToolY { get; set; }
+        public bool TipOffsetSaved { get; set; }
+        public double TipOffsetXmm { get; set; }
+        public double TipOffsetYmm { get; set; }
         public string CamToToolResult { get; set; } = "";
         public string CamToToolSavedAt { get; set; } = "";
         public bool CalibrationValid { get; set; }
@@ -258,7 +261,7 @@ namespace Picky8.Models
                 Diameter = savedDiameter;
             else             if (diameter <= 0)
                 Diameter = SelectedTip?.TipDia ?? 1.2;
-            if (!CalibrationValid && (CamToToolSaved || RunoutSaved))
+            if (!CalibrationValid && (TipOffsetSaved || CamToToolSaved || RunoutSaved))
                 CalibrationValid = true;
             suppressCalibrationInvalidation = false;
             if (ToolStorage == null)
@@ -365,56 +368,44 @@ namespace Picky8.Models
         public Position3D GetToolTipOffsetAtR(double rotationDeg)
         {
             /*----------------------------------------------------
-             * Given a rotation in degrees this returns the x, y
-             * camera-to-tip offet which includes the calibrated 
-             * machine offset and the tool specific calibration.
+             * Camera-to-tip offset added to a down-camera position.
+             * Sign: head position to put the tip over point Q =
+             *   head position that centers the down camera on Q + cameraToTip.
+             * cameraToTip = UPCAM_CENTER_TO_SURFACE_TARGET (X 0, Y +23.241 mm)
+             *   + tool tip offset (runout circle center)
+             *   + runout at the requested rotation R.
              * --------------------------------------------------*/
             MachineModel machine = MachineModel.Instance;
-            double tipPixX;
-            double tipPixY;
+            double tipX = 0;
+            double tipY = 0;
+            double runoutX = 0;
+            double runoutY = 0;
 
             if (RunoutSaved)
             {
+                var centerMm = Picky8.Utilities.UpCamGeometry.PixelOffsetToMachineMm(RunoutCenterX, RunoutCenterY, machine.Cal);
+                tipX = TipOffsetSaved ? TipOffsetXmm : centerMm.xMm;
+                tipY = TipOffsetSaved ? TipOffsetYmm : centerMm.yMm;
+
                 double rad = (rotationDeg + RunoutPhaseDeg) * Math.PI / 180.0;
-                tipPixX = RunoutCenterX + (RunoutRadiusPx * Math.Cos(rad));
-                tipPixY = RunoutCenterY + (RunoutRadiusPx * Math.Sin(rad));
+                double tipPixX = RunoutCenterX + (RunoutRadiusPx * Math.Cos(rad));
+                double tipPixY = RunoutCenterY + (RunoutRadiusPx * Math.Sin(rad));
+                var tipMm = Picky8.Utilities.UpCamGeometry.PixelOffsetToMachineMm(tipPixX, tipPixY, machine.Cal);
+                runoutX = tipMm.xMm - centerMm.xMm;
+                runoutY = tipMm.yMm - centerMm.yMm;
             }
-            else if (ToolCal?.TipPoints != null && ToolCal.TipPoints.Count > 0)
+            else if (TipOffsetSaved)
             {
-                var exactTip = ToolCal.TipPoints.FirstOrDefault(p => Math.Abs(p.Angle - rotationDeg) < 1e-6);
-                if (exactTip != null)
-                {
-                    tipPixX = exactTip.X;
-                    tipPixY = exactTip.Y;
-                }
-                else
-                {
-                    var fit = CircleFitter.FitCircle(ToolCal.TipPoints, outlierThreshold: 5.0);
-                    ToolCal.CalCircle.X = fit.CenterX; ToolCal.CalCircle.Y = fit.CenterY; ToolCal.CalCircle.Radius = fit.Radius;
-                    (tipPixX, tipPixY) = fit.GetPointAtAngleDeg(rotationDeg);
-                }
-            }
-            else
-            {
-                tipPixX = Constants.CAMERA_FRAME_WIDTH / 2.0;
-                tipPixY = Constants.CAMERA_FRAME_HEIGHT / 2.0;
+                tipX = TipOffsetXmm;
+                tipY = TipOffsetYmm;
             }
 
-            var tipMm = Picky8.Utilities.UpCamGeometry.PixelOffsetToMachineMm(tipPixX, tipPixY, machine.Cal);
-            double baseX;
-            double baseY;
-            if (CamToToolSaved)
+            return new Position3D
             {
-                baseX = CamToToolX;
-                baseY = CamToToolY;
-            }
-            else
-            {
-                baseX = machine.Cal.ToolToTarget.X - machine.Cal.CamToTarget.X;
-                baseY = machine.Cal.ToolToTarget.Y - machine.Cal.CamToTarget.Y;
-            }
-
-            return new Position3D { X = baseX + tipMm.xMm, Y = baseY + tipMm.yMm, Angle = rotationDeg };
+                X = Constants.UPCAM_CENTER_TO_SURFACE_TARGET_X_MM + tipX + runoutX,
+                Y = Constants.UPCAM_CENTER_TO_SURFACE_TARGET_Y_MM + tipY + runoutY,
+                Angle = rotationDeg
+            };
         }
     }
 }
