@@ -77,6 +77,8 @@ namespace Picky8
         }
 
         public Mat selectedViewMat { get; set; }
+        private readonly object calibrationOverlayLock = new object();
+        private Picky8.Utilities.CalibrationOverlay calibrationOverlay;
         public VideoCapture Capture { get; set; }
 
         private BackgroundWorker bkgWorker;
@@ -440,6 +442,32 @@ namespace Picky8
         }
 
 
+        public void SetCalibrationOverlay(Picky8.Utilities.CalibrationOverlay overlay)
+        {
+            lock (calibrationOverlayLock)
+            {
+                calibrationOverlay = overlay;
+            }
+        }
+
+        public void HoldCalibrationOverlay(TimeSpan hold)
+        {
+            lock (calibrationOverlayLock)
+            {
+                if (calibrationOverlay == null || !calibrationOverlay.Active)
+                    return;
+                calibrationOverlay.HoldUntilUtc = DateTime.UtcNow.Add(hold);
+            }
+        }
+
+        private void DrawCalibrationOverlay()
+        {
+            lock (calibrationOverlayLock)
+            {
+                Picky8.Utilities.CalibrationOverlayPainter.Draw(ColorImage, calibrationOverlay);
+            }
+        }
+
         public void Dispose()
         {
             bkgWorker.CancelAsync();
@@ -526,6 +554,7 @@ namespace Picky8
 
                 /* Draw default cursor */
                 OpenCvSharp.Cv2.DrawMarker(ColorImage, new OpenCvSharp.Point(ColorImage.Cols / 2, ColorImage.Rows / 2), new OpenCvSharp.Scalar(0, 0, 255), OpenCvSharp.MarkerTypes.Cross, 100, 1);
+                DrawCalibrationOverlay();
                 App.Current?.Dispatcher?.Invoke(() =>
                 {
                     try

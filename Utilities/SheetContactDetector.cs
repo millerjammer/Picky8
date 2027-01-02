@@ -14,6 +14,7 @@ namespace Picky8.Utilities
         public double ShadowY { get; set; }
         public double ContactArea { get; set; }
         public double ShadowArea { get; set; }
+        public OpenCvSharp.Point[] ContactContour { get; set; }
     }
 
     public static class SheetContactDetector
@@ -51,6 +52,7 @@ namespace Picky8.Utilities
             result.ContactX = contact.Value.x;
             result.ContactY = contact.Value.y;
             result.ContactArea = contact.Value.area;
+            result.ContactContour = contact.Value.contour;
             if (shadow != null)
             {
                 result.ShadowX = shadow.Value.x;
@@ -65,10 +67,10 @@ namespace Picky8.Utilities
             return result;
         }
 
-        private static (double x, double y, double area)? BestBlob(Mat mask, Mat gray, bool preferDarkest, double minArea, double maxArea)
+        private static (double x, double y, double area, OpenCvSharp.Point[] contour)? BestBlob(Mat mask, Mat gray, bool preferDarkest, double minArea, double maxArea)
         {
             Cv2.FindContours(mask, out OpenCvSharp.Point[][] contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-            (double x, double y, double area)? best = null;
+            (double x, double y, double area, OpenCvSharp.Point[] contour)? best = null;
             double bestScore = preferDarkest ? double.MaxValue : -1;
             double cx = gray.Cols / 2.0;
             double cy = gray.Rows / 2.0;
@@ -94,7 +96,7 @@ namespace Picky8.Utilities
                     if (score < bestScore)
                     {
                         bestScore = score;
-                        best = (x, y, area);
+                        best = (x, y, area, contour);
                     }
                 }
                 else
@@ -103,7 +105,7 @@ namespace Picky8.Utilities
                     if (score > bestScore)
                     {
                         bestScore = score;
-                        best = (x, y, area);
+                        best = (x, y, area, contour);
                     }
                 }
             }

@@ -39,9 +39,9 @@ namespace Picky8
             return cmd.GetMessage();
         }
        
-        public static MachineMessage DetectSheetContact(CameraModel camera, Position3D contact, Position3D shadow)
+        public static MachineMessage DetectSheetContact(CameraModel camera, Position3D contact, Position3D shadow, string stepName = "cal", bool downCamera = false)
         {
-            return new DetectSheetContactCommand(camera, contact, shadow).GetMessage();
+            return new DetectSheetContactCommand(camera, contact, shadow, stepName, downCamera).GetMessage();
         }
 
         public static MachineMessage AppendZSample()

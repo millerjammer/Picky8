@@ -61,7 +61,7 @@ namespace Picky8
                 CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 CalibrationTour.Queue(GCommand.G_FinishMoves());
                 CalibrationTour.Queue(GCommand.Delay(250));
-                CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow));
+                CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "scale"));
                 CalibrationTour.Queue(GCommand.RecordScaleSample(contact));
                 CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             }
@@ -90,7 +90,7 @@ namespace Picky8
                     CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
                     CalibrationTour.Queue(GCommand.Delay(250));
-                    CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow));
+                    CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "runout"));
                     CalibrationTour.Queue(GCommand.RecordRunoutSample(angle, contact, shadow));
                     CalibrationTour.Queue(GCommand.G_SetZPosition(0));
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
@@ -112,6 +112,13 @@ namespace Picky8
             Position3D mark = new Position3D();
             Position3D markShadow = new Position3D();
             var offset = machine.Cal.GetCameraToHeadOffset();
+            machine.Cal.CamToolCommandedX = ox - offset.X;
+            machine.Cal.CamToolCommandedY = oy - offset.Y;
+            machine.Cal.CamToolOffsetX = offset.X;
+            machine.Cal.CamToolOffsetY = offset.Y;
+            machine.Cal.CamToolOffsetSource = machine.Cal.UsesFallbackCameraToHeadOffset()
+                ? "fallback constants CAMERA_TO_HEAD_OFFSET_X/Y_MM"
+                : "calibrated CamToTarget/ToolToTarget offset";
             CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(true));
             CalibrationTour.Queue(GCommand.SetCamera(machine.Cal.upCamSettings ?? machine.upCamera.Settings, machine.upCamera));
             CalibrationTour.Queue(GCommand.G_SetZPosition(0));
@@ -120,7 +127,7 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             CalibrationTour.Queue(GCommand.G_FinishMoves());
             CalibrationTour.Queue(GCommand.Delay(250));
-            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow));
+            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "camtool"));
             CalibrationTour.Queue(GCommand.RecordCamToolSample("tool", contact));
             CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             CalibrationTour.Queue(GCommand.G_FinishMoves());
@@ -129,7 +136,7 @@ namespace Picky8
             CalibrationTour.MoveXY(ox - offset.X, oy - offset.Y);
             CalibrationTour.Queue(GCommand.G_FinishMoves());
             CalibrationTour.Queue(GCommand.Delay(400));
-            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.downCamera, mark, markShadow));
+            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.downCamera, mark, markShadow, "camtool", downCamera: true));
             CalibrationTour.Queue(GCommand.RecordCamToolSample("camera", mark));
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("camtool"));
         }
@@ -154,7 +161,7 @@ namespace Picky8
                 CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 CalibrationTour.Queue(GCommand.G_FinishMoves());
                 CalibrationTour.Queue(GCommand.Delay(250));
-                CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow));
+                CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "verify"));
                 CalibrationTour.Queue(GCommand.RecordRunoutSample(angle, contact, shadow));
                 CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             }
@@ -184,6 +191,8 @@ namespace Picky8
                     break;
             }
             machine.Cal.RefreshStepStatus();
+            machine.upCamera?.HoldCalibrationOverlay(TimeSpan.FromSeconds(5));
+            machine.downCamera?.HoldCalibrationOverlay(TimeSpan.FromSeconds(5));
         }
 
         private static void FinishZ(MachineModel machine)
@@ -312,9 +321,16 @@ namespace Picky8
             cal.PendingCamToolX = cal.CamToolTouchX - cameraX;
             cal.PendingCamToolY = cal.CamToolTouchY - cameraY;
             cal.PendingCamToolReady = true;
+            double markDx = cal.CamToolMarkX - (Constants.CAMERA_FRAME_WIDTH / 2.0);
+            double markDy = cal.CamToolMarkY - (Constants.CAMERA_FRAME_HEIGHT / 2.0);
             cal.PendingCamToolResult = string.Format(
-                "Camera-to-tool X {0:F3} mm, Y {1:F3} mm. Tool touch {2:F3},{3:F3}. Mark centered at {4:F3},{5:F3}.",
-                cal.PendingCamToolX, cal.PendingCamToolY, cal.CamToolTouchX, cal.CamToolTouchY, cameraX, cameraY);
+                "Camera-to-tool X {0:F3} mm, Y {1:F3} mm. Touch point {2:F3},{3:F3} (ToolUpCamOrigin). Recorded touch {4:F3},{5:F3}. Down camera commanded {6:F3},{7:F3} using {8} ({9:F3},{10:F3} mm). Mark pixel offset from center {11:F1},{12:F1} px. Mark centered at {13:F3},{14:F3}.",
+                cal.PendingCamToolX, cal.PendingCamToolY,
+                machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y,
+                cal.CamToolTouchX, cal.CamToolTouchY,
+                cal.CamToolCommandedX, cal.CamToolCommandedY,
+                cal.CamToolOffsetSource, cal.CamToolOffsetX, cal.CamToolOffsetY,
+                markDx, markDy, cameraX, cameraY);
         }
 
         private static void FinishVerify(MachineModel machine)
