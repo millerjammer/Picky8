@@ -281,6 +281,11 @@ namespace Picky8
 
         public double UpCamRotationDeg { get; set; }
         public bool UpCamRotationSaved { get; set; }
+        public bool UpCamPixelMapSaved { get; set; }
+        public double UpCamMapA { get; set; }
+        public double UpCamMapB { get; set; }
+        public double UpCamMapC { get; set; }
+        public double UpCamMapD { get; set; }
         public string ZProbeSavedAt { get; set; }
         public string XyStepsSavedAt { get; set; }
         public string UpCamScaleSavedAt { get; set; }
@@ -338,6 +343,21 @@ namespace Picky8
         [JsonIgnore] public double CamToolOffsetX { get; set; }
         [JsonIgnore] public double CamToolOffsetY { get; set; }
         [JsonIgnore] public string CamToolOffsetSource { get; set; }
+        [JsonIgnore] public double CamToolTargetX { get; set; }
+        [JsonIgnore] public double CamToolTargetY { get; set; }
+        [JsonIgnore] public double CamToolUpCamX { get; set; }
+        [JsonIgnore] public double CamToolUpCamY { get; set; }
+        [JsonIgnore] public double CamToolHeadX { get; set; }
+        [JsonIgnore] public double CamToolHeadY { get; set; }
+        [JsonIgnore] public double CamToolGuessX { get; set; }
+        [JsonIgnore] public double CamToolGuessY { get; set; }
+        [JsonIgnore] public bool CamToolAngleDone { get; set; }
+        [JsonIgnore] public int CamToolIterations { get; set; }
+        [JsonIgnore] public double CamToolResidualMm { get; set; }
+        [JsonIgnore] public string CamToolWarning { get; set; }
+        [JsonIgnore] public List<Position3D> CamToolHeadSamples { get; } = new List<Position3D>();
+        [JsonIgnore] public OpenCvSharp.Mat CamToolTemplate { get; set; }
+        [JsonIgnore] public Position3D CamToolTemplateHit { get; set; } = new Position3D();
 
         private string zStepColor = "LightGray";
         public string ZStepColor { get { return zStepColor; } set { zStepColor = value; OnPropertyChanged(nameof(ZStepColor)); } }

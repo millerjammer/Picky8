@@ -98,6 +98,11 @@ namespace Picky8
         public static string AREA_UNKNOWN = "Unknown"; // Default area name for unrecognized areas
 
         /* Physical Constants */
+        // Offset from the up-camera imager center to the surface tool target, in machine axes.
+        // surfaceTarget = upCamCenter + offset, so upCamCenter = surfaceTarget - offset.
+        // Jim measured X = 0.000 in, Y = -0.915 in.
+        public static double UPCAM_CENTER_TO_SURFACE_TARGET_X_MM = 0.0;
+        public static double UPCAM_CENTER_TO_SURFACE_TARGET_Y_MM = -23.241;
         public static double ZPROBE_LIMIT = 52.0;
         public static double TRAVEL_LIMIT_X_MM = 284.00;
         public static double TRAVEL_LIMIT_Y_MM = 248.00;

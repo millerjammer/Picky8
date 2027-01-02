@@ -123,6 +123,7 @@ namespace Picky8
                 cal.MMPerPixUpCam.Y = cal.PendingScaleY;
                 cal.UpCamRotationDeg = cal.PendingScaleRotation;
                 cal.UpCamRotationSaved = true;
+                cal.UpCamPixelMapSaved = true;
                 cal.UpCamScaleResult = cal.PendingScaleResult;
                 cal.UpCamScaleSavedAt = now;
             }
@@ -147,6 +148,7 @@ namespace Picky8
                 tool.CamToToolSavedAt = now;
                 cal.CamToolResult = cal.PendingCamToolResult;
                 cal.CamToolSavedAt = now;
+                cal.ToolUpCamOrigin = new Position3D(cal.CamToolHeadX, cal.CamToolHeadY, cal.ToolUpCamOrigin.Z);
             }
             else if (step == "verify")
             {
@@ -293,13 +295,17 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             machine.Messages.Add(GCommand.G_EnableCalIlluminator(true));
             machine.Messages.Add(GCommand.SetCamera(machine.Cal.upCamSettings, machine.upCamera));
+            // The surface target is offset from the up-camera center.
+            // upCamCenter = CamToTarget - UPCAM_CENTER_TO_SURFACE_TARGET.
+            double upCamX = machine.Cal.CamToTarget.X - Constants.UPCAM_CENTER_TO_SURFACE_TARGET_X_MM;
+            double upCamY = machine.Cal.CamToTarget.Y - Constants.UPCAM_CENTER_TO_SURFACE_TARGET_Y_MM;
             machine.Messages.Add(GCommand.G_SetPosition(machine.Cal.CamToTarget.X, machine.Cal.CamToTarget.Y, 0, 0, 0));
             machine.Messages.Add(GCommand.G_FinishMoves());
 
             machine.Messages.Add(GCommand.Delay(2000));
 
-            double x = machine.Cal.CamToTarget.X;
-            double y = machine.Cal.CamToTarget.Y;
+            double x = upCamX;
+            double y = upCamY;
             // Get the tool offset for this part and apply
             var offset = machine.AttachedTool.GetToolTipOffsetAtR(0);
             x += offset.X;

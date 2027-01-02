@@ -95,7 +95,7 @@
                 <TextBlock Grid.Row="4" Grid.Column="1" Text="5. Camera to tool" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding machine.Cal.PendingCamToolResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding machine.Cal.CamToolSavedAt}" Foreground="White" VerticalAlignment="Center"/>
-                <Button Grid.Row="4" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunCamToolCommand}" ToolTip="Touch the sheet, then find the same mark with the down camera."/>
+                <Button Grid.Row="4" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunCamToolCommand}" ToolTip="Center the down camera on the surface target, compute the up-camera center from the 0.915 inch offset, then touch the sheet until the tip is at the up-camera center."/>
                 <Button Grid.Row="4" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveCamToolCommand}" ToolTip="Save the camera-to-tool offset for the selected tool."/>
 
                 <TextBlock Grid.Row="5" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.VerifyStepColor}" VerticalAlignment="Center">
