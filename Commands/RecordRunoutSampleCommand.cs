@@ -39,8 +39,8 @@ namespace Picky8
                     X = contact.X,
                     Y = contact.Y,
                     Angle = angle,
-                    Z = shadow.X,
-                    Width = shadow.Y
+                    Z = shadow != null && shadow.Quality > 0 ? shadow.X : contact.X,
+                    Width = shadow != null && shadow.Quality > 0 ? shadow.Y : contact.Y
                 });
             }
             return true;

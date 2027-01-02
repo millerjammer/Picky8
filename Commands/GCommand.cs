@@ -74,9 +74,9 @@ namespace Picky8
             return new RefineCamToToolCommand(contact, angle, lastIteration).GetMessage();
         }
 
-        public static MachineMessage DetectSheetContact(CameraModel camera, Position3D contact, Position3D shadow, string stepName = "cal", bool downCamera = false)
+        public static MachineMessage ShowTipMatchOverlay(Position3D hit, OpenCvSharp.Rect roi, string stepName)
         {
-            return new DetectSheetContactCommand(camera, contact, shadow, stepName, downCamera).GetMessage();
+            return new ShowTipMatchOverlayCommand(hit, roi, stepName).GetMessage();
         }
 
         public static MachineMessage AppendZSample()

@@ -84,7 +84,9 @@ namespace Picky8
                 // MatchTemplate reports the top-left of the template. Add half the template to get the center.
                 result.X = matches.ElementAt(0).X + (template.Width / 2.0);
                 result.Y = matches.ElementAt(0).Y + (template.Height / 2.0);
-                result.Z = matches.ElementAt(0).Z;
+                result.Z = cameraToUse.LastTemplateScore;
+                result.Width = template.Width;
+                result.Height = template.Height;
                 result.Quality = 1;
                 if (cameraToUse.ColorImage != null && !cameraToUse.ColorImage.Empty())
                     Cv2.DrawMarker(cameraToUse.ColorImage, new OpenCvSharp.Point(result.X, result.Y), Scalar.Black, OpenCvSharp.MarkerTypes.Diamond, 50, 1);

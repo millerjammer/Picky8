@@ -358,6 +358,14 @@ namespace Picky8.Models
 
             MachineModel machine = MachineModel.Instance;
             machine.SelectedPickTool = this;
+            if (Picky8.CalibrationSteps.LoadTipTemplate(out string missingTip) == null)
+            {
+                machine.Cal.PendingCamToolReady = false;
+                machine.Cal.PendingCamToolResult = missingTip;
+                machine.Cal.PendingRunoutResult = missingTip;
+                machine.Cal.RefreshStepStatus();
+                return;
+            }
             Picky8.CalibrationSteps.QueueRunout();
 
             // Get Length

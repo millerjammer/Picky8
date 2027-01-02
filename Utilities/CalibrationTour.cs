@@ -69,7 +69,9 @@ namespace Picky8.Utilities
             foreach (MachineMessage message in queued.OrderByDescending(item => machine.Messages.IndexOf(item)).ToList())
             {
                 int index = machine.Messages.IndexOf(message);
-                if (index < 0 || index < machine.RxMessageCount)
+                // Leave the command that is currently executing. Removing it shifts the
+                // next command into RxMessageCount and the queue can skip or stall.
+                if (index < 0 || index <= machine.RxMessageCount)
                     continue;
                 machine.Messages.RemoveAt(index);
             }
