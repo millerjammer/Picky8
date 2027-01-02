@@ -190,7 +190,9 @@ namespace Picky8
             cal.CamToolTemplate = tipTemplate;
             cal.PendingCamToolReady = false;
             cal.PendingRunoutReady = false;
-            var tipRoi = TipSearchRoi(tipTemplate);
+            // The head parks at CamToTarget, so the tip is not guaranteed to be near
+            // the up-camera image center. Search the whole frame.
+            var tipRoi = new OpenCvSharp.Rect(0, 0, Constants.CAMERA_FRAME_WIDTH, Constants.CAMERA_FRAME_HEIGHT);
 
             CalibrationTour.Begin();
             machine.Cal.RunoutSamples.Clear();
