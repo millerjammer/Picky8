@@ -16,6 +16,8 @@
                 <Label Content="Pick calibration" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"
                        ToolTip="Run these in order. Each step touches the tool on the plastic sheet, then images the contact from below."/>
             </DockPanel>
+            <TextBlock Text="(*) used by the machine" Foreground="Goldenrod" Margin="0 0 0 6"
+                       ToolTip="A starred item is read at runtime or is part of the calibration workflow."/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="24"/>
@@ -31,7 +33,6 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.ZStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
@@ -40,7 +41,7 @@
                         </ToolTip>
                     </TextBlock.ToolTip>
                 </TextBlock>
-                <TextBlock Grid.Row="0" Grid.Column="1" Text="1. Z probe repeatability" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="(*) 1. Z probe repeatability" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding machine.Cal.PendingZResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding machine.Cal.ZProbeSavedAt}" Foreground="White" VerticalAlignment="Center"/>
                 <Button Grid.Row="0" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunZRepeatCommand}" ToolTip="Probe the sheet 5 times, reject outliers, and report mean and spread."/>
@@ -53,7 +54,7 @@
                         </ToolTip>
                     </TextBlock.ToolTip>
                 </TextBlock>
-                <TextBlock Grid.Row="1" Grid.Column="1" Text="2. XY steps" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="(*) 2. XY steps" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding machine.Cal.XyStepsResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding machine.Cal.XyStepsSavedAt}" Foreground="White" VerticalAlignment="Center"/>
                 <Button Grid.Row="1" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunXyStepsCommand}" ToolTip="Measure the grid with the down camera and propose M92 values."/>
@@ -66,7 +67,7 @@
                         </ToolTip>
                     </TextBlock.ToolTip>
                 </TextBlock>
-                <TextBlock Grid.Row="2" Grid.Column="1" Text="3. Up-camera scale" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="(*) 3. Up-camera scale" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding machine.Cal.PendingScaleResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding machine.Cal.UpCamScaleSavedAt}" Foreground="White" VerticalAlignment="Center"/>
                 <Button Grid.Row="2" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunSheetScaleCommand}" ToolTip="Touch the sheet at several XY offsets and fit mm/pixel plus camera rotation."/>
@@ -79,37 +80,24 @@
                         </ToolTip>
                     </TextBlock.ToolTip>
                 </TextBlock>
-                <TextBlock Grid.Row="3" Grid.Column="1" Text="4. Tool runout" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="(*) 4. Tool runout" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding machine.Cal.PendingRunoutResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
                 <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding machine.Cal.RunoutSavedAt}" Foreground="White" VerticalAlignment="Center"/>
                 <Button Grid.Row="3" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunRunoutCommand}" ToolTip="Lift, rotate, and touch the sheet every 45 degrees, three times per angle."/>
                 <Button Grid.Row="3" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveRunoutCommand}" ToolTip="Save the runout circle for the selected tool."/>
 
-                <TextBlock Grid.Row="4" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.CamToolStepColor}" VerticalAlignment="Center">
-                    <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
-                            <TextBlock Text="{Binding machine.Cal.CamToolStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
-                        </ToolTip>
-                    </TextBlock.ToolTip>
-                </TextBlock>
-                <TextBlock Grid.Row="4" Grid.Column="1" Text="5. Camera to tool" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
-                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding machine.Cal.PendingCamToolResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
-                <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding machine.Cal.CamToolSavedAt}" Foreground="White" VerticalAlignment="Center"/>
-                <Button Grid.Row="4" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunCamToolCommand}" ToolTip="Center the down camera on the surface target, compute the up-camera center from the 0.915 inch offset, then touch the sheet until the tip is at the up-camera center."/>
-                <Button Grid.Row="4" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveCamToolCommand}" ToolTip="Save the camera-to-tool offset for the selected tool."/>
-
-                <TextBlock Grid.Row="5" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.VerifyStepColor}" VerticalAlignment="Center">
+                <TextBlock Grid.Row="4" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.VerifyStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
                         <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.VerifyStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
                 </TextBlock>
-                <TextBlock Grid.Row="5" Grid.Column="1" Text="6. Verify" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
-                <TextBlock Grid.Row="5" Grid.Column="2" Text="{Binding machine.Cal.PendingVerifyResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
-                <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding machine.Cal.VerifySavedAt}" Foreground="White" VerticalAlignment="Center"/>
-                <Button Grid.Row="5" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunVerifyCommand}" ToolTip="Touch the sheet at 0, 90, and 180 degrees and compare with the saved runout."/>
-                <Button Grid.Row="5" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveVerifyCommand}" ToolTip="Save the verification result and date."/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="5. Verify" Foreground="White" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding machine.Cal.PendingVerifyResult}" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" Margin="6 4"/>
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding machine.Cal.VerifySavedAt}" Foreground="White" VerticalAlignment="Center"/>
+                <Button Grid.Row="4" Grid.Column="4" Content="Run" Margin="4" Command="{Binding RunVerifyCommand}" ToolTip="Touch the sheet at 0, 90, and 180 degrees and compare with the saved runout."/>
+                <Button Grid.Row="4" Grid.Column="5" Content="Save" Margin="4" Command="{Binding SaveVerifyCommand}" ToolTip="Save the verification result and date."/>
             </Grid>
         </StackPanel>
         <Grid Margin="20">
@@ -154,31 +142,31 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Row="1" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="1" Grid.Column="0" Content="Down Camera Image Calibration (3rd)" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
+            <Label Grid.Row="1" Grid.Column="0" Content="(*) Down Camera Image Calibration (3rd)" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="1" Grid.Column="1" Content="X [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="1" Grid.Column="2" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="1" Grid.Column="3" Content="Z [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             
-            <Label Grid.Row="2" Grid.Column="0" Content="Upper Surface Target:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="2" Grid.Column="0" Content="(*) Upper Surface Target:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="2" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.ActualLocUpper.X, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBox Grid.Row="2" Grid.Column="2" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.ActualLocUpper.Y, StringFormat={}{0:0.0000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="2" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding  machine.Cal.Target.SetUpperCalTargetCommand}"/>
             <ToggleButton Grid.Row="2" Grid.Column="6"  Margin="10 0 10 0" Foreground="White" HorizontalAlignment="Stretch" Content="Preview" IsChecked="{Binding machine.Cal.IsPreviewUpperTargetActive}"/>
 
-            <Label Grid.Row="3" Grid.Column="0" Content="Upper Scale [mm/pix]:" Margin="10" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="3" Grid.Column="0" Content="(*) Upper Scale [mm/pix]:" Margin="10" VerticalContentAlignment="Center"/>
             <TextBlock Grid.Row="3" Grid.Column="1" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpper.X, StringFormat={}{0:0.00000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="3" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpper.Y, StringFormat={}{0:0.00000},UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="3" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpper.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="3" Grid.Column="5" Content="Calibrate" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding CalibrateUpperMMPerPixCommand}"/>
             <Button Grid.Row="3" Grid.Column="6" Content="Test" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding TestUpperMMPerPixCommand}"/>
 
-            <Label Grid.Row="4" Grid.Column="0" Content="Lower Surface Target:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="4" Grid.Column="0" Content="(*) Lower Surface Target:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="4" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.ActualLocLower.X, StringFormat={}{0:0.0000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBox Grid.Row="4" Grid.Column="2" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.ActualLocLower.Y , StringFormat={}{0:0.0000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="4" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding  machine.Cal.Target.SetLowerCalTargetCommand}"/>
             <ToggleButton Grid.Row="4" Grid.Column="6" Margin="10 0 10 0" Foreground="White" HorizontalAlignment="Stretch" Content="Preview" IsChecked="{Binding machine.Cal.IsPreviewLowerTargetActive}"/>
 
-            <Label Grid.Row="5" Grid.Column="0" Content="Lower Scale [mm/pix]:" Margin="10" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="5" Grid.Column="0" Content="(*) Lower Scale [mm/pix]:" Margin="10" VerticalContentAlignment="Center"/>
             <TextBlock Grid.Row="5" Grid.Column="1" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixLower.X, StringFormat={}{0:0.00000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="5" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixLower.Y, StringFormat={}{0:0.00000},UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="5" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixLower.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
@@ -186,54 +174,54 @@
             <Button Grid.Row="5" Grid.Column="6" Content="Test" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding TestLowerMMPerPixCommand}"/>
 
             <Border Grid.Row="6" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="6" Grid.Column="0" Content="Z-Probe Calibration (1st):" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
+            <Label Grid.Row="6" Grid.Column="0" Content="(*) Z-Probe Calibration (1st):" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="6" Grid.Column="1" Content="X [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="6" Grid.Column="2" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="6" Grid.Column="3" Content="Z [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
 
 
-            <Label Grid.Row="7" Grid.Column="0" Content="Upper Z-Probe Pad [No Tool]:" Margin="10" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="7" Grid.Column="0" Content="(*) Upper Z-Probe Pad [No Tool]:" Margin="10" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="7" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.Target.UpperPad.X, StringFormat={}{0:0.000}}"/>
             <TextBox Grid.Row="7" Grid.Column="2" Margin="10 5 10 5" Text="{Binding   machine.Cal.Target.UpperPad.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="7" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.Target.UpperPad.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="7" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetUpperZTargetCommand}"/>
             <Button Grid.Row="7" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToUpperZTargetCommand}"/>
 
-            <Label Grid.Row="8" Grid.Column="0" Content="Lower Z-Probe Pad [No Tool]:" Margin="10" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="8" Grid.Column="0" Content="(*) Lower Z-Probe Pad [No Tool]:" Margin="10" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="8" Grid.Column="1" Margin="10 5 10 5" Text="{Binding machine.Cal.Target.LowerPad.X, StringFormat={}{0:0.000}}"/>
             <TextBox Grid.Row="8" Grid.Column="2" Margin="10 5 10 5" Text="{Binding   machine.Cal.Target.LowerPad.Y, StringFormat={}{0:0.000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="8" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.Target.LowerPad.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="8" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetLowerZTargetCommand}"/>
             <Button Grid.Row="8" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToLowerZTargetCommand}"/>
 
-            <Label Grid.Row="9" Grid.Column="0" Content="Calculated Z [stps/mm]:" Margin="10" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="9" Grid.Column="0" Content="(*) Calculated Z [stps/mm]:" Margin="10" VerticalContentAlignment="Center"/>
             <TextBlock Grid.Row="9" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.CalculatedStepsPerUnitZ, StringFormat={}{0:0.000}}"/>
             <Button Grid.Row="9" Grid.Column="5" Grid.ColumnSpan="1" Content="Calibrate" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding CalibrateZProbeCommand}"/>
 
             <StackPanel Grid.Row="10" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="EEPROM Current Z: [stps/mm]:" VerticalContentAlignment="Center" />
+                <Label Content="(*) EEPROM Current Z: [stps/mm]:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                 ToolTip= "This is the programmed steps/mm stored in EEPROM.  To update use 'Calibrate' to get Calculated stps/mm then click 'Write EEPROM' to update." Cursor="Hand"/>
             </StackPanel>
             <TextBlock Grid.Row="10" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.StepsPerUnitZ, StringFormat={}{0:0.000}}"/>
 
             <Border Grid.Row="11" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="11" Grid.Column="0" Content="XY Steps Calibration:" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"
+            <Label Grid.Row="11" Grid.Column="0" Content="(*) XY Steps Calibration:" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"
                    ToolTip="Measures the grid with the down camera over the entered baseline, then proposes M92 X and Y. Apply asks before writing M92 and M500."/>
             <Label Grid.Row="11" Grid.Column="1" Content="X [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="11" Grid.Column="2" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             
-            <Label Grid.Row="12" Grid.Column="0" Content="Grid Origin:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="12" Grid.Column="0" Content="(*) Grid Origin:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="12" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.GridOrigin.X, StringFormat={}{0:0.000}}"/>
             <TextBox Grid.Row="12" Grid.Column="2" Margin="10 5 10 5" IsReadOnly="True" Text="{Binding  machine.Cal.Target.GridOrigin.Y, StringFormat={}{0:0.000}}"/>
             <Button Grid.Row="12" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding  machine.Cal.Target.SetGridCalTargetCommand}"/>
             <ToggleButton Grid.Row="12" Grid.Column="6" Margin="10 0 10 0" Foreground="White" HorizontalAlignment="Stretch" Content="Preview" IsChecked="{Binding machine.Cal.IsPreviewGridActive}"/>
 
-            <Label Grid.Row="13" Grid.Column="0" Content="Grid Dimensions:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="13" Grid.Column="0" Content="(*) Grid Dimensions:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="13" Grid.Column="1" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding  machine.Cal.Target.GridOrigin.Width, StringFormat={}{0:0}}"/>
             <TextBox Grid.Row="13" Grid.Column="2" Margin="10 5 10 5" IsReadOnly="False" Text="{Binding  machine.Cal.Target.GridOrigin.Height, StringFormat={}{0:0}}"/>
 
-            <Label Grid.Row="14" Grid.Column="0" Content="Calculated [stps/mm]: " Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="14" Grid.Column="0" Content="(*) Calculated [stps/mm]: " Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBox Grid.Row="14" Grid.Column="1" Margin="10 5 10 5" HorizontalAlignment="Stretch" Text="{Binding machine.Cal.CalculatedStepsPerUnitX, StringFormat={}{0:0.000}}"/>
             <TextBox Grid.Row="14" Grid.Column="2" Margin="10 5 10 5" HorizontalAlignment="Stretch" Text="{Binding machine.Cal.CalculatedStepsPerUnitY, StringFormat={}{0:0.000}}"/>
               <Button Grid.Row="14" Grid.Column="5" Grid.ColumnSpan="1" Content="Calibrate" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding CalibrateMMPerStepCommand}"
@@ -242,7 +230,7 @@
                     ToolTip="Move the down camera to the four grid corners so you can check alignment."/>
 
             <StackPanel Grid.Row="15" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="EEPROM Current X,Y: [stps/mm]:" VerticalContentAlignment="Center" />
+                <Label Content="(*) EEPROM Current X,Y: [stps/mm]:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                 ToolTip= "This is the programmed steps/mm stored in EEPROM.  To update use 'Calibrate' to get Calculated stps/mm then click 'Write EEPROM' to update."
                 Cursor="Hand"/>
@@ -251,12 +239,12 @@
             <TextBlock Grid.Row="15" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.StepsPerUnitY, StringFormat={}{0:0.000}}"/>
              
             <Border Grid.Row="16" Grid.ColumnSpan="8" Background="#444444" />
-            <Label Grid.Row="16" Grid.Column="0" Content="Camera/Tool Calibration (4nd):" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
+            <Label Grid.Row="16" Grid.Column="0" Content="(*) Camera/Tool Calibration (4nd):" Margin="10 5 10 5" VerticalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="16" Grid.Column="1" Content="X [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
             <Label Grid.Row="16" Grid.Column="2" Content="Y [mm]" Margin="10 5 10 5" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
 
             <StackPanel Grid.Row="17" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="Down Camera-to-Surface Tool Target:" VerticalContentAlignment="Center" />
+                <Label Content="(*) Down Camera-to-Surface Tool Target:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                ToolTip= "Manually align the down camera with the surface tool target and click Apply.  Stores position information only."
                Cursor="Hand"/>
@@ -267,7 +255,7 @@
             <Button Grid.Row="17" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToCamToTargetCommand}"/>
 
             <StackPanel Grid.Row="18" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="Pick Tool-to-Surface Tool Target:" VerticalContentAlignment="Center" />
+                <Label Content="(*) Pick Tool-to-Surface Tool Target:" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                 ToolTip= "Manually align the pick tool with the surface tool target and click Apply.  Stores position information only."
                 Cursor="Hand"/>
@@ -278,7 +266,7 @@
             <Button Grid.Row="18" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToToolToTargetCommand}"/>
 
             <StackPanel Grid.Row="19" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10 5">
-                <Label Content="Up Camera-to-Pick Tool Centered" VerticalContentAlignment="Center" />
+                <Label Content="(*) Up Camera-to-Pick Tool Centered" VerticalContentAlignment="Center" />
                 <TextBlock Text="🛈" Foreground="Goldenrod" FontWeight="Light" Margin="5,0,0,0" VerticalAlignment="Top"
                            ToolTip= "Use the same tip and set Tool-to-Surface and Camera-to-Surface settings.  Then, perform alignment calibration.  When tools are changes this alignment will serve as the origin.  When tool calibration is performed any delta will be applied as a Camera-to-Tool offset."
                            Cursor="Hand"/>
@@ -289,7 +277,7 @@
             <Button Grid.Row="19" Grid.Column="5" Grid.ColumnSpan="1" Content="Apply" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding SetToolCameraAlignmentCommand}"/>
             <Button Grid.Row="19" Grid.Column="6" Grid.ColumnSpan="1" Content="Go To" Margin="10 5 10 5" Width="120" HorizontalAlignment="Center" Command="{Binding GoToToolCameraAlignmentCommand}"/>
 
-            <Label Grid.Row="20" Grid.Column="0" Content="Calculated Up Camera Scale [mm/pix]:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
+            <Label Grid.Row="20" Grid.Column="0" Content="(*) Calculated Up Camera Scale [mm/pix]:" Margin="10 5 10 5" VerticalContentAlignment="Center"/>
             <TextBlock Grid.Row="20" Grid.Column="1" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpCam.X, StringFormat={}{0:0.00000}, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="20" Grid.Column="2" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpCam.Y, StringFormat={}{0:0.00000},UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Grid.Row="20" Grid.Column="3" Margin="10" Foreground="White" HorizontalAlignment="Center" Text="{Binding machine.Cal.MMPerPixUpCam.Z, StringFormat={}{0:0.000},UpdateSourceTrigger=PropertyChanged}"/>
