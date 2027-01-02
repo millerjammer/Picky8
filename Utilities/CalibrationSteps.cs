@@ -1,3 +1,4 @@
+using OpenCvSharp;
 using Picky8.Models;
 using Picky8.Utilities;
 using System;
@@ -103,41 +104,77 @@ namespace Picky8
         public static void QueueCamToTool(bool restart = true)
         {
             MachineModel machine = MachineModel.Instance;
+            CalibrationModel cal = machine.Cal;
+            PickToolModel tool = machine.AttachedTool ?? machine.SelectedPickTool;
             if (restart)
                 CalibrationTour.Begin();
-            double ox = machine.Cal.ToolUpCamOrigin.X;
-            double oy = machine.Cal.ToolUpCamOrigin.Y;
-            Position3D contact = new Position3D();
-            Position3D shadow = new Position3D();
-            Position3D mark = new Position3D();
-            Position3D markShadow = new Position3D();
-            var offset = machine.Cal.GetCameraToHeadOffset();
-            machine.Cal.CamToolCommandedX = ox - offset.X;
-            machine.Cal.CamToolCommandedY = oy - offset.Y;
-            machine.Cal.CamToolOffsetX = offset.X;
-            machine.Cal.CamToolOffsetY = offset.Y;
-            machine.Cal.CamToolOffsetSource = machine.Cal.UsesFallbackCameraToHeadOffset()
-                ? "fallback constants CAMERA_TO_HEAD_OFFSET_X/Y_MM"
-                : "calibrated CamToTarget/ToolToTarget offset";
-            CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(true));
-            CalibrationTour.Queue(GCommand.SetCamera(machine.Cal.upCamSettings ?? machine.upCamera.Settings, machine.upCamera));
-            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
-            CalibrationTour.MoveXY(ox, oy);
-            CalibrationTour.Queue(GCommand.G_FinishMoves());
-            CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            CalibrationTour.Queue(GCommand.G_FinishMoves());
-            CalibrationTour.Queue(GCommand.Delay(250));
-            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "camtool"));
-            CalibrationTour.Queue(GCommand.RecordCamToolSample("tool", contact));
-            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
-            CalibrationTour.Queue(GCommand.G_FinishMoves());
+
+            bool targetUnset = Math.Abs(cal.CamToTarget.X) < 0.001 && Math.Abs(cal.CamToTarget.Y) < 0.001;
+            Mat template = ImageFile.TryRead(cal.Target.UpperTemplateFileName);
+            if (targetUnset || template == null)
+            {
+                cal.PendingCamToolReady = false;
+                cal.PendingCamToolResult = targetUnset
+                    ? "Set Down Camera-to-Surface Tool Target first, then run camera-to-tool."
+                    : "Surface target template is missing. Apply the upper calibration target so the down camera can find it.";
+                cal.RefreshStepStatus();
+                return;
+            }
+
+            cal.CamToolTemplate = template;
+            cal.CamToolTemplateHit = new Position3D();
+            cal.CamToolHeadSamples.Clear();
+            cal.CamToolIterations = 0;
+            cal.CamToolResidualMm = 0;
+            cal.CamToolWarning = null;
+            cal.PendingCamToolReady = false;
+
+            int width = Math.Max(template.Width * 3, 80);
+            int height = Math.Max(template.Height * 3, 80);
+            int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
+            int y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
+            var roi = new OpenCvSharp.Rect(x, y, width, height);
+
             CalibrationTour.Queue(GCommand.G_EnableIlluminator(true));
-            CalibrationTour.Queue(GCommand.SetCamera(machine.downCamera.Settings, machine.downCamera));
-            CalibrationTour.MoveXY(ox - offset.X, oy - offset.Y);
+            CalibrationTour.Queue(GCommand.SetCamera(cal.Target.upperSettings ?? machine.downCamera.Settings, machine.downCamera));
+            CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+            CalibrationTour.MoveXY(cal.CamToTarget.X, cal.CamToTarget.Y);
             CalibrationTour.Queue(GCommand.G_FinishMoves());
-            CalibrationTour.Queue(GCommand.Delay(400));
-            CalibrationTour.Queue(GCommand.DetectSheetContact(machine.downCamera, mark, markShadow, "camtool", downCamera: true));
-            CalibrationTour.Queue(GCommand.RecordCamToolSample("camera", mark));
+            CalibrationTour.Queue(GCommand.Delay(300));
+            CalibrationTour.Queue(GCommand.FindTemplate(machine.downCamera, template, roi, cal.CamToolTemplateHit));
+            CalibrationTour.Queue(GCommand.ShowSurfaceTargetOverlay(cal.CamToolTemplateHit));
+            CalibrationTour.Queue(GCommand.SetPositionFromPixelOffset(cal.CamToolTemplateHit, 1.0, downCamera: true));
+            CalibrationTour.Queue(GCommand.G_SetPosition(0, 0, 0, 0, 0));
+            CalibrationTour.Queue(GCommand.G_FinishMoves());
+            CalibrationTour.Queue(GCommand.G_QueryPosition());
+            CalibrationTour.Queue(GCommand.RecordUpCamCenter());
+
+            double[] angles = tool != null && tool.RunoutSaved ? new[] { 0.0 } : new[] { 0.0, 180.0 };
+            CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(true));
+            CalibrationTour.Queue(GCommand.SetCamera(cal.upCamSettings ?? machine.upCamera.Settings, machine.upCamera));
+            foreach (double angle in angles)
+            {
+                CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+                CalibrationTour.Queue(GCommand.G_SetRotation(angle));
+                CalibrationTour.Queue(GCommand.G_FinishMoves());
+                CalibrationTour.Queue(GCommand.BeginCamToToolAngle(angle));
+                for (int iteration = 1; iteration <= 3; iteration++)
+                {
+                    Position3D contact = new Position3D();
+                    Position3D shadow = new Position3D();
+                    CalibrationTour.Queue(GCommand.PrepareCamToToolTouch());
+                    CalibrationTour.MoveXY(0, 0);
+                    CalibrationTour.Queue(GCommand.G_FinishMoves());
+                    CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
+                    CalibrationTour.Queue(GCommand.G_FinishMoves());
+                    CalibrationTour.Queue(GCommand.Delay(250));
+                    CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "camtool"));
+                    CalibrationTour.Queue(GCommand.RefineCamToTool(contact, angle, iteration == 3));
+                    CalibrationTour.Queue(GCommand.G_SetZPosition(0));
+                    CalibrationTour.Queue(GCommand.G_FinishMoves());
+                }
+            }
+            CalibrationTour.Queue(GCommand.G_SetRotation(0));
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("camtool"));
         }
 
@@ -235,6 +272,11 @@ namespace Picky8
             machine.Cal.PendingScaleX = sx;
             machine.Cal.PendingScaleY = sy;
             machine.Cal.PendingScaleRotation = rot;
+            machine.Cal.UpCamMapA = UpCamGeometry.LastMapA;
+            machine.Cal.UpCamMapB = UpCamGeometry.LastMapB;
+            machine.Cal.UpCamMapC = UpCamGeometry.LastMapC;
+            machine.Cal.UpCamMapD = UpCamGeometry.LastMapD;
+            machine.Cal.UpCamPixelMapSaved = true;
             machine.Cal.PendingScaleResidual = residual;
             machine.Cal.PendingScaleReady = true;
             machine.Cal.PendingScaleResult = string.Format(
@@ -303,34 +345,54 @@ namespace Picky8
         private static void FinishCamTool(MachineModel machine)
         {
             CalibrationModel cal = machine.Cal;
-            if (!cal.CamToolContactFound || !cal.CamToolMarkFound)
+            if (!string.IsNullOrWhiteSpace(cal.PendingCamToolResult) && !cal.PendingCamToolReady && cal.CamToolHeadSamples.Count == 0)
+                return;
+            if (cal.CamToolHeadSamples.Count == 0)
             {
-                cal.PendingCamToolResult = "Camera-to-tool failed: contact or reference mark was not found.";
+                cal.PendingCamToolResult = "Camera-to-tool failed: the tip was not centered on the up camera.";
                 cal.PendingCamToolReady = false;
                 return;
             }
 
-            var scale = cal.GetScaleMMPerPixAtZ(machine.Current.Z);
-            double scaleX = scale.xScale > 0 ? scale.xScale : Constants.DEFAULT_MM_PER_PIXEL;
-            double scaleY = scale.yScale > 0 ? scale.yScale : Constants.DEFAULT_MM_PER_PIXEL;
-            // Down camera: image +X is machine -X, image +Y is machine +Y.
-            double markOffsetX = -((cal.CamToolMarkX - (Constants.CAMERA_FRAME_WIDTH / 2.0)) * scaleX);
-            double markOffsetY = (cal.CamToolMarkY - (Constants.CAMERA_FRAME_HEIGHT / 2.0)) * scaleY;
-            double cameraX = cal.CamToolCameraX + markOffsetX;
-            double cameraY = cal.CamToolCameraY + markOffsetY;
-            cal.PendingCamToolX = cal.CamToolTouchX - cameraX;
-            cal.PendingCamToolY = cal.CamToolTouchY - cameraY;
+            double headX = cal.CamToolHeadSamples.Average(p => p.X);
+            double headY = cal.CamToolHeadSamples.Average(p => p.Y);
+            PickToolModel tool = machine.AttachedTool ?? machine.SelectedPickTool;
+            string axisNote = "Averaged head position at 0 and 180 deg.";
+            if (tool != null && tool.RunoutSaved)
+            {
+                var tipMm = UpCamGeometry.PixelOffsetToMachineMm(
+                    tool.RunoutCenterX + (tool.RunoutRadiusPx * Math.Cos(tool.RunoutPhaseDeg * Math.PI / 180.0)),
+                    tool.RunoutCenterY + (tool.RunoutRadiusPx * Math.Sin(tool.RunoutPhaseDeg * Math.PI / 180.0)),
+                    cal);
+                var centerMm = UpCamGeometry.PixelOffsetToMachineMm(tool.RunoutCenterX, tool.RunoutCenterY, cal);
+                headX -= tipMm.xMm - centerMm.xMm;
+                headY -= tipMm.yMm - centerMm.yMm;
+                axisNote = "Runout correction applied so the offset is for the tool rotation axis.";
+            }
+
+            cal.CamToolHeadX = headX;
+            cal.CamToolHeadY = headY;
+            cal.PendingCamToolX = headX - cal.CamToolUpCamX;
+            cal.PendingCamToolY = headY - cal.CamToolUpCamY;
             cal.PendingCamToolReady = true;
-            double markDx = cal.CamToolMarkX - (Constants.CAMERA_FRAME_WIDTH / 2.0);
-            double markDy = cal.CamToolMarkY - (Constants.CAMERA_FRAME_HEIGHT / 2.0);
+
+            double dx = cal.PendingCamToolX - Constants.CAMERA_TO_HEAD_OFFSET_X_MM;
+            double dy = cal.PendingCamToolY - Constants.CAMERA_TO_HEAD_OFFSET_Y_MM;
+            double sanity = Math.Sqrt((dx * dx) + (dy * dy));
+            string warn = sanity > 1.0
+                ? string.Format(" WARNING: offset differs from CAMERA_TO_HEAD_OFFSET by {0:F3} mm.", sanity)
+                : "";
+            if (!string.IsNullOrWhiteSpace(cal.CamToolWarning))
+                warn += " " + cal.CamToolWarning;
+
             cal.PendingCamToolResult = string.Format(
-                "Camera-to-tool X {0:F3} mm, Y {1:F3} mm. Touch point {2:F3},{3:F3} (ToolUpCamOrigin). Recorded touch {4:F3},{5:F3}. Down camera commanded {6:F3},{7:F3} using {8} ({9:F3},{10:F3} mm). Mark pixel offset from center {11:F1},{12:F1} px. Mark centered at {13:F3},{14:F3}.",
+                "T {0:F3},{1:F3}. U {2:F3},{3:F3}. H {4:F3},{5:F3}. Offset X {6:F3} mm, Y {7:F3} mm. Iterations {8}. Residual {9:F3} mm. First guess from {10}. {11} Proposed ToolUpCamOrigin {4:F3},{5:F3}.{12}",
+                cal.CamToolTargetX, cal.CamToolTargetY,
+                cal.CamToolUpCamX, cal.CamToolUpCamY,
+                headX, headY,
                 cal.PendingCamToolX, cal.PendingCamToolY,
-                machine.Cal.ToolUpCamOrigin.X, machine.Cal.ToolUpCamOrigin.Y,
-                cal.CamToolTouchX, cal.CamToolTouchY,
-                cal.CamToolCommandedX, cal.CamToolCommandedY,
-                cal.CamToolOffsetSource, cal.CamToolOffsetX, cal.CamToolOffsetY,
-                markDx, markDy, cameraX, cameraY);
+                cal.CamToolIterations, cal.CamToolResidualMm,
+                cal.CamToolOffsetSource, axisNote, warn);
         }
 
         private static void FinishVerify(MachineModel machine)

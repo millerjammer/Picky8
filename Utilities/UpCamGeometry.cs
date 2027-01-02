@@ -5,6 +5,11 @@ namespace Picky8.Utilities
 {
     public static class UpCamGeometry
     {
+        public static double LastMapA { get; private set; }
+        public static double LastMapB { get; private set; }
+        public static double LastMapC { get; private set; }
+        public static double LastMapD { get; private set; }
+
         public static bool FitScaleAndRotation(
             IList<(double machineX, double machineY, double pixX, double pixY)> samples,
             out double mmPerPixX,
@@ -55,6 +60,10 @@ namespace Picky8.Utilities
             double b = ((syMx * sxx) - (sxMx * sxy)) / det;
             double c = ((sxMy * syy) - (syMy * sxy)) / det;
             double d = ((syMy * sxx) - (sxMy * sxy)) / det;
+            LastMapA = a;
+            LastMapB = b;
+            LastMapC = c;
+            LastMapD = d;
 
             mmPerPixX = Math.Sqrt((a * a) + (c * c));
             mmPerPixY = Math.Sqrt((b * b) + (d * d));
@@ -75,6 +84,36 @@ namespace Picky8.Utilities
             }
             residualMm = count == 0 ? 0 : Math.Sqrt(sumSq / count);
             return mmPerPixX > 0.0001 && mmPerPixY > 0.0001;
+        }
+
+        public static bool TryPixelDeltaToMachineMm(double pixDx, double pixDy, CalibrationModel cal, out double machineX, out double machineY, out string warning)
+        {
+            warning = null;
+            if (cal.UpCamPixelMapSaved)
+            {
+                machineX = (cal.UpCamMapA * pixDx) + (cal.UpCamMapB * pixDy);
+                machineY = (cal.UpCamMapC * pixDx) + (cal.UpCamMapD * pixDy);
+                return true;
+            }
+
+            double scaleX = cal.MMPerPixUpCam.X > 0 ? cal.MMPerPixUpCam.X : Constants.DEFAULT_UPCAM_MM_PER_PIXEL;
+            double scaleY = cal.MMPerPixUpCam.Y > 0 ? cal.MMPerPixUpCam.Y : Constants.DEFAULT_UPCAM_MM_PER_PIXEL;
+            if (cal.UpCamRotationSaved)
+            {
+                double rad = cal.UpCamRotationDeg * Math.PI / 180.0;
+                double cos = Math.Cos(rad);
+                double sin = Math.Sin(rad);
+                machineX = (pixDx * scaleX * cos) - (pixDy * scaleY * sin);
+                machineY = (pixDx * scaleX * sin) + (pixDy * scaleY * cos);
+                warning = "Up-camera pixel map was rebuilt from saved scale and rotation.";
+                return true;
+            }
+
+            // Legacy up-camera mapping: image +X is machine -Y, image +Y is machine +X.
+            machineX = pixDy * scaleY;
+            machineY = -pixDx * scaleX;
+            warning = "Up-camera scale is not saved. Using DEFAULT_UPCAM_MM_PER_PIXEL and the legacy axis mapping.";
+            return true;
         }
 
         public static (double xMm, double yMm) PixelOffsetToMachineMm(double pixX, double pixY, CalibrationModel cal)
