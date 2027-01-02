@@ -100,10 +100,11 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.FinishCalibrationStep("runout"));
         }
 
-        public static void QueueCamToTool()
+        public static void QueueCamToTool(bool restart = true)
         {
             MachineModel machine = MachineModel.Instance;
-            CalibrationTour.Begin();
+            if (restart)
+                CalibrationTour.Begin();
             double ox = machine.Cal.ToolUpCamOrigin.X;
             double oy = machine.Cal.ToolUpCamOrigin.Y;
             Position3D contact = new Position3D();

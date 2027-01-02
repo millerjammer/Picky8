@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Xaml;
 using System.Runtime.Serialization;
+using Picky8.Utilities;
 
 namespace Picky8.Models
 {
@@ -206,7 +207,12 @@ namespace Picky8.Models
         {
             try
             {
-                tMat = Cv2.ImRead(TemplateFileName, ImreadModes.Color);
+                tMat = ImageFile.TryRead(TemplateFileName);
+                if (tMat == null)
+                {
+                    TemplateImage = null;
+                    return;
+                }
                 TemplateImage = BitmapSource.Create(tMat.Width, tMat.Height, 96, 96, PixelFormats.Bgr24, null, tMat.Data, (int)(tMat.Step() * tMat.Height), (int)tMat.Step());
             }
             catch (Exception ex)

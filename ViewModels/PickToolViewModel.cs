@@ -59,6 +59,22 @@ namespace Picky8.ViewModels
         }
                
 
+        public ICommand CalibrateToolCommand { get { return new RelayCommand(CalibrateTool); } }
+        private void CalibrateTool()
+        {
+            if (pickTool == null)
+                return;
+            machine.SelectedPickTool = pickTool;
+            pickTool.EnsureCalibration();
+            pickTool.CalibrateTool();
+        }
+
+        public ICommand StopCalibrationCommand { get { return new RelayCommand(StopCalibration); } }
+        private void StopCalibration()
+        {
+            Picky8.Utilities.CalibrationTour.Stop();
+        }
+
         public ICommand CaptureToolTipTemplateCommand { get { return new RelayCommand(CaptureToolTipTemplate); } }
         public void CaptureToolTipTemplate()
         {
@@ -78,6 +94,12 @@ namespace Picky8.ViewModels
                 Debug.WriteLine("Ouch - Memory Exception: " + ex.ToString());
             }
                         
+            if (string.IsNullOrWhiteSpace(pickTool.ToolCal.ToolTemplateFileName))
+            {
+                string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME);
+                Directory.CreateDirectory(appDataPath);
+                pickTool.ToolCal.ToolTemplateFileName = Path.Combine(appDataPath, "toolTemplate-" + DateTime.Now.ToString("MMddHHmmss") + ".png");
+            }
             Cv2.ImWrite(pickTool.ToolCal.ToolTemplateFileName, tip_mat);
             pickTool.ToolCal.ToolTemplateImage = BitmapSource.Create(tip_mat.Width, tip_mat.Height, 96, 96, PixelFormats.Bgr24, null, tip_mat.Data, (int)(tip_mat.Step() * tip_mat.Height), (int)tip_mat.Step());
             string msg = string.Format("Part Template Saved Successfully.\n{0}", pickTool.ToolCal.ToolTemplateFileName);
