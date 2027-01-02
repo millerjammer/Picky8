@@ -35,7 +35,7 @@
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Row="0" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.ZStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.ZStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
@@ -48,7 +48,7 @@
 
                 <TextBlock Grid.Row="1" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.XyStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.XyStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
@@ -61,7 +61,7 @@
 
                 <TextBlock Grid.Row="2" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.ScaleStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.ScaleStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
@@ -74,7 +74,7 @@
 
                 <TextBlock Grid.Row="3" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.RunoutStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.RunoutStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
@@ -87,7 +87,7 @@
 
                 <TextBlock Grid.Row="4" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.CamToolStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.CamToolStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
@@ -100,7 +100,7 @@
 
                 <TextBlock Grid.Row="5" FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="18" Foreground="{Binding machine.Cal.VerifyStepColor}" VerticalAlignment="Center">
                     <TextBlock.ToolTip>
-                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                             <TextBlock Text="{Binding machine.Cal.VerifyStepTip}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                         </ToolTip>
                     </TextBlock.ToolTip>
