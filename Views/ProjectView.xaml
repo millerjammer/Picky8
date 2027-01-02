@@ -84,7 +84,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10">
                                     <TextBlock.ToolTip>
-                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                                             <TextBlock Text="{Binding StatusTip, Converter={StaticResource StatusTipConverter}}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                                         </ToolTip>
                                     </TextBlock.ToolTip>
@@ -101,7 +101,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}">
                                     <TextBlock.ToolTip>
-                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                                             <TextBlock Text="{Binding StatusTip, Converter={StaticResource StatusTipConverter}}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                                         </ToolTip>
                                     </TextBlock.ToolTip>
@@ -127,7 +127,7 @@
                             <StackPanel Orientation="Horizontal" Loaded="ProjectStatusItem_Loaded">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEBFD;" FontSize="20" Foreground="{Binding State.Color}" Padding="0 0 0 10">
                                     <TextBlock.ToolTip>
-                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                                             <TextBlock Text="{Binding StatusTip, Converter={StaticResource StatusTipConverter}}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                                         </ToolTip>
                                     </TextBlock.ToolTip>
@@ -149,7 +149,7 @@
                                 <TextBlock Text="{Binding Description}" />
                                 <TextBlock Text="{Binding State}" FontSize="11" Foreground="{Binding StateColor, FallbackValue=LightGray, TargetNullValue=LightGray}">
                                     <TextBlock.ToolTip>
-                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6">
+                                        <ToolTip Background="#F5F5F5" Foreground="#111111" BorderBrush="#777777" MaxWidth="350" Padding="6" FontFamily="Segoe UI" FontSize="12" FontWeight="Normal">
                                             <TextBlock Text="{Binding StatusTip, Converter={StaticResource StatusTipConverter}}" TextWrapping="Wrap" Foreground="#111111" MaxWidth="330"/>
                                         </ToolTip>
                                     </TextBlock.ToolTip>
