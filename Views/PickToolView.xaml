@@ -81,7 +81,7 @@
            
 
             <ui:Button Grid.Row="4" Grid.Column="3" Padding="2 8 2 8" Margin="4" HorizontalAlignment="Stretch" Grid.ColumnSpan="3" VerticalAlignment="Stretch" Command="{Binding CalibrateToolCommand}"
-                       ToolTip="Capture the tip template first (tool page &gt; Template). Then calibrate: runout, length, and camera-to-tool.">
+                       ToolTip="Capture the tip template first (tool page &gt; Template). Calibration starts at the Down Camera-to-Surface Tool Target on the Calibration tab, then measures camera-to-tool, runout, and length.">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FF;" FontSize="20" Margin="0 0 10 0"/>
                     <TextBlock Text="Calibrate" Style="{StaticResource ModernTextBlock}" FontSize="12"/>

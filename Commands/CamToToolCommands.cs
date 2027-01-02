@@ -277,7 +277,7 @@ namespace Picky8
                     : "calibrated CamToTarget/ToolToTarget offset";
             }
 
-            if (tool != null && tool.RunoutSaved)
+            if (tool != null && tool.RunoutSaved && !cal.CamToolAverageOppositeAngles)
             {
                 double rad = (angle + tool.RunoutPhaseDeg) * Math.PI / 180.0;
                 double tipX = tool.RunoutCenterX + (tool.RunoutRadiusPx * Math.Cos(rad));
@@ -290,6 +290,67 @@ namespace Picky8
 
             cal.CamToolGuessX = cal.CamToolUpCamX + guessX;
             cal.CamToolGuessY = cal.CamToolUpCamY + guessY;
+            return true;
+        }
+    }
+
+    public class PrepareCamToolHeadTouchCommand : MessageRelayCommand
+    {
+        public MachineMessage msg;
+
+        public PrepareCamToolHeadTouchCommand()
+        {
+            msg = new MachineMessage();
+            msg.messageCommand = this;
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Prepare Cam Tool Head Touch\n");
+        }
+
+        public MachineMessage GetMessage() => msg;
+        public bool PreMessageCommand(MachineMessage msg) => true;
+
+        public bool PostMessageCommand(MachineMessage msg)
+        {
+            MachineModel machine = MachineModel.Instance;
+            CalibrationModel cal = machine.Cal;
+            if (!cal.PendingCamToolReady)
+            {
+                CalibrationTour.Abort(string.IsNullOrWhiteSpace(cal.PendingCamToolResult)
+                    ? "Camera-to-tool did not finish. Tool calibration stopped before the next touch."
+                    : cal.PendingCamToolResult);
+                return true;
+            }
+
+            int index = machine.Messages.IndexOf(msg);
+            MachineMessage move = machine.Messages.ElementAt(index + 1);
+            move.target.x = cal.CamToolHeadX;
+            move.target.y = cal.CamToolHeadY;
+            move.cmd = GCodeFormat.Bytes("G0 X{0} Y{1} F{2}\n", move.target.x, move.target.y, CalibrationTour.XyFeed);
+            return true;
+        }
+    }
+
+    public class AbortIfCamToolNotReadyCommand : MessageRelayCommand
+    {
+        public MachineMessage msg;
+
+        public AbortIfCamToolNotReadyCommand()
+        {
+            msg = new MachineMessage();
+            msg.messageCommand = this;
+            msg.cmd = Encoding.ASCII.GetBytes("J102 Abort If Cam Tool Not Ready\n");
+        }
+
+        public MachineMessage GetMessage() => msg;
+        public bool PreMessageCommand(MachineMessage msg) => true;
+
+        public bool PostMessageCommand(MachineMessage msg)
+        {
+            CalibrationModel cal = MachineModel.Instance.Cal;
+            if (cal.PendingCamToolReady)
+                return true;
+            CalibrationTour.Abort(string.IsNullOrWhiteSpace(cal.PendingCamToolResult)
+                ? "Camera-to-tool did not finish. Tool calibration stopped before runout and length."
+                : cal.PendingCamToolResult);
             return true;
         }
     }

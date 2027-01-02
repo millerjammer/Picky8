@@ -358,31 +358,7 @@ namespace Picky8.Models
 
             MachineModel machine = MachineModel.Instance;
             machine.SelectedPickTool = this;
-            if (Picky8.CalibrationSteps.LoadTipTemplate(out string missingTip) == null)
-            {
-                machine.Cal.PendingCamToolReady = false;
-                machine.Cal.PendingCamToolResult = missingTip;
-                machine.Cal.PendingRunoutResult = missingTip;
-                machine.Cal.RefreshStepStatus();
-                return;
-            }
-            Picky8.CalibrationSteps.QueueRunout();
-
-            // Get Length
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_SetPosition(machine.Cal.Target.UpperPad.X, machine.Cal.Target.UpperPad.Y, 0, 0, 0));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_FinishMoves());
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.CalculateToolLength(this, machine.Cal.Target.UpperPad));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_SetZPosition(0));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_FinishMoves());
-
-            // Measure the camera-to-tool offset for this tool after runout.
-            Picky8.CalibrationSteps.QueueCamToTool(restart: false);
-
-            // Finish
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.SetToolState(this, TipStates.READY));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(false));
-            Picky8.Utilities.CalibrationTour.Queue(GCommand.FinishToolCalibration(this));
+            Picky8.CalibrationSteps.QueueToolCalibration(this);
         }
               
 

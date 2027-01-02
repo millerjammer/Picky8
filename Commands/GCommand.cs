@@ -69,6 +69,16 @@ namespace Picky8
             return new PrepareCamToToolTouchCommand().GetMessage();
         }
 
+        public static MachineMessage PrepareCamToolHeadTouch()
+        {
+            return new PrepareCamToolHeadTouchCommand().GetMessage();
+        }
+
+        public static MachineMessage AbortIfCamToolNotReady()
+        {
+            return new AbortIfCamToolNotReadyCommand().GetMessage();
+        }
+
         public static MachineMessage RefineCamToTool(Position3D contact, double angle, bool lastIteration)
         {
             return new RefineCamToToolCommand(contact, angle, lastIteration).GetMessage();
