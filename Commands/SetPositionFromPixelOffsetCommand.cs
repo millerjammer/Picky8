@@ -47,6 +47,14 @@ namespace Picky8.Commands
         public bool PostMessageCommand(MachineMessage msg)
         {
             MachineMessage nxt = machine.Messages.ElementAt(machine.Messages.IndexOf(msg) + 1);
+            if (Position == null || Position.Quality <= 0)
+            {
+                nxt.target.x = machine.Current.X;
+                nxt.target.y = machine.Current.Y;
+                nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y);
+                Debug.WriteLine("SetPositionFromPixelOffset skipped: template result is empty.");
+                return true;
+            }
             double pixelX = Position.X - (Constants.CAMERA_FRAME_WIDTH / 2.0);
             double pixelY = Position.Y - (Constants.CAMERA_FRAME_HEIGHT / 2.0);
             if (DownCamera)

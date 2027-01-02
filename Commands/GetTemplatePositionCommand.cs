@@ -22,6 +22,8 @@ namespace Picky8
         public int Xoff;
         public int Yoff;
         public Mat template;
+        private int misses;
+        private DateTime startedUtc;
                 
         public GetTemplatePositionCommand(Mat _template, Position3D _roi, int xoff = 0, int yoff = 0)
         {
@@ -42,12 +44,22 @@ namespace Picky8
 
         public bool PreMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
             cameraToUse.RequestTemplateSearch(template, roi.GetRect());
             return true;
         }
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
+            if ((DateTime.UtcNow - startedUtc).TotalSeconds > 5)
+            {
+                HoldNextMove();
+                Debug.WriteLine("GetTemplatePosition: timed out.");
+                return true;
+            }
             if (cameraToUse.IsTemplateSearchActive() == false)
             {
                 Position3D target; 
@@ -55,8 +67,15 @@ namespace Picky8
                 target = PositionHelper.GetCardinalPosition(matches, Xoff, Yoff);
                 if (target == null)
                 {
-                    cameraToUse.RequestTemplateSearch(template, roi.GetRect());
-                    return false;
+                    misses++;
+                    if (misses < 8 && (DateTime.UtcNow - startedUtc).TotalSeconds <= 5)
+                    {
+                        cameraToUse.RequestTemplateSearch(template, roi.GetRect());
+                        return false;
+                    }
+                    HoldNextMove();
+                    Debug.WriteLine("GetTemplatePosition: template not found.");
+                    return true;
                 }
                 Debug.WriteLine("target: " + target.ToString());
                 Position3D target_mm = TranslationUtils.ConvertFrameRectPosPixToGlobalMM(target, roi.Z);
@@ -69,6 +88,17 @@ namespace Picky8
                 return true;
             }
             return false;
+        }
+
+        private void HoldNextMove()
+        {
+            int index = machine.Messages.IndexOf(msg);
+            if (index < 0 || index + 1 >= machine.Messages.Count)
+                return;
+            MachineMessage nxt = machine.Messages.ElementAt(index + 1);
+            nxt.target.x = machine.Current.X;
+            nxt.target.y = machine.Current.Y;
+            nxt.cmd = GCodeFormat.Bytes("G0 X{0} Y{1}\n", nxt.target.x, nxt.target.y);
         }
     }
 }

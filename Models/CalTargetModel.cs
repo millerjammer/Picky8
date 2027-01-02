@@ -405,6 +405,7 @@ namespace Picky8
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.Delay(500));
                 machine.Messages.Add(GCommand.FindTemplate(machine.downCamera, template, roi, result));
+                machine.Messages.Add(GCommand.AbortCalibrationIfMissing(result, "Calibration target not found by the down camera."));
                 machine.Messages.Add(GCommand.SetPositionFromPixelOffset(result, 0.85, downCamera: true));
                 machine.Messages.Add(GCommand.G_SetPosition(0, 0, 0, 0, 0));
                 machine.Messages.Add(GCommand.G_FinishMoves());

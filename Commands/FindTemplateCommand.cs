@@ -24,6 +24,7 @@ namespace Picky8
         private ToolsTabViewModel? toolsTabVM;
         OpenCvSharp.Rect roi;
         private int misses;
+        private DateTime startedUtc;
        
 
         public FindTemplateCommand(CameraModel cam, Mat _template, OpenCvSharp.Rect _roi, Position3D _result, ToolsTabViewModel? _toolsTabVM = null)
@@ -46,12 +47,22 @@ namespace Picky8
 
         public bool PreMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
             cameraToUse.RequestTemplateSearch(template, roi);
             return true;
         }
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
+            if ((DateTime.UtcNow - startedUtc).TotalSeconds > 5)
+            {
+                Debug.WriteLine("FindTemplate: timed out waiting for the camera.");
+                result.Quality = 0;
+                return true;
+            }
             if (cameraToUse.IsTemplateSearchActive() == false)
             {
                 List<Position3D> matches = cameraToUse.GetTemplateMatches();
@@ -63,7 +74,9 @@ namespace Picky8
                         cameraToUse.RequestTemplateSearch(template, roi);
                         return false;
                     }
-                    Debug.WriteLine("FindTemplate: no match after retries.");
+                    Debug.WriteLine(string.Format(
+                        "FindTemplate: no match after retries. Best score {0:F3} at {1:F1},{2:F1} via {3}.",
+                        cameraToUse.LastTemplateScore, cameraToUse.LastTemplateX, cameraToUse.LastTemplateY, cameraToUse.LastTemplatePath));
                     result.Quality = 0;
                     return true;
                 }

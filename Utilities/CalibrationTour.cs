@@ -40,6 +40,29 @@ namespace Picky8.Utilities
             Queue(msg);
         }
 
+        public static void Abort(string resultMessage)
+        {
+            Stop();
+            MachineModel machine = MachineModel.Instance;
+            for (int index = machine.Messages.Count - 1; index > machine.RxMessageCount; index--)
+                machine.Messages.RemoveAt(index);
+            machine.Messages.Add(GCommand.G_SetZPosition(0));
+            machine.Messages.Add(GCommand.G_FinishMoves());
+            machine.Cal.PendingCamToolReady = false;
+            machine.Cal.PendingScaleReady = false;
+            machine.Cal.PendingRunoutReady = false;
+            machine.Cal.PendingVerifyReady = false;
+            if (!string.IsNullOrWhiteSpace(resultMessage))
+            {
+                machine.Cal.PendingCamToolResult = resultMessage;
+                machine.Cal.PendingScaleResult = resultMessage;
+                machine.Cal.PendingRunoutResult = resultMessage;
+                machine.Cal.PendingVerifyResult = resultMessage;
+            }
+            machine.Cal.RefreshStepStatus();
+            Debug.WriteLine(resultMessage);
+        }
+
         public static void Stop()
         {
             MachineModel machine = MachineModel.Instance;
