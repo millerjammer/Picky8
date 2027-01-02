@@ -49,41 +49,6 @@ namespace Picky8
             return new AbortCalibrationIfMissingCommand(result, message).GetMessage();
         }
 
-        public static MachineMessage ShowSurfaceTargetOverlay(Position3D hit)
-        {
-            return new ShowSurfaceTargetOverlayCommand(hit).GetMessage();
-        }
-
-        public static MachineMessage RecordUpCamCenter()
-        {
-            return new RecordUpCamCenterCommand().GetMessage();
-        }
-
-        public static MachineMessage BeginCamToToolAngle(double angle)
-        {
-            return new BeginCamToToolAngleCommand(angle).GetMessage();
-        }
-
-        public static MachineMessage PrepareCamToToolTouch()
-        {
-            return new PrepareCamToToolTouchCommand().GetMessage();
-        }
-
-        public static MachineMessage PrepareCamToolHeadTouch()
-        {
-            return new PrepareCamToolHeadTouchCommand().GetMessage();
-        }
-
-        public static MachineMessage AbortIfCamToolNotReady()
-        {
-            return new AbortIfCamToolNotReadyCommand().GetMessage();
-        }
-
-        public static MachineMessage RefineCamToTool(Position3D contact, double angle, bool lastIteration)
-        {
-            return new RefineCamToToolCommand(contact, angle, lastIteration).GetMessage();
-        }
-
         public static MachineMessage ShowTipMatchOverlay(Position3D hit, OpenCvSharp.Rect roi, string stepName)
         {
             return new ShowTipMatchOverlayCommand(hit, roi, stepName).GetMessage();
@@ -102,11 +67,6 @@ namespace Picky8
         public static MachineMessage RecordRunoutSample(double angle, Position3D contact, Position3D shadow)
         {
             return new RecordRunoutSampleCommand(angle, contact, shadow).GetMessage();
-        }
-
-        public static MachineMessage RecordCamToolSample(string which, Position3D contact)
-        {
-            return new RecordCamToolSampleCommand(which, contact).GetMessage();
         }
 
         public static MachineMessage FinishCalibrationStep(string step)
