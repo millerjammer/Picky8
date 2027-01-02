@@ -226,6 +226,8 @@ namespace Picky8.Models
                 Debug.WriteLine("Error: The Attached Tip doesn't match the Assigned Tip");
                 return;
             }
+            if (!machine.AttachedTool.CalibrationValid)
+                Debug.WriteLine("Warning: picking with an uncalibrated tool. " + machine.AttachedTool.StatusTip);
 
             double z_probe = machine.Cal.Target.LowerPad.Z + Constants.ZOFFSET_LOWER_CAL_PAD_TO_FEEDER_TAPE_MM + 1 - machine.AttachedTool.Length;
 

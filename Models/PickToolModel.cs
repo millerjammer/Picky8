@@ -44,6 +44,8 @@ namespace Picky8.Models
         {
             get
             {
+                if (!CalibrationValid)
+                    return "Orange";
                 if (stateColorMap.TryGetValue(state, out string color) && !string.IsNullOrWhiteSpace(color))
                     return color;
                 return "LightGray";
@@ -70,15 +72,17 @@ namespace Picky8.Models
         {
             get
             {
+                if (!CalibrationValid)
+                    return TipChanged ? "Tip changed - recalibrate" : "Tool not calibrated";
                 if (State == TipStates.READY)
                     return "Tool ready.";
                 if (State == TipStates.LOADED)
                     return "Tool loaded.";
                 if (State == TipStates.STORED)
-                    return "Tool stored. Not calibrated for placement.";
+                    return "Tool stored.";
                 if (State == TipStates.ERROR)
                     return "Tool error.";
-                return "Not calibrated.";
+                return "Tool not calibrated";
             }
         }
 
@@ -90,9 +94,12 @@ namespace Picky8.Models
             get { return selectedTip; }
             set
             {
+                bool tipChanged = selectedTip != null && value != null && selectedTip.TipName != value.TipName;
                 selectedTip = value;
                 if (selectedTip != null)
                     Diameter = selectedTip.TipDia;
+                if (tipChanged)
+                    InvalidateCalibration(true);
                 OnPropertyChanged(nameof(SelectedTip));
             }
         }
@@ -111,6 +118,7 @@ namespace Picky8.Models
                 if (diameter == value)
                     return;
                 diameter = value;
+                InvalidateCalibration(true);
                 OnPropertyChanged(nameof(Diameter));
             }
         }
@@ -135,7 +143,15 @@ namespace Picky8.Models
         public double Length
         {
             get { return length; }
-            set { if (length != value) { length = value; OnPropertyChanged(nameof(Length)); } }
+            set
+            {
+                if (length == value)
+                    return;
+                length = value;
+                if (length > 0)
+                    InvalidateCalibration(true);
+                OnPropertyChanged(nameof(Length));
+            }
         }
         
         private PickToolCalPosition toolCal = new PickToolCalPosition();
@@ -166,6 +182,9 @@ namespace Picky8.Models
         public double CamToToolY { get; set; }
         public string CamToToolResult { get; set; } = "";
         public string CamToToolSavedAt { get; set; } = "";
+        public bool CalibrationValid { get; set; }
+        public bool TipChanged { get; set; }
+        private bool suppressCalibrationInvalidation = true;
 
         public PickToolModel(string name)
         {
@@ -189,6 +208,34 @@ namespace Picky8.Models
             };
             SelectedTip = TipList.FirstOrDefault();
             Diameter = SelectedTip?.TipDia ?? 1.2;
+            CalibrationValid = false;
+            suppressCalibrationInvalidation = false;
+        }
+
+        public void InvalidateCalibration(bool tipChanged)
+        {
+            if (suppressCalibrationInvalidation)
+                return;
+            CalibrationValid = false;
+            TipChanged = tipChanged;
+            OnPropertyChanged(nameof(CalibrationValid));
+            OnPropertyChanged(nameof(StateColor));
+            OnPropertyChanged(nameof(StatusTip));
+        }
+
+        public void MarkCalibrationValid()
+        {
+            CalibrationValid = true;
+            TipChanged = false;
+            OnPropertyChanged(nameof(CalibrationValid));
+            OnPropertyChanged(nameof(StateColor));
+            OnPropertyChanged(nameof(StatusTip));
+        }
+
+        [OnDeserializing]
+        private void OnDeserializing(StreamingContext context)
+        {
+            suppressCalibrationInvalidation = true;
         }
 
         [OnDeserialized]
@@ -209,8 +256,11 @@ namespace Picky8.Models
             SelectedTip = TipList.FirstOrDefault(t => t.TipName == SelectedTip?.TipName) ?? TipList.FirstOrDefault();
             if (savedDiameter > 0)
                 Diameter = savedDiameter;
-            else if (diameter <= 0)
+            else             if (diameter <= 0)
                 Diameter = SelectedTip?.TipDia ?? 1.2;
+            if (!CalibrationValid && (CamToToolSaved || RunoutSaved))
+                CalibrationValid = true;
+            suppressCalibrationInvalidation = false;
             if (ToolStorage == null)
                 ToolStorage = new Position3D();
             EnsureCalibration();
@@ -324,6 +374,7 @@ namespace Picky8.Models
             // Finish
             Picky8.Utilities.CalibrationTour.Queue(GCommand.SetToolState(this, TipStates.READY));
             Picky8.Utilities.CalibrationTour.Queue(GCommand.G_EnableCalIlluminator(false));
+            Picky8.Utilities.CalibrationTour.Queue(GCommand.FinishToolCalibration(this));
         }
               
 

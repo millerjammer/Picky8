@@ -10,7 +10,10 @@ using System.Diagnostics;
 using Picky8.Models;
 using System.Reflection.PortableExecutable;
 using static Picky8.Models.PickToolModel;
+using System.Windows;
 using System.Windows.Controls;
+using Picky8.Dialogs;
+using Picky8.ViewModels;
 
 
 
@@ -129,6 +132,25 @@ namespace Picky8
         public ICommand AttachToolCommand { get { return new RelayCommand(AttachTool); } }
         private void AttachTool()
         {
+            PickToolModel tool = Machine.SelectedPickTool;
+            bool calibrateNow = false;
+            if (tool != null && !tool.CalibrationValid)
+            {
+                var dialog = new ConfirmationDialog();
+                dialog.DataContext = new DialogViewModel
+                {
+                    Title = "Tool calibration",
+                    BodyMessage = "This tool needs calibration. Calibrate now?",
+                    Button1Text = "Yes",
+                    Button1Command = new RelayCommand(() => { calibrateNow = true; dialog.Close(); }),
+                    Button2Text = "No",
+                    Button2Command = new RelayCommand(() => dialog.Close())
+                };
+                dialog.Owner = Application.Current.Windows.OfType<System.Windows.Window>().SingleOrDefault(w => w.IsActive);
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                dialog.ShowDialog();
+            }
+
             //Go to tool
             Machine.Messages.Add(GCommand.G_EnableIlluminator(true));
             Position3D offset = Machine.Cal.GetCameraToHeadOffset();
@@ -142,7 +164,8 @@ namespace Picky8
             Machine.Messages.Add(GCommand.G_FinishMoves());
             Machine.Messages.Add(GCommand.G_OpenToolStorage(false));
             Machine.Messages.Add(GCommand.SetToolState(Machine.SelectedPickTool, TipStates.LOADED));
-
+            if (calibrateNow && tool != null)
+                tool.CalibrateTool();
         }
                
         public ICommand ReturnToolCommand { get { return new RelayCommand(ReturnTool); } }

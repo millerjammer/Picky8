@@ -177,6 +177,8 @@ namespace Picky8.Models
                 Debug.WriteLine("PlacePart blocked: machine is not homed.");
                 return;
             }
+            if (AssignedFeeder?.PickTool != null && !AssignedFeeder.PickTool.CalibrationValid)
+                Debug.WriteLine("Warning: placing with an uncalibrated tool. " + AssignedFeeder.PickTool.StatusTip);
             // Correct for board orgin & off to pick tip
             double partThickness = AssignedFeeder.Part.Thickness;
             double z = machine.Cal.Target.LowerPad.Z - AssignedFeeder.PickTool.Length - project.Board.Thickness - partThickness;

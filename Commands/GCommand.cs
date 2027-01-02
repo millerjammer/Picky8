@@ -39,6 +39,11 @@ namespace Picky8
             return cmd.GetMessage();
         }
        
+        public static MachineMessage FinishToolCalibration(PickToolModel tool)
+        {
+            return new FinishToolCalibrationCommand(tool).GetMessage();
+        }
+
         public static MachineMessage AbortCalibrationIfMissing(Position3D result, string message)
         {
             return new AbortCalibrationIfMissingCommand(result, message).GetMessage();
