@@ -41,9 +41,56 @@ namespace Picky8
             });
             if (!found)
             {
+                CameraModel camera = MachineModel.Instance.downCamera;
+                camera.SetCalibrationOverlay(new CalibrationOverlay
+                {
+                    Active = true,
+                    Found = false,
+                    DownCamera = true,
+                    StepName = "camtool",
+                    NotFoundText = "Template not found",
+                    BestScore = camera.LastTemplateScore,
+                    BestX = camera.LastTemplateX,
+                    BestY = camera.LastTemplateY,
+                    CommandedX = MachineModel.Instance.Cal.CamToTarget.X,
+                    CommandedY = MachineModel.Instance.Cal.CamToTarget.Y,
+                    OffsetSource = "surface target"
+                });
                 MachineModel.Instance.Cal.PendingCamToolReady = false;
                 MachineModel.Instance.Cal.PendingCamToolResult = "Camera-to-tool failed: down camera did not find the surface target.";
-                Debug.WriteLine("Surface target template was not found.");
+                Debug.WriteLine(string.Format(
+                    "Surface target template was not found. Best score {0:F3} at {1:F1},{2:F1}.",
+                    camera.LastTemplateScore, camera.LastTemplateX, camera.LastTemplateY));
+                try
+                {
+                    Mat source = camera.CaptureImage != null && !camera.CaptureImage.Empty() ? camera.CaptureImage : camera.ColorImage;
+                    if (source != null && !source.Empty())
+                    {
+                        using Mat annotated = source.Clone();
+                        CalibrationOverlayPainter.Draw(annotated, new CalibrationOverlay
+                        {
+                            Active = true,
+                            Found = false,
+                            DownCamera = true,
+                            NotFoundText = "Template not found",
+                            BestScore = camera.LastTemplateScore,
+                            BestX = camera.LastTemplateX,
+                            BestY = camera.LastTemplateY
+                        });
+                        ProjectModel project = ProjectModel.Instance;
+                        string folder = string.IsNullOrWhiteSpace(project.Path)
+                            ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Constants.APPLICATION_FOLDER_NAME, Constants.PROJECT_LOG_FOLDER_NAME)
+                            : System.IO.Path.Combine(project.Path, Constants.PROJECT_LOG_FOLDER_NAME);
+                        System.IO.Directory.CreateDirectory(folder);
+                        string filename = System.IO.Path.Combine(folder, "cal-camtool-down-missing-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".png");
+                        Cv2.ImWrite(filename, annotated);
+                        Debug.WriteLine("Calibration frame saved: " + filename);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Could not save missing-template frame: " + ex.Message);
+                }
             }
             return true;
         }

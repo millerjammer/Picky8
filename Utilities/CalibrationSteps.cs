@@ -63,6 +63,7 @@ namespace Picky8
                 CalibrationTour.Queue(GCommand.G_FinishMoves());
                 CalibrationTour.Queue(GCommand.Delay(250));
                 CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "scale"));
+                CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(contact, "Up-camera contact not found during scale calibration."));
                 CalibrationTour.Queue(GCommand.RecordScaleSample(contact));
                 CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             }
@@ -92,6 +93,7 @@ namespace Picky8
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
                     CalibrationTour.Queue(GCommand.Delay(250));
                     CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "runout"));
+                    CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(contact, "Up-camera contact not found during runout calibration."));
                     CalibrationTour.Queue(GCommand.RecordRunoutSample(angle, contact, shadow));
                     CalibrationTour.Queue(GCommand.G_SetZPosition(0));
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
@@ -129,10 +131,22 @@ namespace Picky8
             cal.CamToolWarning = null;
             cal.PendingCamToolReady = false;
 
-            int width = Math.Max(template.Width * 3, 80);
-            int height = Math.Max(template.Height * 3, 80);
-            int x = (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2);
-            int y = (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2);
+            if (template.Width > Constants.CAMERA_FRAME_WIDTH || template.Height > Constants.CAMERA_FRAME_HEIGHT)
+            {
+                cal.PendingCamToolReady = false;
+                cal.PendingCamToolResult = "Surface target template is larger than the camera frame. Recapture the template with Apply.";
+                cal.RefreshStepStatus();
+                return;
+            }
+
+            int width = Math.Min(Constants.CAMERA_FRAME_WIDTH, Math.Max(template.Width * 3, template.Width));
+            int height = Math.Min(Constants.CAMERA_FRAME_HEIGHT, Math.Max(template.Height * 3, template.Height));
+            int x = Math.Max(0, (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2));
+            int y = Math.Max(0, (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2));
+            if (x + width > Constants.CAMERA_FRAME_WIDTH)
+                width = Constants.CAMERA_FRAME_WIDTH - x;
+            if (y + height > Constants.CAMERA_FRAME_HEIGHT)
+                height = Constants.CAMERA_FRAME_HEIGHT - y;
             var roi = new OpenCvSharp.Rect(x, y, width, height);
 
             CalibrationTour.Queue(GCommand.G_EnableIlluminator(true));
@@ -143,6 +157,11 @@ namespace Picky8
             CalibrationTour.Queue(GCommand.Delay(300));
             CalibrationTour.Queue(GCommand.FindTemplate(machine.downCamera, template, roi, cal.CamToolTemplateHit));
             CalibrationTour.Queue(GCommand.ShowSurfaceTargetOverlay(cal.CamToolTemplateHit));
+            CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(
+                cal.CamToolTemplateHit,
+                string.Format(
+                    "Surface target not found by the down camera. Check the target is in view at CamToTarget ({0:F3},{1:F3}), lighting/camera settings match when the template was captured, or recapture the template with Apply.",
+                    cal.CamToTarget.X, cal.CamToTarget.Y)));
             CalibrationTour.Queue(GCommand.SetPositionFromPixelOffset(cal.CamToolTemplateHit, 1.0, downCamera: true));
             CalibrationTour.Queue(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             CalibrationTour.Queue(GCommand.G_FinishMoves());
@@ -169,6 +188,7 @@ namespace Picky8
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
                     CalibrationTour.Queue(GCommand.Delay(250));
                     CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "camtool"));
+                    CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(contact, "Up-camera contact not found during camera-to-tool calibration."));
                     CalibrationTour.Queue(GCommand.RefineCamToTool(contact, angle, iteration == 3));
                     CalibrationTour.Queue(GCommand.G_SetZPosition(0));
                     CalibrationTour.Queue(GCommand.G_FinishMoves());
@@ -199,6 +219,7 @@ namespace Picky8
                 CalibrationTour.Queue(GCommand.G_FinishMoves());
                 CalibrationTour.Queue(GCommand.Delay(250));
                 CalibrationTour.Queue(GCommand.DetectSheetContact(machine.upCamera, contact, shadow, "verify"));
+                CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(contact, "Up-camera contact not found during verify."));
                 CalibrationTour.Queue(GCommand.RecordRunoutSample(angle, contact, shadow));
                 CalibrationTour.Queue(GCommand.G_SetZPosition(0));
             }

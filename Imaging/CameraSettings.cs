@@ -43,6 +43,13 @@ namespace Picky8
             set { binaryThreshold = value; OnPropertyChanged(nameof(BinaryThreshold)); }
         }
 
+        private double templateMatchMinScore = 0.6;
+        public double TemplateMatchMinScore
+        {
+            get { return templateMatchMinScore > 0 ? templateMatchMinScore : 0.6; }
+            set { templateMatchMinScore = value; OnPropertyChanged(nameof(TemplateMatchMinScore)); }
+        }
+
         private int templateThreshold = -190;
         public int TemplateThreshold
         {

@@ -18,6 +18,10 @@ namespace Picky8.Utilities
         public double CommandedX { get; set; }
         public double CommandedY { get; set; }
         public string OffsetSource { get; set; }
+        public string NotFoundText { get; set; }
+        public double BestScore { get; set; }
+        public double BestX { get; set; }
+        public double BestY { get; set; }
         public DateTime HoldUntilUtc { get; set; }
 
         public CalibrationOverlay Clone()
@@ -44,7 +48,13 @@ namespace Picky8.Utilities
 
             if (!overlay.Found)
             {
-                Cv2.PutText(image, "No contact found", new OpenCvSharp.Point(16, 28), HersheyFonts.HersheySimplex, 0.7, new Scalar(0, 0, 255), 2);
+                string missing = string.IsNullOrWhiteSpace(overlay.NotFoundText) ? "No contact found" : overlay.NotFoundText;
+                Cv2.PutText(image, missing, new OpenCvSharp.Point(16, 28), HersheyFonts.HersheySimplex, 0.7, new Scalar(0, 0, 255), 2);
+                if (overlay.BestScore > 0)
+                {
+                    Cv2.DrawMarker(image, new OpenCvSharp.Point((int)overlay.BestX, (int)overlay.BestY), new Scalar(0, 0, 255), MarkerTypes.TiltedCross, 18, 1);
+                    Cv2.PutText(image, string.Format("best {0:F3} at {1:F0},{2:F0}", overlay.BestScore, overlay.BestX, overlay.BestY), new OpenCvSharp.Point(16, 52), HersheyFonts.HersheySimplex, 0.5, new Scalar(0, 0, 255), 1);
+                }
                 return;
             }
 

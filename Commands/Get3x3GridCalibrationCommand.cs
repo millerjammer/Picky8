@@ -17,6 +17,7 @@ namespace Picky8
         private Mat template;
         public CameraModel cameraToUse;
         public int error_count = 0;
+        private DateTime startedUtc;
                                            
         public Get3x3GridCalibrationCommand(Mat _template, OpenCvSharp.Rect _roi, Position3D _result)
         {
@@ -38,6 +39,8 @@ namespace Picky8
 
         public bool PreMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
             cameraToUse.RequestTemplateSearch(template, roi);
             return true;
         }
@@ -45,6 +48,13 @@ namespace Picky8
 
         public bool PostMessageCommand(MachineMessage msg)
         {
+            if (startedUtc == DateTime.MinValue)
+                startedUtc = DateTime.UtcNow;
+            if ((DateTime.UtcNow - startedUtc).TotalSeconds > 5)
+            {
+                Debug.WriteLine("Get3x3GridCalibration: timed out.");
+                return true;
+            }
             if (cameraToUse.IsTemplateSearchActive() == false)
             {
                 if (cameraToUse.GetTemplateMatches().Count == 9)
@@ -80,7 +90,7 @@ namespace Picky8
                         Debug.WriteLine("Found required matches (9).");
                         return true;
                     }
-                    if(++error_count < 10)
+                    if(++error_count < 10 && (DateTime.UtcNow - startedUtc).TotalSeconds <= 5)
                         return false;
                     Debug.WriteLine("Failed to find required matches (9).  Found: " + cameraToUse.GetTemplateMatches().Count);
                     return true;

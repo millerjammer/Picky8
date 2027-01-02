@@ -351,6 +351,7 @@ namespace Picky8
             {
                 machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
                 machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, center));
+                machine.Messages.Add(GCommand.AbortCalibrationIfMissing(center, "Up-camera template not found."));
                 machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
                 machine.Messages.Add(GCommand.G_FinishMoves());
                 machine.Messages.Add(GCommand.SetPositionFromPixelOffset(center, 0.85));
@@ -365,6 +366,7 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_x));
+            machine.Messages.Add(GCommand.AbortCalibrationIfMissing(offset_x, "Up-camera template not found."));
             machine.Messages.Add(GCommand.G_SetZPosition(machine.Cal.ToolUpCamOrigin.Z - 5));
             machine.Messages.Add(GCommand.G_FinishMoves());
             // Return to center, jog +Y, touch the sheet, and record the tip image. This sample is the Y scale.
@@ -375,6 +377,7 @@ namespace Picky8
             machine.Messages.Add(GCommand.G_ProbeZ(Constants.ZPROBE_LIMIT));
             machine.Messages.Add(GCommand.G_FinishMoves());
             machine.Messages.Add(GCommand.FindTemplate(machine.upCamera, template, search_roi, offset_y));
+            machine.Messages.Add(GCommand.AbortCalibrationIfMissing(offset_y, "Up-camera template not found."));
             machine.Messages.Add(GCommand.G_SetZPosition(0));
             machine.Messages.Add(GCommand.CalculateMMPerPix(center, mm_x, offset_x, mm_y, offset_y, machine.Cal.MMPerPixUpCam));
         }

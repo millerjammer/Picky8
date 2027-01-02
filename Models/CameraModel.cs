@@ -296,6 +296,11 @@ namespace Picky8
             return searchTemplateRequest;
         }
 
+        public double LastTemplateScore { get; private set; }
+        public double LastTemplateX { get; private set; }
+        public double LastTemplateY { get; private set; }
+        public string LastTemplatePath { get; private set; }
+
         public void RequestTemplateSearch(Mat template, OpenCvSharp.Rect roi)
         {
             /*-------------------------------------------------------------------------
@@ -304,7 +309,7 @@ namespace Picky8
              *------------------------------------------------------------------------*/
 
             SearchTemplate = template;
-            searchTemplateROI = roi;
+            searchTemplateROI = ClampSearchRoi(roi, template);
             searchTemplateResults.Clear();
             searchTemplateRequest = true;
 
@@ -316,6 +321,13 @@ namespace Picky8
 
             try
             {
+                if (template == null || template.Empty() || GrayImage == null || GrayImage.Empty())
+                    return false;
+
+                search_roi = ClampSearchRoi(search_roi, template);
+                if (search_roi.Width < template.Width || search_roi.Height < template.Height)
+                    return false;
+
                 // Convert Template to Gray
                 Cv2.CvtColor(template, grayTemplateImage, ColorConversionCodes.BGR2GRAY);
 
@@ -327,6 +339,11 @@ namespace Picky8
                     MatType.CV_32FC1);
 
                 Cv2.MatchTemplate(roiImage, grayTemplateImage, res_32f, TemplateMatchModes.CCoeffNormed);
+                Cv2.MinMaxLoc(res_32f, out _, out double maxScore, out _, out OpenCvSharp.Point maxLoc);
+                LastTemplateScore = maxScore;
+                LastTemplateX = maxLoc.X + search_roi.X;
+                LastTemplateY = maxLoc.Y + search_roi.Y;
+                LastTemplatePath = "none";
 
                 // Convert result
                 res_32f.ConvertTo(MatchImage, MatType.CV_8U, 255.0);
@@ -364,7 +381,23 @@ namespace Picky8
                     search_result.Add(new Position3D(x, y, 0, template.Width, template.Height));
                 }
 
-                return search_result.Count > 0;
+                if (search_result.Count > 0)
+                {
+                    LastTemplatePath = "hough";
+                    return true;
+                }
+
+                double minScore = Settings?.TemplateMatchMinScore ?? 0.6;
+                if (maxScore >= minScore)
+                {
+                    search_result.Add(new Position3D(LastTemplateX, LastTemplateY, 0, template.Width, template.Height));
+                    LastTemplatePath = "peak";
+                    Debug.WriteLine(string.Format("Template peak fallback score {0:F3} at {1:F1},{2:F1}", maxScore, LastTemplateX, LastTemplateY));
+                    return true;
+                }
+
+                Debug.WriteLine(string.Format("Template not found. Best score {0:F3} at {1:F1},{2:F1}", maxScore, LastTemplateX, LastTemplateY));
+                return false;
             }
             catch (Exception ex)
             {
@@ -468,6 +501,32 @@ namespace Picky8
             }
         }
 
+        private OpenCvSharp.Rect ClampSearchRoi(OpenCvSharp.Rect roi, Mat template)
+        {
+            int frameW = GrayImage != null && !GrayImage.Empty() ? GrayImage.Cols : Constants.CAMERA_FRAME_WIDTH;
+            int frameH = GrayImage != null && !GrayImage.Empty() ? GrayImage.Rows : Constants.CAMERA_FRAME_HEIGHT;
+            int x = Math.Max(0, roi.X);
+            int y = Math.Max(0, roi.Y);
+            int w = Math.Min(roi.Width, frameW - x);
+            int h = Math.Min(roi.Height, frameH - y);
+            if (template != null && !template.Empty())
+            {
+                if (w < template.Width)
+                {
+                    w = Math.Min(template.Width, frameW);
+                    x = Math.Max(0, Math.Min(x, frameW - w));
+                }
+                if (h < template.Height)
+                {
+                    h = Math.Min(template.Height, frameH);
+                    y = Math.Max(0, Math.Min(y, frameH - h));
+                }
+            }
+            if (w < 1) w = 1;
+            if (h < 1) h = 1;
+            return new OpenCvSharp.Rect(x, y, w, h);
+        }
+
         public void Dispose()
         {
             bkgWorker.CancelAsync();
@@ -505,9 +564,11 @@ namespace Picky8
 
                 if (searchTemplateRequest)
                 {
-                    if (FindTemplateInImage(SearchTemplate, searchTemplateROI, searchTemplateResults))
+                    bool found = FindTemplateInImage(SearchTemplate, searchTemplateROI, searchTemplateResults);
+                    // Always finish the attempt. A miss must clear the request so callers can count it.
+                    searchTemplateRequest = false;
+                    if (found)
                     {
-                        searchTemplateRequest = false;
                         foreach (Position3D pos in searchTemplateResults)
                         {
                             Cv2.Rectangle(ColorImage, pos.GetRect(), new OpenCvSharp.Scalar(0, 255, 0), 2);
