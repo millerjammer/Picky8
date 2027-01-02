@@ -23,6 +23,13 @@ namespace Picky8.Utilities
         public double BestX { get; set; }
         public double BestY { get; set; }
         public DateTime HoldUntilUtc { get; set; }
+        public double TemplateWidth { get; set; }
+        public double TemplateHeight { get; set; }
+        public int RoiX { get; set; }
+        public int RoiY { get; set; }
+        public int RoiWidth { get; set; }
+        public int RoiHeight { get; set; }
+        public double MatchScore { get; set; }
 
         public CalibrationOverlay Clone()
         {
@@ -74,14 +81,18 @@ namespace Picky8.Utilities
                 return;
             }
 
-            var shadow = new OpenCvSharp.Point((int)Math.Round(overlay.ShadowX), (int)Math.Round(overlay.ShadowY));
-            Cv2.Circle(image, contact, 14, new Scalar(0, 255, 0), 2);
+            if (overlay.RoiWidth > 0 && overlay.RoiHeight > 0)
+                Cv2.Rectangle(image, new OpenCvSharp.Rect(overlay.RoiX, overlay.RoiY, overlay.RoiWidth, overlay.RoiHeight), new Scalar(255, 180, 0), 1);
+            if (overlay.TemplateWidth > 0 && overlay.TemplateHeight > 0)
+            {
+                int left = (int)Math.Round(overlay.ContactX - (overlay.TemplateWidth / 2.0));
+                int top = (int)Math.Round(overlay.ContactY - (overlay.TemplateHeight / 2.0));
+                Cv2.Rectangle(image, new OpenCvSharp.Rect(left, top, (int)overlay.TemplateWidth, (int)overlay.TemplateHeight), new Scalar(0, 255, 0), 2);
+            }
             Cv2.DrawMarker(image, contact, new Scalar(0, 255, 0), MarkerTypes.Cross, 22, 2);
-            Cv2.Circle(image, shadow, 12, new Scalar(0, 255, 255), 2);
-            Cv2.Line(image, contact, shadow, new Scalar(0, 255, 255), 1);
             string upLabel = string.Format(
-                "{0} contact {1:F1},{2:F1} shadow {3:F1},{4:F1} area {5:F0}",
-                overlay.StepName, overlay.ContactX, overlay.ContactY, overlay.ShadowX, overlay.ShadowY, overlay.ContactArea);
+                "{0} tip {1:F1},{2:F1} score {3:F3}",
+                overlay.StepName, overlay.ContactX, overlay.ContactY, overlay.MatchScore);
             Cv2.PutText(image, upLabel, new OpenCvSharp.Point(12, 28), HersheyFonts.HersheySimplex, 0.45, new Scalar(0, 255, 0), 1);
         }
     }

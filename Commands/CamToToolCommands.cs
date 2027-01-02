@@ -214,6 +214,14 @@ namespace Picky8
             cal.CamToolResidualMm = residual;
             Debug.WriteLine(string.Format("Cam-to-tool A{0} residual {1:F4} mm correction {2:F4},{3:F4}", angle, residual, corrX, corrY));
 
+            if (residual > 2.0)
+            {
+                CalibrationTour.Abort(string.Format(
+                    "Camera-to-tool aborted: correction {0:F3} mm is larger than 2 mm. Check the tip template and up-camera scale.",
+                    residual));
+                return true;
+            }
+
             if (residual <= 0.02 || lastIteration)
             {
                 cal.CamToolHeadSamples.Add(new Position3D(machine.Current.X, machine.Current.Y) { Angle = angle });
