@@ -189,58 +189,26 @@ namespace Picky8
             }
 
             bool targetUnset = Math.Abs(cal.CamToTarget.X) < 0.001 && Math.Abs(cal.CamToTarget.Y) < 0.001;
-            Mat template = ImageFile.TryRead(cal.Target.UpperTemplateFileName);
-            if (targetUnset || template == null)
+            if (targetUnset)
             {
                 cal.PendingCamToolReady = false;
-                cal.PendingCamToolResult = targetUnset
-                    ? "Set Down Camera-to-Surface Tool Target on the Calibration tab first, then calibrate the tool."
-                    : "Surface target template is missing. Apply the upper calibration target on the Calibration tab so the down camera can find it.";
+                cal.PendingCamToolResult = "Set Down Camera-to-Surface Tool Target on the Calibration tab first, then calibrate the tool.";
                 cal.RefreshStepStatus();
                 return false;
             }
 
-            cal.CamToolTemplate = template;
-            cal.CamToolTemplateHit = new Position3D();
+            cal.CamToolTemplateHit = new Position3D { Quality = 1 };
             cal.CamToolHeadSamples.Clear();
             cal.CamToolIterations = 0;
             cal.CamToolResidualMm = 0;
             cal.CamToolWarning = null;
             cal.PendingCamToolReady = false;
 
-            if (template.Width > Constants.CAMERA_FRAME_WIDTH || template.Height > Constants.CAMERA_FRAME_HEIGHT)
-            {
-                cal.PendingCamToolReady = false;
-                cal.PendingCamToolResult = "Surface target template is larger than the camera frame. Recapture the template with Apply on the Calibration tab.";
-                cal.RefreshStepStatus();
-                return false;
-            }
-
-            int width = Math.Min(Constants.CAMERA_FRAME_WIDTH, Math.Max(template.Width * 3, template.Width));
-            int height = Math.Min(Constants.CAMERA_FRAME_HEIGHT, Math.Max(template.Height * 3, template.Height));
-            int x = Math.Max(0, (Constants.CAMERA_FRAME_WIDTH / 2) - (width / 2));
-            int y = Math.Max(0, (Constants.CAMERA_FRAME_HEIGHT / 2) - (height / 2));
-            if (x + width > Constants.CAMERA_FRAME_WIDTH)
-                width = Constants.CAMERA_FRAME_WIDTH - x;
-            if (y + height > Constants.CAMERA_FRAME_HEIGHT)
-                height = Constants.CAMERA_FRAME_HEIGHT - y;
-            var roi = new OpenCvSharp.Rect(x, y, width, height);
-
+            // Go to the saved Down Camera-to-Surface Tool Target and use it as T directly.
+            // No down-camera template search here: the only template match in tool
+            // calibration is the tip template on the up camera.
             CalibrationTour.Queue(GCommand.G_SetZPosition(0));
-            CalibrationTour.Queue(GCommand.G_EnableIlluminator(true));
-            CalibrationTour.Queue(GCommand.SetCamera(cal.Target.upperSettings ?? machine.downCamera.Settings, machine.downCamera));
             CalibrationTour.MoveXY(cal.CamToTarget.X, cal.CamToTarget.Y);
-            CalibrationTour.Queue(GCommand.G_FinishMoves());
-            CalibrationTour.Queue(GCommand.Delay(300));
-            CalibrationTour.Queue(GCommand.FindTemplate(machine.downCamera, template, roi, cal.CamToolTemplateHit));
-            CalibrationTour.Queue(GCommand.ShowSurfaceTargetOverlay(cal.CamToolTemplateHit));
-            CalibrationTour.Queue(GCommand.AbortCalibrationIfMissing(
-                cal.CamToolTemplateHit,
-                string.Format(
-                    "Surface target not found by the down camera. Set or recapture Down Camera-to-Surface Tool Target on the Calibration tab. Check the target is in view at CamToTarget ({0:F3},{1:F3}), and that lighting/camera settings match when the template was captured.",
-                    cal.CamToTarget.X, cal.CamToTarget.Y)));
-            CalibrationTour.Queue(GCommand.SetPositionFromPixelOffset(cal.CamToolTemplateHit, 1.0, downCamera: true));
-            CalibrationTour.Queue(GCommand.G_SetPosition(0, 0, 0, 0, 0));
             CalibrationTour.Queue(GCommand.G_FinishMoves());
             CalibrationTour.Queue(GCommand.G_QueryPosition());
             CalibrationTour.Queue(GCommand.RecordUpCamCenter());
@@ -305,11 +273,6 @@ namespace Picky8
                 return;
             }
 
-            if (ImageFile.TryRead(cal.Target.UpperTemplateFileName) == null)
-            {
-                FailToolCalibration("Surface target template is missing. Apply the upper calibration target on the Calibration tab so the down camera can find it.");
-                return;
-            }
 
             CalibrationTour.Begin();
             if (!QueueCamToTool(restart: false, averageOppositeAngles: true))
